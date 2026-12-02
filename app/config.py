@@ -1,0 +1,123 @@
+"""Typed, frozen configuration loaded from config.yaml."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.yaml"
+
+__all__ = ["Config", "ConfigError", "load_config"]
+
+
+class ConfigError(ValueError):
+    """Raised when config.yaml is missing, unreadable, or has a bad key."""
+
+    def __init__(self, key: str, problem: str):
+        self.key = key
+        super().__init__(f"config key '{key}': {problem}")
+
+
+class _Section(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class LLMConfig(_Section):
+    api_key_env: str = Field(min_length=1)
+    model_fast: str = Field(min_length=1)
+    model_strong: str = Field(min_length=1)
+    temperature: float = Field(ge=0, le=2)
+    timeout_seconds: float = Field(gt=0)
+    max_retries: int = Field(ge=0)
+
+
+class PageConfig(_Section):
+    width_in: float = Field(gt=0)
+    height_in: float = Field(gt=0)
+    margin_in: float = Field(ge=0)
+    font_family: str = Field(min_length=1)
+    font_fallback: str = Field(min_length=1)
+    name_pt: float = Field(gt=0)
+    body_pt: float = Field(gt=0)
+
+
+class FitConfig(_Section):
+    fill_min: float = Field(gt=0, le=1)
+    fill_max: float = Field(gt=0, le=1)
+    spacing_min_pt: float = Field(ge=0)
+    spacing_max_pt: float = Field(ge=0)
+    max_iterations: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def _ranges(self) -> FitConfig:
+        if self.fill_min > self.fill_max:
+            raise ValueError("fill_min must be <= fill_max")
+        if self.spacing_min_pt > self.spacing_max_pt:
+            raise ValueError("spacing_min_pt must be <= spacing_max_pt")
+        return self
+
+
+class ContentConfig(_Section):
+    bullets_per_entry_min: int = Field(ge=1)
+    bullets_per_entry_max: int = Field(ge=1)
+    max_bullet_chars: int = Field(ge=1)
+    max_bold_phrases_per_bullet: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _ranges(self) -> ContentConfig:
+        if self.bullets_per_entry_min > self.bullets_per_entry_max:
+            raise ValueError("bullets_per_entry_min must be <= bullets_per_entry_max")
+        return self
+
+
+class PathsConfig(_Section):
+    profile: Path
+    projects_dir: Path
+    output_dir: Path
+    runs_dir: Path
+    recorded_dir: Path
+
+
+class Config(_Section):
+    llm: LLMConfig
+    page: PageConfig
+    fit: FitConfig
+    content: ContentConfig
+    paths: PathsConfig
+
+
+def _key(loc: tuple[Any, ...]) -> str:
+    return ".".join(str(p) for p in loc) or "<root>"
+
+
+def load_config(path: str | Path | None = None) -> Config:
+    """Load config.yaml (default: repo root) into a frozen Config.
+
+    Raises ConfigError naming the offending key. Relative paths resolve
+    against the folder holding the config file.
+    """
+    cfg_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
+    try:
+        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ConfigError(str(cfg_path), f"cannot read file ({exc.strerror})") from exc
+    except yaml.YAMLError as exc:
+        raise ConfigError(str(cfg_path), f"invalid YAML ({exc})") from exc
+    if not isinstance(raw, dict):
+        raise ConfigError("<root>", "must be a mapping")
+
+    try:
+        cfg = Config.model_validate(raw)
+    except ValidationError as exc:
+        err = exc.errors()[0]
+        raise ConfigError(_key(err["loc"]), err["msg"]) from exc
+
+    base = cfg_path.resolve().parent
+    resolved = {
+        name: (base / value).resolve() if not value.is_absolute() else value
+        for name, value in cfg.paths
+    }
+    return cfg.model_copy(update={"paths": PathsConfig(**resolved)})

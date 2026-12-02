@@ -17,7 +17,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 
 | # | Ticket | Layer | Blocked by | Status | Date | Agent |
 |---|---|---|---|---|---|---|
-| T01 | Scaffold, config, project structure, quality gates | infra | none | TODO | | |
+| T01 | Scaffold, config, project structure, quality gates | infra | none | DONE | 2026-12-03 | claude-t01 |
 | T02 | Profile loading and validation | backend | T01 | TODO | | |
 | T03 | Render a hard-coded resume to a one-page PDF | backend | T01 | TODO | | |
 | T04 | Fill measurement and fit loop | backend | T03 | TODO | | |
@@ -46,6 +46,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 ## Decisions log
 (Add dated one-liners when a decision changes how later tickets work.)
 - 2026-12-03: Frontend reference is `specs/mockups/` (static HTML for Input and Review states). Palette is sage green with pastel yellow and coral flags, defined in `specs/DESIGN.md`. `mockup.css` holds the tokens as CSS variables and can seed T13. The page-fit meter is a themed div with `role="meter"`, not a native `<meter>`.
+- 2026-12-03: Gemini SDK is `google-genai` (pinned in requirements.txt). Config keys: `llm.model_fast` (stages 1-2), `llm.model_strong` (stage 3). Import layers are defined in `tests/test_import_boundaries.py`; add new modules there.
 - 2026-12-03: Scaffold folders and empty files were created before the plan. T01 may rename or add files, but must keep the Module map in `PLAN.md` accurate.
 
 ## Per-ticket notes
@@ -57,3 +58,15 @@ Status: DONE (date)
 What changed: files and public functions added
 Notes for next agent: surprises, deviations, follow-ups
 ```
+
+### T01 — Scaffold, config, project structure, quality gates
+Status: DONE (2026-12-03)
+What changed: `config.yaml`; `app/config.py` (`load_config`, frozen `Config`, `ConfigError` names the key); `app/main.py` (`create_app`, `GET /health`); stubs raising NotImplementedError in `app/{models,profile,llm,runs}.py`, `app/pipeline/*`, `app/review/`, `app/web/`; `requirements.txt`, `pyproject.toml`, `.gitignore`, `README.md`; tests for config, health, import boundaries, no hard-coded model names/keys.
+Notes for next agent: `models.py` classes are empty placeholders (T02+ fill them). `tests/test_privacy.py` and other older test files are still empty. `output/sample_resume.pdf` was already tracked before T01 despite the `output/` ignore rule; not touched. `httpx` is pinned for TestClient.
+
+#### Manual test notes (T01)
+1. `pip install -r requirements.txt`, then `uvicorn app.main:app` and open http://127.0.0.1:8000/health: expect `{"status":"ok"}`.
+2. Edge: delete `page.body_pt` from `config.yaml`, run `python -c "from app.config import load_config; load_config()"`: expect an error naming `page.body_pt`. Restore the file after.
+3. Edge: add `from app.llm import LLMClient` to `app/config.py`, run `pytest tests/test_import_boundaries.py`: expect failure. Revert.
+4. Edge: put a fake `model_fast` value string from config.yaml into any app .py file: `pytest tests/test_no_hardcoded_secrets.py` fails. Revert.
+

@@ -1,0 +1,39 @@
+# Every tunable value lives here. Never hard-code these in code.
+# Relative paths resolve against the folder that holds this file.
+
+llm:
+  api_key_env: GEMINI_API_KEY   # name of the env var; the key itself never goes in the repo
+  model_fast: gemini-2.5-flash-lite   # stages 1-2 (parse_jd, rank): cheap and fast
+  model_strong: gemini-2.5-flash      # stage 3 (rewrite): stronger
+  temperature: 0.2
+  timeout_seconds: 60
+  max_retries: 1                # retries for bad JSON or schema failures
+
+page:
+  width_in: 8.5                 # US Letter
+  height_in: 11.0
+  margin_in: 0.75
+  font_family: Times New Roman
+  font_fallback: Liberation Serif
+  name_pt: 20
+  body_pt: 10.5
+
+fit:
+  fill_min: 0.95                # content must use at least this share of usable height
+  fill_max: 1.0                 # and never more than this
+  spacing_min_pt: 2             # only entry spacing may change, within this range
+  spacing_max_pt: 6
+  max_iterations: 8             # cap on the fit loop
+
+content:
+  bullets_per_entry_min: 2
+  bullets_per_entry_max: 4
+  max_bullet_chars: 200
+  max_bold_phrases_per_bullet: 2
+
+paths:
+  profile: data/profile.json
+  projects_dir: data/projects
+  output_dir: output
+  runs_dir: output/runs
+  recorded_dir: tests/recorded
