@@ -36,7 +36,7 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg) -> Selection` | scoring prompt, selection by score within limits |
 | `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> Rewrite` | prompt, README trimming use, privacy assertion |
 | `app/pipeline/validate.py` | `validate(rewrite, profile, cfg) -> ValidationReport` | number, tool, format and duplicate-verb checks |
-| `app/pipeline/render.py` | `render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered(html, pdf, fill, pages)`; `fit(content, pool, cfg) -> FitResult` | Jinja template, Playwright, height measurement, fit loop |
+| `app/pipeline/render.py` | `render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered(html, pdf, fill, pages)`; `fit(content, pool: FitPool, cfg) -> FitResult` | Jinja template, Playwright, height measurement, fit loop |
 | `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel) -> RunResult` | stage order, state passing, run log writes |
 | `app/runs.py` | `RunStore.create() / save(name, obj) / load(run_id)` | folder layout `output/runs/<timestamp>/` |
 | `app/review/session.py` | `ReviewSession.from_run(run)`; `.accept/.edit/.swap/.remove/.undo(id)`; `.state()`; `.preview()`; `.export(confirm)` | decision history, re-fit after each action, export naming |

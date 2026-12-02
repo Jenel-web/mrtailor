@@ -113,6 +113,7 @@ class ValidationReport(BaseModel):
 
 
 class ResumeBullet(_Strict):
+    id: str = ""  # stable id; required for bullets that take part in fit()
     text: str
     bold_phrases: list[str] = []
     fact_ids: list[str] = []
@@ -121,6 +122,7 @@ class ResumeBullet(_Strict):
 class ResumeEntry(_Strict):
     """One entry in education, experience or projects."""
 
+    id: str = ""  # stable id; required for entries that take part in fit()
     title: str  # organization, institution or project name
     location: str = ""
     start: str | None = None  # YYYY-MM
@@ -152,8 +154,39 @@ class Rendered(BaseModel):
     fill: float | None = None  # measured in T04
 
 
-class FitResult(BaseModel):
-    pass
+class PoolBullet(_Strict):
+    bullet: ResumeBullet  # needs a non-empty id
+    score: float  # higher = more relevant
+
+
+class PoolEntry(_Strict):
+    section: Literal["education", "experience", "projects"]
+    entry: ResumeEntry  # header fields; its own `bullets` are ignored (see `bullets`)
+    score: float
+    bullets: list[PoolBullet]  # every candidate bullet, in display order
+
+
+class FitPool(_Strict):
+    """All candidate entries and bullets with scores, entries in display order
+    (reverse-chronological within each section)."""
+
+    entries: list[PoolEntry]
+
+
+class FitChange(_Strict):
+    action: Literal["added", "dropped"]
+    kind: Literal["bullet", "entry"]
+    id: str
+    entry_id: str
+
+
+class FitResult(_Strict):
+    content: ResumeContent
+    rendered: Rendered
+    spacing_pt: float
+    iterations: int
+    changes: list[FitChange] = []
+    warnings: list[str] = []
 
 
 class RunResult(BaseModel):

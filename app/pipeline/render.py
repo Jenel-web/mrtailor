@@ -1,26 +1,51 @@
-"""Stage 5: render a ResumeContent to HTML and a one-page PDF with Playwright.
-
-`fit()` (T04) is still a stub.
-"""
+"""Stage 5: render a ResumeContent to HTML and a one-page PDF with Playwright,
+measure how full the page is, and fit content to the page."""
 
 from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
 from app.config import Config
-from app.models import FitResult, Rendered, ResumeBullet, ResumeContent
+from app.models import (
+    FitChange,
+    FitPool,
+    FitResult,
+    PoolEntry,
+    Rendered,
+    ResumeBullet,
+    ResumeContent,
+    ResumeEntry,
+    ResumeSection,
+)
 
 __all__ = ["fit", "render"]
 
 _TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates"
-_MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."]
+_MONTHS = [
+    "Jan.",
+    "Feb.",
+    "Mar.",
+    "Apr.",
+    "May",
+    "Jun.",
+    "Jul.",
+    "Aug.",
+    "Sep.",
+    "Oct.",
+    "Nov.",
+    "Dec.",
+]
 _PLACEHOLDER = "[ADD METRIC]"
 _RENDER_LOCK = threading.Lock()  # one Chromium render at a time
+_CSS_PX_PER_IN = 96  # CSS definition: 1in = 96px
+_FIT_KINDS = ("education", "experience", "projects")
 
 _env = Environment(
     loader=FileSystemLoader(_TEMPLATE_DIR),
@@ -73,22 +98,66 @@ def _html(content: ResumeContent, cfg: Config, preview: bool, entry_spacing_pt: 
         entry_spacing_pt=entry_spacing_pt,
         dates=_dates,
         bullet=lambda b: _bullet_html(b, cfg, preview),
-        heading=lambda kind: re.sub(r"_", " ", {"skills": "technical skills", "experience": "relevant experience"}.get(kind, kind)).upper(),
+        heading=lambda kind: re.sub(
+            r"_",
+            " ",
+            {"skills": "technical skills", "experience": "relevant experience"}.get(kind, kind),
+        ).upper(),
     )
 
 
-def _pdf(html: str, cfg: Config) -> tuple[bytes, int]:
+@contextmanager
+def _chromium() -> Iterator:
+    """One headless Chromium, held under the render lock for the whole `with` block."""
     from playwright.sync_api import sync_playwright  # imported lazily: heavy
 
     with _RENDER_LOCK, sync_playwright() as pw:
         browser = pw.chromium.launch()
         try:
-            page = browser.new_page()
-            page.set_content(html, wait_until="load")
-            data = page.pdf(prefer_css_page_size=True, print_background=False)
+            yield browser
         finally:
             browser.close()
+
+
+def _usable_in(cfg: Config) -> tuple[float, float]:
+    return (
+        cfg.page.width_in - 2 * cfg.page.margin_in,
+        cfg.page.height_in - 2 * cfg.page.margin_in,
+    )
+
+
+def _load(browser, html: str, cfg: Config):
+    """Open the HTML laid out exactly like the printed page (print media, usable width)."""
+    width, height = _usable_in(cfg)
+    page = browser.new_page(
+        viewport={"width": round(width * _CSS_PX_PER_IN), "height": round(height * _CSS_PX_PER_IN)}
+    )
+    page.emulate_media(media="print")
+    page.set_content(html, wait_until="load")
+    return page
+
+
+def _fill(page, cfg: Config) -> float:
+    """Content height divided by usable page height (1.0 = exactly full)."""
+    height_px = page.evaluate("document.body.getBoundingClientRect().height")
+    return height_px / (_usable_in(cfg)[1] * _CSS_PX_PER_IN)
+
+
+def _print(page) -> tuple[bytes, int]:
+    data = page.pdf(prefer_css_page_size=True, print_background=False)
     return data, len(re.findall(rb"/Type\s*/Page(?![s\w])", data))
+
+
+def _render_in(browser, content: ResumeContent, cfg: Config, preview: bool, spacing: float):
+    plain = _html(content, cfg, False, spacing)
+    page = _load(browser, plain, cfg)
+    try:
+        fill = _fill(page, cfg)
+        pdf, pages = _print(page)
+    finally:
+        page.close()
+    html = _html(content, cfg, True, spacing) if preview else plain
+    return Rendered(html=html, pdf=pdf, pages=pages, fill=fill)
 
 
 def render(
@@ -97,13 +166,222 @@ def render(
     preview: bool = False,
     entry_spacing_pt: float | None = None,
 ) -> Rendered:
-    """Render to HTML and PDF. The PDF is always the plain version; `preview=True`
-    only changes the returned HTML (placeholders highlighted)."""
+    """Render to HTML and PDF and measure fill from the same Chromium page. The PDF is
+    always the plain version; `preview=True` only changes the returned HTML."""
     spacing = cfg.fit.spacing_default_pt if entry_spacing_pt is None else entry_spacing_pt
-    pdf, pages = _pdf(_html(content, cfg, False, spacing), cfg)
-    html = _html(content, cfg, True, spacing) if preview else _html(content, cfg, False, spacing)
-    return Rendered(html=html, pdf=pdf, pages=pages)
+    with _chromium() as browser:
+        return _render_in(browser, content, cfg, preview, spacing)
 
 
-def fit(content: ResumeContent, pool: object, cfg: Config) -> FitResult:
-    raise NotImplementedError("T04")
+# ---------------------------------------------------------------- fit loop
+
+# state: tuple of (entry_id, tuple(bullet ids)) for every included pool entry, in pool order
+_State = tuple[tuple[str, tuple[str, ...]], ...]
+
+
+def _initial_state(content: ResumeContent, pool: FitPool) -> _State:
+    by_id = {pe.entry.id: pe for pe in pool.entries}
+    included: dict[str, list[str]] = {}
+    for section in content.sections:
+        if section.kind not in _FIT_KINDS:
+            continue
+        for entry in section.entries:
+            pe = by_id.get(entry.id)
+            if not entry.id or pe is None or pe.section != section.kind:
+                raise ValueError(f"entry '{entry.id}' ({entry.title}) is not in the fit pool")
+            if entry.model_copy(update={"bullets": []}) != pe.entry.model_copy(
+                update={"bullets": []}
+            ):
+                raise ValueError(
+                    f"entry '{entry.id}' differs from the fit pool; put edits in the pool"
+                )
+            known = {pb.bullet.id: pb.bullet for pb in pe.bullets}
+            for b in entry.bullets:
+                if not b.id or b.id not in known:
+                    raise ValueError(
+                        f"bullet '{b.id}' of entry '{entry.id}' is not in the fit pool"
+                    )
+                if b != known[b.id]:
+                    raise ValueError(
+                        f"bullet '{b.id}' differs from the fit pool; put edits in the pool"
+                    )
+            included[entry.id] = [b.id for b in entry.bullets]
+    return tuple(
+        (
+            pe.entry.id,
+            tuple(pb.bullet.id for pb in pe.bullets if pb.bullet.id in included[pe.entry.id]),
+        )
+        for pe in pool.entries
+        if pe.entry.id in included
+    )
+
+
+def _build(content: ResumeContent, pool: FitPool, state: _State) -> ResumeContent:
+    """Content for a state. Only whole pool bullets and entries appear; no text is changed."""
+    by_id = {pe.entry.id: pe for pe in pool.entries}
+    per_kind: dict[str, list[ResumeEntry]] = {k: [] for k in _FIT_KINDS}
+    for entry_id, bullet_ids in state:
+        pe = by_id[entry_id]
+        chosen = [pb.bullet for pb in pe.bullets if pb.bullet.id in bullet_ids]
+        per_kind[pe.section].append(pe.entry.model_copy(update={"bullets": chosen}))
+    sections: list[ResumeSection] = []
+    seen: set[str] = set()
+    for section in content.sections:
+        if section.kind in _FIT_KINDS:
+            seen.add(section.kind)
+            sections.append(section.model_copy(update={"entries": per_kind[section.kind]}))
+        else:
+            sections.append(section)
+    for kind in _FIT_KINDS:
+        if kind not in seen and per_kind[kind]:
+            sections.append(ResumeSection(kind=kind, entries=per_kind[kind]))
+    return content.model_copy(update={"sections": sections})
+
+
+def _scores(pool: FitPool) -> tuple[dict[str, PoolEntry], dict[str, float]]:
+    return (
+        {pe.entry.id: pe for pe in pool.entries},
+        {pb.bullet.id: pb.score for pe in pool.entries for pb in pe.bullets},
+    )
+
+
+def _remove_step(state: _State, pool: FitPool, cfg: Config):
+    """Drop the lowest-ranked bullet; then drop the lowest-ranked entry if the entry that lost
+    it has fewer than the minimum bullets left. Education entries are never dropped."""
+    entries, bscore = _scores(pool)
+    cands = [(bscore[b], i, e, b) for i, (e, bs) in enumerate(state) for b in bs]
+    if not cands:
+        return None
+    _, _, entry_id, bullet_id = min(cands, key=lambda c: (c[0], -c[1]))
+    changes = [FitChange(action="dropped", kind="bullet", id=bullet_id, entry_id=entry_id)]
+    new = [(e, tuple(b for b in bs if b != bullet_id) if e == entry_id else bs) for e, bs in state]
+    left = next(len(bs) for e, bs in new if e == entry_id)
+    if left < cfg.content.bullets_per_entry_min:
+        droppable = [e for e, _ in new if entries[e].section != "education"]
+        if droppable:
+            victim = min(droppable, key=lambda e: entries[e].score)
+            changes.append(FitChange(action="dropped", kind="entry", id=victim, entry_id=victim))
+            new = [(e, bs) for e, bs in new if e != victim]
+    return tuple(new), changes
+
+
+def _add_bullet_step(state: _State, pool: FitPool, cfg: Config):
+    entries, _ = _scores(pool)
+    best = None
+    for idx, (entry_id, bullet_ids) in enumerate(state):
+        if len(bullet_ids) >= cfg.content.bullets_per_entry_max:
+            continue
+        for pb in entries[entry_id].bullets:
+            if pb.bullet.id not in bullet_ids and (best is None or pb.score > best[0]):
+                best = (pb.score, idx, entry_id, pb.bullet.id)
+    if best is None:
+        return None
+    _, idx, entry_id, bullet_id = best
+    order = [pb.bullet.id for pb in entries[entry_id].bullets]
+    merged = tuple(sorted((*state[idx][1], bullet_id), key=order.index))
+    new = tuple((e, merged if e == entry_id else bs) for e, bs in state)
+    return new, [FitChange(action="added", kind="bullet", id=bullet_id, entry_id=entry_id)]
+
+
+def _add_entry_step(state: _State, pool: FitPool, cfg: Config):
+    present = {e for e, _ in state}
+    unused = [pe for pe in pool.entries if pe.entry.id not in present]
+    if not unused:
+        return None
+    pe = max(unused, key=lambda x: x.score)
+    top = sorted(pe.bullets, key=lambda pb: -pb.score)[: cfg.content.bullets_per_entry_min]
+    keep = {pb.bullet.id for pb in top}
+    ids = tuple(pb.bullet.id for pb in pe.bullets if pb.bullet.id in keep)
+    order = {x.entry.id: i for i, x in enumerate(pool.entries)}
+    new = tuple(sorted((*state, (pe.entry.id, ids)), key=lambda t: order[t[0]]))
+    changes = [FitChange(action="added", kind="entry", id=pe.entry.id, entry_id=pe.entry.id)]
+    changes += [FitChange(action="added", kind="bullet", id=b, entry_id=pe.entry.id) for b in ids]
+    return new, changes
+
+
+def _candidates(state: _State, spacing: float, fill: float, pool: FitPool, cfg: Config):
+    """Possible next moves, best first, as (state, changes, spacing). Lazy: later moves
+    are only computed if earlier ones were already tried."""
+    if fill > cfg.fit.fill_max:
+        if spacing > cfg.fit.spacing_min_pt:
+            yield state, [], cfg.fit.spacing_min_pt
+        step = _remove_step(state, pool, cfg)
+        if step:
+            yield step[0], step[1], spacing
+        return
+    step = _add_bullet_step(state, pool, cfg)
+    if step:
+        yield step[0], step[1], spacing
+    if spacing < cfg.fit.spacing_max_pt:  # cheap fine-tune before a whole new entry
+        yield state, [], cfg.fit.spacing_max_pt
+    step = _add_entry_step(state, pool, cfg)
+    if step:
+        yield step[0], step[1], spacing
+
+
+def fit(content: ResumeContent, pool: FitPool, cfg: Config) -> FitResult:
+    """Add or remove whole pool bullets and entries, and nudge entry spacing within the
+    configured range, until the page is between fill_min and fill_max. Fonts, margins and
+    text never change. Stops after fit.max_iterations changes and returns the best result
+    at or below fill_max, with a warning if it is outside the target range."""
+    state = _initial_state(content, pool)
+    spacing = cfg.fit.spacing_default_pt
+    lo, hi = cfg.fit.fill_min, cfg.fit.fill_max
+    log: list[tuple[_State, float, float, tuple[FitChange, ...], int]] = []
+    seen: set[tuple[_State, float]] = set()
+    changes: tuple[FitChange, ...] = ()
+    iterations = 0
+
+    with _chromium() as browser:
+
+        def measure(st: _State, sp: float) -> float:
+            page = _load(browser, _html(_build(content, pool, st), cfg, False, sp), cfg)
+            try:
+                return _fill(page, cfg)
+            finally:
+                page.close()
+
+        fill = measure(state, spacing)
+        seen.add((state, spacing))
+        log.append((state, spacing, fill, changes, iterations))
+        while not lo <= fill <= hi and iterations < cfg.fit.max_iterations:
+            chosen = next(
+                (
+                    c
+                    for c in _candidates(state, spacing, fill, pool, cfg)
+                    if (c[0], c[2]) not in seen
+                ),
+                None,
+            )
+            if chosen is None:
+                break
+            state, new_changes, spacing = chosen
+            changes = changes + tuple(new_changes)
+            iterations += 1
+            seen.add((state, spacing))
+            fill = measure(state, spacing)
+            log.append((state, spacing, fill, changes, iterations))
+
+        fitting = [r for r in log if r[2] <= hi]
+        best = max(fitting, key=lambda r: r[2]) if fitting else min(log, key=lambda r: r[2])
+        b_state, b_spacing, b_fill, b_changes, _ = best
+        final = _build(content, pool, b_state)
+        rendered = _render_in(browser, final, cfg, False, b_spacing)
+
+    warnings: list[str] = []
+    capped = " (iteration cap reached)" if iterations >= cfg.fit.max_iterations else ""
+    if b_fill > hi:
+        warnings.append(
+            f"OVER_FULL: could not get below {hi:.0%} (best {b_fill:.1%}); "
+            f"{rendered.pages} pages{capped}"
+        )
+    elif b_fill < lo:
+        warnings.append(f"UNDER_FILLED: could not reach {lo:.0%} (best {b_fill:.1%}){capped}")
+    return FitResult(
+        content=final,
+        rendered=rendered,
+        spacing_pt=b_spacing,
+        iterations=iterations,
+        changes=list(b_changes),
+        warnings=warnings,
+    )

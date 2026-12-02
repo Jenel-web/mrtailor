@@ -20,7 +20,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T01 | Scaffold, config, project structure, quality gates | infra | none | DONE | 2026-12-03 | claude-t01 |
 | T02 | Profile loading and validation | backend | T01 | DONE | 2026-12-03 | claude-t02 |
 | T03 | Render a hard-coded resume to a one-page PDF | backend | T01 | DONE | 2026-12-03 | claude-t03 |
-| T04 | Fill measurement and fit loop | backend | T03 | TODO | | |
+| T04 | Fill measurement and fit loop | backend | T03 | DONE | 2026-12-03 | claude-t04 |
 | T05 | Validator and flags | backend | T02 | TODO | | |
 | T06 | LLM client and `parse_jd` stage | backend | T01 | TODO | | |
 | T07 | `rank` stage and code-based selection | backend | T02, T06 | TODO | | |
@@ -50,6 +50,8 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03: App starts with `uvicorn app.main:create_app --factory` (not `app.main:app`) so a bad profile exits with one clear message. `create_app(check_profile=False)` is for tests.
 - 2026-12-03: Profile rules: `readme_path` resolves against the profile file's folder; ids must be unique across all entries and facts; fact ids must start with `<entry-id>-`; `strip_contact` also drops project `repo_url`; README sections kept follow PLAN.md (overview, features, stack, results, targeting); tokens estimated as chars / `content.chars_per_token`.
 - 2026-12-03: `ResumeContent` (basics + ordered sections of entries/bullets) is the render input; `basics` holds contact details and is filled by code from the profile, never from model output. `render(content, cfg, preview=False, entry_spacing_pt=None)`; `Rendered.fill` stays None until T04. Preview only changes the returned HTML.
+- 2026-12-03: Fit pool type is `FitPool(entries: list[PoolEntry])`; `PoolEntry(section, entry, score, bullets: list[PoolBullet(bullet, score)])`, entries in display order. Entries and bullets need stable non-empty `id`s (`ResumeEntry.id`, `ResumeBullet.id`). T07's `select()` should produce the starting `ResumeContent` plus this pool. `render()` now sets `Rendered.fill`.
+- 2026-12-03: Fit order. Over 100%: spacing down to min, then remove the lowest-ranked bullet (and drop the lowest-ranked non-education entry if the entry that lost the bullet has fewer than `bullets_per_entry_min` left). Under 95%: add best unused bullet (entries below `bullets_per_entry_max`), then spacing up to max, then add best unused entry (with its top `bullets_per_entry_min` bullets). Revisited states are skipped; best state at or below 100% wins.
 - 2026-12-03: Scaffold folders and empty files were created before the plan. T01 may rename or add files, but must keep the Module map in `PLAN.md` accurate.
 
 ## Per-ticket notes
@@ -93,3 +95,14 @@ Notes for next agent: `Rendered.fill` is None until T04. `entry_spacing_pt` is t
 1. Run `python -c "from app.config import load_config; from app.pipeline.render import render; from tests.sample_resume import make_resume; open('sample.pdf','wb').write(render(make_resume(), load_config(), preview=True).pdf)"` and open `sample.pdf`: one Letter page, Times-style serif, bold name and dates, rules under headings, black links. Delete `sample.pdf` afterwards.
 2. Select and copy text in the PDF: it should paste as real text in order.
 3. Edge: `make_resume(extra_bullets=80)` renders more than 1 page (`.pages > 1`). Edge: a bold phrase not in the bullet text is ignored. Edge: `[ADD METRIC]` is highlighted only in `preview=True` HTML, never in the PDF.
+
+### T04 — Fill measurement and fit loop
+Status: DONE (2026-12-03)
+What changed: `app/pipeline/render.py`: `render()` now returns `Rendered.fill` (DOM content height / usable height, measured in the same Chromium page that prints the PDF, print media, usable-width viewport); `fit(content, pool, cfg) -> FitResult(content, rendered, spacing_pt, iterations, changes, warnings)`. `app/models.py`: `FitPool`, `PoolEntry`, `PoolBullet`, `FitChange`, `FitResult`; `id` on `ResumeEntry`/`ResumeBullet`. Tests: `tests/test_fit.py`, `tests/sample_pool.py`.
+Notes for next agent: one iteration is one change (one bullet, one entry with its starting bullets, or a spacing jump to min/max), so the starting selection should already be near the target (T07). A cap of `fit.max_iterations` (8) with a coarse pool can end below 95% with an `UNDER_FILLED` warning, or above with `OVER_FULL`. Warnings are strings starting with the code. Fit never edits bullet text; it only picks whole pool bullets/entries. Education entries are never dropped. `fit()` raises ValueError if the content's entries or bullets differ from the pool (ids, text, fact_ids, bold_phrases); T10's review edits must be written into the pool (or applied after fit), never passed only in `content`. Each `fit()` uses one Chromium for all iterations plus one final render for the PDF. Fill cross-checks within 3% of where the text ends in the PDF (`test_fill_matches_the_real_pdf_layout`).
+
+#### Manual test notes (T04)
+1. Run `python -W ignore -c "from app.config import load_config; from app.pipeline.render import fit; from tests.sample_pool import make_pool, content_from_pool; c=load_config(); p=make_pool(); r=fit(content_from_pool(p,{'edu':0,'acme':4,'helpdesk':2,'taskboard':3,'datawatch':2}), p, c); print(round(r.rendered.fill,3), r.rendered.pages, r.iterations, r.spacing_pt, r.warnings); open('fit.pdf','wb').write(r.rendered.pdf)"`: expect fill between 0.95 and 1.0, 1 page, a few iterations, no warnings. Open `fit.pdf` (close it before re-running) and check the page is nearly full; delete it afterwards.
+2. Edge: start from every entry at its maximum (`{'edu':0,'acme':4,'helpdesk':4,'taskboard':4,'datawatch':4,'quizbot':3}`, about 109%, 2 pages): result is 1 page, lowest-ranked bullets/entries dropped (see `r.changes`).
+3. Edge: a pool too small to fill the page returns `UNDER_FILLED` in `r.warnings` and uses the maximum spacing. Edge: set `fit.max_iterations: 1` in a copy of the config and the loop stops after one change with a warning.
+
