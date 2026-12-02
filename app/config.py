@@ -42,6 +42,14 @@ class PageConfig(_Section):
     font_fallback: str = Field(min_length=1)
     name_pt: float = Field(gt=0)
     body_pt: float = Field(gt=0)
+    line_height: float = Field(gt=0)
+    section_gap_pt: float = Field(ge=0)
+    rule_pt: float = Field(gt=0)
+    bullet_indent_in: float = Field(ge=0)
+    name_line_height: float = Field(gt=0)
+    tight_gap_pt: float = Field(ge=0)
+    small_gap_pt: float = Field(ge=0)
+    date_gap_pt: float = Field(ge=0)
 
 
 class FitConfig(_Section):
@@ -49,6 +57,7 @@ class FitConfig(_Section):
     fill_max: float = Field(gt=0, le=1)
     spacing_min_pt: float = Field(ge=0)
     spacing_max_pt: float = Field(ge=0)
+    spacing_default_pt: float = Field(ge=0)
     max_iterations: int = Field(ge=1)
 
     @model_validator(mode="after")
@@ -57,6 +66,8 @@ class FitConfig(_Section):
             raise ValueError("fill_min must be <= fill_max")
         if self.spacing_min_pt > self.spacing_max_pt:
             raise ValueError("spacing_min_pt must be <= spacing_max_pt")
+        if not self.spacing_min_pt <= self.spacing_default_pt <= self.spacing_max_pt:
+            raise ValueError("spacing_default_pt must be within the spacing range")
         return self
 
 

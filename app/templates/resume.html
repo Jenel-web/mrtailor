@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ c.basics.name }} - Resume</title>
+<style>
+  @page { size: {{ cfg.page.width_in }}in {{ cfg.page.height_in }}in; margin: {{ cfg.page.margin_in }}in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "{{ cfg.page.font_family }}", "{{ cfg.page.font_fallback }}", serif;
+    font-size: {{ cfg.page.body_pt }}pt;
+    line-height: {{ cfg.page.line_height }};
+    color: #000;
+    background: #fff;
+  }
+  .name { text-align: center; font-weight: bold; font-size: {{ cfg.page.name_pt }}pt; line-height: {{ cfg.page.name_line_height }}; }
+  .contact { text-align: center; }
+  a { color: inherit; text-decoration: underline; }
+  .u { text-decoration: underline; }
+  h2 {
+    font-size: {{ cfg.page.body_pt }}pt; font-weight: bold; margin: {{ cfg.page.section_gap_pt }}pt 0 {{ cfg.page.small_gap_pt }}pt 0;
+    padding-bottom: {{ cfg.page.tight_gap_pt }}pt; border-bottom: {{ cfg.page.rule_pt }}pt solid #000; text-align: left;
+  }
+  .entry { margin-top: {{ entry_spacing_pt }}pt; }
+  .entry:first-of-type { margin-top: {{ cfg.page.small_gap_pt }}pt; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .row .left, .row .right { font-weight: bold; }
+  .row .right { white-space: nowrap; margin-left: {{ cfg.page.date_gap_pt }}pt; }
+  .sub { font-style: italic; }
+  ul { margin: {{ cfg.page.tight_gap_pt }}pt 0 0 0; padding: 0 0 0 {{ cfg.page.bullet_indent_in }}in; list-style-type: disc; }
+  li { margin: 0; padding: 0; }
+  .skill-line { margin-top: {{ cfg.page.tight_gap_pt }}pt; }
+  .summary { margin-top: {{ cfg.page.small_gap_pt }}pt; }
+{% if preview %}
+  .placeholder { background: #fff3a8; }
+{% endif %}
+</style>
+</head>
+<body>
+  <div class="name">{{ c.basics.name }}</div>
+  <div class="contact">{{ [c.basics.location, c.basics.phone] | select | join(" | ") }}{% if c.basics.email %}{% if c.basics.location or c.basics.phone %} | {% endif %}<a href="mailto:{{ c.basics.email }}">{{ c.basics.email }}</a>{% endif %}</div>
+  {% if c.basics.links %}
+  <div class="contact">{% for link in c.basics.links %}{% if not loop.first %} | {% endif %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</div>
+  {% endif %}
+
+  {% for s in c.sections %}
+  {% if s.kind == "summary" and s.text %}
+  <h2>{{ heading(s.kind) }}</h2>
+  <div class="summary">{{ s.text }}</div>
+  {% elif s.kind == "skills" and s.skills %}
+  <h2>{{ heading(s.kind) }}</h2>
+  {% for g in s.skills %}
+  <div class="skill-line"><strong>{{ g.category }}:</strong> {{ g["items"] | join(", ") }}</div>
+  {% endfor %}
+  {% elif s.entries %}
+  <h2>{{ heading(s.kind) }}</h2>
+  {% for e in s.entries %}
+  <div class="entry">
+    <div class="row">
+      <span class="left">
+        {% if s.kind == "projects" %}<span class="u">{{ e.title }}</span>{% if e.repo_url %} | <a href="{{ e.repo_url }}">GitHub</a>{% endif %}
+        {% else %}{{ e.title }}{% if e.location %} | {{ e.location }}{% endif %}{% endif %}
+      </span>
+      <span class="right">{{ dates(e.start, e.end) }}</span>
+    </div>
+    {% if e.subtitle %}<div class="sub">{{ e.subtitle }}</div>{% endif %}
+    {% if e.bullets %}
+    <ul>
+      {% for b in e.bullets %}<li>{{ bullet(b) }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endfor %}
+</body>
+</html>

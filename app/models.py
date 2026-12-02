@@ -5,6 +5,8 @@ T01 placeholders: later tickets fill in the fields (T02 Profile, T05 Flag, ...).
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -110,12 +112,44 @@ class ValidationReport(BaseModel):
     pass
 
 
-class ResumeContent(BaseModel):
-    pass
+class ResumeBullet(_Strict):
+    text: str
+    bold_phrases: list[str] = []
+    fact_ids: list[str] = []
+
+
+class ResumeEntry(_Strict):
+    """One entry in education, experience or projects."""
+
+    title: str  # organization, institution or project name
+    location: str = ""
+    start: str | None = None  # YYYY-MM
+    end: str | None = None  # YYYY-MM or "present"
+    subtitle: str = ""  # role, degree or tech stack (italic)
+    repo_url: str | None = None  # projects only; shown as "| GitHub"
+    bullets: list[ResumeBullet] = []
+
+
+class ResumeSection(_Strict):
+    kind: Literal["summary", "education", "skills", "experience", "projects"]
+    text: str = ""  # summary only
+    skills: list[SkillGroup] = []  # skills only
+    entries: list[ResumeEntry] = []
+
+
+class ResumeContent(_Strict):
+    """Everything the renderer needs. `basics` holds contact details and is filled
+    from the profile by code, never from model output."""
+
+    basics: Basics
+    sections: list[ResumeSection]  # in display order
 
 
 class Rendered(BaseModel):
-    pass
+    html: str
+    pdf: bytes
+    pages: int
+    fill: float | None = None  # measured in T04
 
 
 class FitResult(BaseModel):

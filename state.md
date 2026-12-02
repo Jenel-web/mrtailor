@@ -19,7 +19,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 |---|---|---|---|---|---|---|
 | T01 | Scaffold, config, project structure, quality gates | infra | none | DONE | 2026-12-03 | claude-t01 |
 | T02 | Profile loading and validation | backend | T01 | DONE | 2026-12-03 | claude-t02 |
-| T03 | Render a hard-coded resume to a one-page PDF | backend | T01 | TODO | | |
+| T03 | Render a hard-coded resume to a one-page PDF | backend | T01 | DONE | 2026-12-03 | claude-t03 |
 | T04 | Fill measurement and fit loop | backend | T03 | TODO | | |
 | T05 | Validator and flags | backend | T02 | TODO | | |
 | T06 | LLM client and `parse_jd` stage | backend | T01 | TODO | | |
@@ -49,6 +49,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03: Gemini SDK is `google-genai` (pinned in requirements.txt). Config keys: `llm.model_fast` (stages 1-2), `llm.model_strong` (stage 3). Import layers are defined in `tests/test_import_boundaries.py`; add new modules there.
 - 2026-12-03: App starts with `uvicorn app.main:create_app --factory` (not `app.main:app`) so a bad profile exits with one clear message. `create_app(check_profile=False)` is for tests.
 - 2026-12-03: Profile rules: `readme_path` resolves against the profile file's folder; ids must be unique across all entries and facts; fact ids must start with `<entry-id>-`; `strip_contact` also drops project `repo_url`; README sections kept follow PLAN.md (overview, features, stack, results, targeting); tokens estimated as chars / `content.chars_per_token`.
+- 2026-12-03: `ResumeContent` (basics + ordered sections of entries/bullets) is the render input; `basics` holds contact details and is filled by code from the profile, never from model output. `render(content, cfg, preview=False, entry_spacing_pt=None)`; `Rendered.fill` stays None until T04. Preview only changes the returned HTML.
 - 2026-12-03: Scaffold folders and empty files were created before the plan. T01 may rename or add files, but must keep the Module map in `PLAN.md` accurate.
 
 ## Per-ticket notes
@@ -83,3 +84,12 @@ Notes for next agent: `read_readme` returns README text raw apart from trimming,
 3. Edge: delete the `name` line from `basics` in `data/profile.json`: expect `field 'basics.name'` and the file path.
 4. Edge: change `acme-intern-2` to `acme-intern-1` (duplicate) or to `wrong-2` (bad prefix): expect an error naming `experience[0].facts[...]`. Reset by re-copying the sample.
 
+### T03 — Render a hard-coded resume to a one-page PDF
+Status: DONE (2026-12-03)
+What changed: `app/pipeline/render.py` (`render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered`, one Chromium render at a time via a lock); `app/templates/resume.html`; `ResumeContent`, `ResumeSection`, `ResumeEntry`, `ResumeBullet`, `Rendered` in `app/models.py`; config keys `page.line_height/section_gap_pt/rule_pt/bullet_indent_in/name_line_height/tight_gap_pt/small_gap_pt/date_gap_pt` (all spacing in the template comes from config), `fit.spacing_default_pt`; `tests/sample_resume.py`, `tests/test_render.py`, `tests/test_render_pdf.py`; PyMuPDF pinned (tests only).
+Notes for next agent: `Rendered.fill` is None until T04. `entry_spacing_pt` is the knob the fit loop may turn (within `fit.spacing_min_pt..max`). `fit()` is still a stub. Page count comes from counting `/Type /Page` objects in the PDF. Each render launches a fresh Chromium (about 1s); T04's loop may want to reuse a browser. May is written "May", other months "Mon." (e.g. "Jun."). `sample.pdf` is now git-ignored; delete it after viewing. An empty tracked file named `uvicorn` sits in the repo root (committed in f185da5, not by T03); probably accidental, left alone. Bullets are drawn as filled circles (not text characters) in the PDF.
+
+#### Manual test notes (T03)
+1. Run `python -c "from app.config import load_config; from app.pipeline.render import render; from tests.sample_resume import make_resume; open('sample.pdf','wb').write(render(make_resume(), load_config(), preview=True).pdf)"` and open `sample.pdf`: one Letter page, Times-style serif, bold name and dates, rules under headings, black links. Delete `sample.pdf` afterwards.
+2. Select and copy text in the PDF: it should paste as real text in order.
+3. Edge: `make_resume(extra_bullets=80)` renders more than 1 page (`.pages > 1`). Edge: a bold phrase not in the bullet text is ignored. Edge: `[ADD METRIC]` is highlighted only in `preview=True` HTML, never in the PDF.

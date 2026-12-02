@@ -17,12 +17,21 @@ page:
   font_fallback: Liberation Serif
   name_pt: 20
   body_pt: 10.5
+  line_height: 1.15
+  section_gap_pt: 8             # space above each section heading
+  rule_pt: 0.5                  # thickness of the line under headings
+  bullet_indent_in: 0.2         # hanging indent for bullets
+  name_line_height: 1.2
+  tight_gap_pt: 1               # small gaps: under headings' text, above bullet lists and skill lines
+  small_gap_pt: 2               # gap under heading rule, above first entry and summary
+  date_gap_pt: 12               # minimum space between title and right-aligned dates
 
 fit:
   fill_min: 0.95                # content must use at least this share of usable height
   fill_max: 1.0                 # and never more than this
   spacing_min_pt: 2             # only entry spacing may change, within this range
   spacing_max_pt: 6
+  spacing_default_pt: 4         # starting space between entries
   max_iterations: 8             # cap on the fit loop
 
 content:
