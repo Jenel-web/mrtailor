@@ -58,3 +58,38 @@ mr-tailor/
 - Build in the order in `specs/MILESTONES.md`. Keep each pipeline stage a separate, testable module.
 - When a spec is unclear or two specs conflict, stop and ask instead of guessing.
 - Run the tests before saying something is done.
+
+## Verification and manual testing workflow
+
+Project subagents (`.claude/agents/`):
+
+| Name | Purpose |
+|---|---|
+| `ticket-gatekeeper` | Before starting a ticket: returns the brief for the next ticket (scope, specs, acceptance criteria). |
+| `ticket-reviewer` | Before marking a ticket DONE: checks every acceptance criterion, runs pytest and ruff, checks `state.md`. |
+| `layout-fit-verifier` | After a change to the resume template, render module, fit loop or config page values: checks one page, 95-100% fill, fonts and Harvard format. |
+| `privacy-and-config-auditor` | After a change to prompts, the LLM client, config, profile loading or text sent to Gemini: checks no contact details in prompts and no hard-coded config, keys or personal data. |
+| `truthfulness-auditor` | After a change to the rewrite stage, validator, prompts, models or fixtures that touch resume content: checks the code cannot invent facts, numbers, tools or dates. |
+
+1. **Subagents run on everything.**
+   - Run `ticket-gatekeeper` before starting any ticket.
+   - Run `layout-fit-verifier`, `privacy-and-config-auditor` and `truthfulness-auditor` after any change in their area (see the table). Run each again after fixing what it found.
+   - Run `ticket-reviewer` before calling any ticket done.
+   - Never skip one because the change is small. If you did not run one, say which and why.
+   - Report each subagent's result in the final message.
+2. **Describe what changed for the user.** Write a short scenario with real inputs: how someone used the app before this change, and how they use it now. Not a list of files edited.
+3. **Give a way to test it by hand.** Write a numbered guide the user can follow without reading code:
+   - the exact commands to start the app, and exact inputs to copy and paste;
+   - what they should see when it works, and what a failure looks like;
+   - 3 edge cases worth trying, and how to reset state between tries (for example which `output/` files to delete);
+   - focus on what automated tests miss: screens, PDFs, real runs against the live Gemini API, and anything that depends on their machine or data.
+4. **Be honest about status.** Keep "automated checks passed" separate from "verified by hand". Never say something works only because tests pass. End with what is untested and the known risks.
+5. **Where it goes.** Put the scenario and the manual test guide in the final message of every ticket, and also in `state.md` under a "Manual test notes" heading for that ticket.
+
+Final report template for every ticket:
+
+- What changed (scenario)
+- Subagents run and results
+- Automated checks
+- How to test it yourself (steps)
+- Not yet verified / risks

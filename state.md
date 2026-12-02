@@ -29,7 +29,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T10 | Review session: actions, undo, re-fit | backend | T04, T09 | TODO | | |
 | T11 | Export, confirmation data, `_DRAFT`, decisions log | backend | T10 | TODO | | |
 | T12 | Web API: start run, progress, cancel, review and preview endpoints | backend | T10, T11 | TODO | | |
-| T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01, reference images | TODO | | |
+| T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01 | TODO | | |
 | T14 | Input screen UI | frontend | T12, T13 | TODO | | |
 | T15 | Review screen: layout and bullet list (read-only) | frontend | T12, T13 | TODO | | |
 | T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | TODO | | |
@@ -40,11 +40,12 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
 
 ## Open questions / global blockers
-- **Reference images: none exist yet.** `specs/reference/` is empty. Frontend tickets (T13 to T18, T20) must use reference images plus `specs/DESIGN.md` and `specs/REVIEW_UI.md`. The user must drop images into `specs/reference/` (or say the ASCII layout in `DESIGN.md` is enough) before T13 starts. Record the decision here.
+- ~~Reference images~~ **Resolved 2026-12-03:** the static mockups in `specs/mockups/` (open `index.html`) plus `specs/DESIGN.md` and `specs/REVIEW_UI.md` are the frontend reference for T13 to T18 and T20. No images are needed in `specs/reference/`.
 - Gemini API key: needed only for live runs, not for tests (tests use recorded responses). Key goes in an env var, never in the repo.
 
 ## Decisions log
 (Add dated one-liners when a decision changes how later tickets work.)
+- 2026-12-03: Frontend reference is `specs/mockups/` (static HTML for Input and Review states). Palette is sage green with pastel yellow and coral flags, defined in `specs/DESIGN.md`. `mockup.css` holds the tokens as CSS variables and can seed T13. The page-fit meter is a themed div with `role="meter"`, not a native `<meter>`.
 - 2026-12-03: Scaffold folders and empty files were created before the plan. T01 may rename or add files, but must keep the Module map in `PLAN.md` accurate.
 
 ## Per-ticket notes
