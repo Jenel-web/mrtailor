@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mr. Tailor – Input (mockup)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="mockup.css"></head>
+<body data-initial="empty">
+<div class="mock-bar"><strong>Mockup states:</strong>
+<a href="#empty" data-s="empty">Empty</a><a href="#filled" data-s="filled">Filled</a><a href="#running" data-s="running">Running</a><a href="#error" data-s="error">Error</a><a href="review.html">→ Review</a><a href="index.html">Index</a></div>
+<header class="topbar"><span class="brand">Mr. Tailor</span></header>
+<main class="col stack">
+  <div><h1>Tailor your resume to a job</h1>
+  <p class="muted" style="margin:4px 0 0">Paste a job description. Mr. Tailor picks your best-matching experience and builds a one-page resume you can review.</p></div>
+
+  <div class="banner" data-show="error" role="alert"><span class="ic" aria-hidden="true">⛔</span>
+    <div><strong>Couldn't read the Gemini response (timed out after 60 s).</strong><br>Your job description is still here. Check your connection and try again.</div></div>
+
+  <div class="card stack" style="margin-top:16px">
+    <div><label class="field" for="jd">Job description</label>
+    <textarea id="jd" class="jd" placeholder="Paste the full job description here…" data-show="empty"></textarea>
+    <textarea class="jd" data-show="filled running error">Senior Backend Engineer – Acme Corp
+
+We are looking for an engineer to design and scale our payments APIs. You will work in Python and FastAPI, own PostgreSQL schemas, and improve CI/CD…</textarea>
+    <div class="helper" data-show="empty">Example: paste the "About the role", "Responsibilities" and "Requirements" sections. Plain text only.</div>
+    <div class="helper" data-show="filled running error">1,204 characters</div></div>
+
+    <div><label class="field" for="role">Target role / company <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input type="text" id="role" value="Senior Backend Engineer · Acme Corp">
+    <div class="helper">Used in the file name and the top bar.</div></div>
+
+    <div data-show="running" aria-live="polite">
+      <h2>Working on it…</h2>
+      <ol class="steps">
+        <li class="done"><span aria-hidden="true">✔</span> Reading job description <span class="muted caption">done</span></li>
+        <li class="now"><span aria-hidden="true">◐</span> Selecting entries <span class="muted caption">in progress</span></li>
+        <li class="todo"><span aria-hidden="true">○</span> Rewriting bullets</li>
+        <li class="todo"><span aria-hidden="true">○</span> Rendering PDF</li>
+      </ol></div>
+
+    <div class="row"><span class="sp"></span>
+      <button class="btn" data-show="running">Cancel</button>
+      <button class="btn primary lg" data-show="empty filled error">Tailor resume <kbd style="background:transparent;color:#fff;border-color:#fff">Ctrl+Enter</kbd></button>
+    </div>
+  </div>
+</main>
+<script src="nav.js"></script></body></html>

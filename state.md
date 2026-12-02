@@ -1,0 +1,58 @@
+# state.md — READ THIS FIRST
+
+Ledger for every agent working on Mr. Tailor across chat sessions. Read this file before anything else. Then read `CLAUDE.md`, then `PLAN.md` (only the ticket you are taking plus the "Module map" and "Rules for every ticket"), then the spec files that ticket lists.
+
+## Protocol
+1. Pick the **lowest-numbered ticket with status `TODO` whose blockers are all `DONE`**. Do not skip ahead (`specs/MILESTONES.md`).
+2. Set it to `IN PROGRESS` with today's date and a short agent tag before writing code. If a ticket is already `IN PROGRESS`, read its notes; resume it only if the date is older than a day or the user says so.
+3. Implement only that ticket. Do not touch other tickets' modules except through their public interface.
+4. Run the tests (`pytest`) and lint. Check every acceptance criterion in `PLAN.md`.
+5. Set status to `DONE`, fill in "What changed" and "Notes for next agent". Keep the notes short and factual.
+6. If a spec is unclear or two specs conflict, set `BLOCKED`, write the question under "Open questions", and ask the user. Do not guess (`CLAUDE.md`).
+7. Never mark `DONE` with failing tests. If something was skipped, say so in the notes.
+
+Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
+
+## Ticket ledger
+
+| # | Ticket | Layer | Blocked by | Status | Date | Agent |
+|---|---|---|---|---|---|---|
+| T01 | Scaffold, config, project structure, quality gates | infra | none | TODO | | |
+| T02 | Profile loading and validation | backend | T01 | TODO | | |
+| T03 | Render a hard-coded resume to a one-page PDF | backend | T01 | TODO | | |
+| T04 | Fill measurement and fit loop | backend | T03 | TODO | | |
+| T05 | Validator and flags | backend | T02 | TODO | | |
+| T06 | LLM client and `parse_jd` stage | backend | T01 | TODO | | |
+| T07 | `rank` stage and code-based selection | backend | T02, T06 | TODO | | |
+| T08 | `rewrite` stage and privacy check | backend | T02, T05, T06, T07 | TODO | | |
+| T09 | Pipeline orchestrator, run log, 5 fixture JDs | backend | T04, T05, T07, T08 | TODO | | |
+| T10 | Review session: actions, undo, re-fit | backend | T04, T09 | TODO | | |
+| T11 | Export, confirmation data, `_DRAFT`, decisions log | backend | T10 | TODO | | |
+| T12 | Web API: start run, progress, cancel, review and preview endpoints | backend | T10, T11 | TODO | | |
+| T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01, reference images | TODO | | |
+| T14 | Input screen UI | frontend | T12, T13 | TODO | | |
+| T15 | Review screen: layout and bullet list (read-only) | frontend | T12, T13 | TODO | | |
+| T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | TODO | | |
+| T17 | Review screen: PDF preview pane and page-fit meter | frontend | T15 | TODO | | |
+| T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | TODO | | |
+| T19 | Error handling and timeouts (backend) | backend | T12 | TODO | | |
+| T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | TODO | | |
+| T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
+
+## Open questions / global blockers
+- **Reference images: none exist yet.** `specs/reference/` is empty. Frontend tickets (T13 to T18, T20) must use reference images plus `specs/DESIGN.md` and `specs/REVIEW_UI.md`. The user must drop images into `specs/reference/` (or say the ASCII layout in `DESIGN.md` is enough) before T13 starts. Record the decision here.
+- Gemini API key: needed only for live runs, not for tests (tests use recorded responses). Key goes in an env var, never in the repo.
+
+## Decisions log
+(Add dated one-liners when a decision changes how later tickets work.)
+- 2026-12-03: Scaffold folders and empty files were created before the plan. T01 may rename or add files, but must keep the Module map in `PLAN.md` accurate.
+
+## Per-ticket notes
+Fill in when you finish. Template:
+
+```
+### Txx — <title>
+Status: DONE (date)
+What changed: files and public functions added
+Notes for next agent: surprises, deviations, follow-ups
+```
