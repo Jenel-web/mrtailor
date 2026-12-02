@@ -20,8 +20,10 @@ set GEMINI_API_KEY=your-key     # Windows cmd (PowerShell: $env:GEMINI_API_KEY="
 ## Run
 
 ```
-uvicorn app.main:app --reload
+uvicorn app.main:create_app --factory --reload
 ```
+
+Copy `fixtures/profile.sample.json` to `data/profile.json` and `fixtures/projects/` to `data/projects/`, then edit them. The app refuses to start if the profile is missing or invalid, and prints the file and field.
 
 Then open http://127.0.0.1:8000/health (expect `{"status":"ok"}`).
 

@@ -65,6 +65,8 @@ class ContentConfig(_Section):
     bullets_per_entry_max: int = Field(ge=1)
     max_bullet_chars: int = Field(ge=1)
     max_bold_phrases_per_bullet: int = Field(ge=0)
+    max_readme_tokens: int = Field(ge=1)
+    chars_per_token: float = Field(gt=0)
 
     @model_validator(mode="after")
     def _ranges(self) -> ContentConfig:
@@ -75,6 +77,7 @@ class ContentConfig(_Section):
 
 class PathsConfig(_Section):
     profile: Path
+    profile_schema: Path
     projects_dir: Path
     output_dir: Path
     runs_dir: Path

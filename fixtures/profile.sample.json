@@ -1,0 +1,151 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "location": "Austin, TX",
+    "phone": "555-010-0142",
+    "email": "alex.rivera@example.com",
+    "links": [
+      { "label": "LinkedIn", "url": "https://linkedin.example.com/in/alex-rivera-sample" },
+      { "label": "GitHub", "url": "https://github.example.com/alex-rivera-sample" }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-state-u",
+      "institution": "Sample State University",
+      "location": "Austin, TX",
+      "degree": "B.S. in Computer Science",
+      "start": "2021-08",
+      "end": "2025-05",
+      "coursework": ["Data Structures", "Databases", "Software Engineering"],
+      "facts": [
+        { "id": "edu-state-u-1", "did": "Completed a capstone building a course scheduling tool in a team of four." }
+      ]
+    }
+  ],
+  "skills": [
+    { "category": "Languages", "items": ["Python", "JavaScript", "SQL"] },
+    { "category": "Frameworks", "items": ["FastAPI", "React", "Flask"] },
+    { "category": "Tools", "items": ["Git", "Docker", "PostgreSQL", "Pytest"] }
+  ],
+  "experience": [
+    {
+      "id": "acme-intern",
+      "organization": "Acme Software",
+      "location": "Austin, TX",
+      "role": "Software Engineering Intern",
+      "start": "2024-06",
+      "end": "2024-08",
+      "tech": ["Python", "FastAPI", "PostgreSQL"],
+      "tags": ["backend", "api"],
+      "facts": [
+        {
+          "id": "acme-intern-1",
+          "did": "Built REST endpoints for an internal inventory service.",
+          "result": "Cut manual stock lookups from 15 minutes to under 1 minute.",
+          "tech": ["FastAPI", "PostgreSQL"]
+        },
+        {
+          "id": "acme-intern-2",
+          "did": "Wrote automated tests for the order API.",
+          "result": "Raised test coverage from 40% to 85%.",
+          "tech": ["Pytest"]
+        },
+        {
+          "id": "acme-intern-3",
+          "did": "Fixed bugs reported by the support team in the invoice export."
+        }
+      ]
+    },
+    {
+      "id": "campus-it",
+      "organization": "Sample State University IT Help Desk",
+      "location": "Austin, TX",
+      "role": "Help Desk Assistant",
+      "start": "2022-09",
+      "end": "present",
+      "tags": ["support", "it"],
+      "facts": [
+        {
+          "id": "campus-it-1",
+          "did": "Resolved walk-in and phone tickets for students and staff.",
+          "result": "Handled about 30 tickets per week."
+        },
+        {
+          "id": "campus-it-2",
+          "did": "Wrote step-by-step guides for common Wi-Fi and account problems."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "taskboard",
+      "name": "TaskBoard",
+      "repo_url": "https://github.example.com/alex-rivera-sample/taskboard",
+      "start": "2024-01",
+      "end": "2024-04",
+      "tech": ["React", "Flask", "SQLite"],
+      "tags": ["full-stack"],
+      "readme_path": "projects/taskboard.md",
+      "facts": [
+        {
+          "id": "taskboard-1",
+          "did": "Built a kanban web app with drag-and-drop cards and user accounts.",
+          "result": "Used by 25 classmates during one semester.",
+          "tech": ["React", "Flask"]
+        },
+        {
+          "id": "taskboard-2",
+          "did": "Designed the SQLite schema for boards, lists and cards.",
+          "tech": ["SQLite"]
+        }
+      ]
+    },
+    {
+      "id": "datawatch",
+      "name": "DataWatch",
+      "repo_url": "https://github.example.com/alex-rivera-sample/datawatch",
+      "start": "2024-09",
+      "in_progress": true,
+      "tech": ["Python", "Pandas", "Docker"],
+      "tags": ["data", "backend"],
+      "readme_path": "projects/datawatch.md",
+      "facts": [
+        {
+          "id": "datawatch-1",
+          "did": "Wrote a Python job that downloads public transit data and flags missing records.",
+          "tech": ["Python", "Pandas"]
+        },
+        {
+          "id": "datawatch-2",
+          "did": "Packaged the job in Docker so it runs on a schedule.",
+          "tech": ["Docker"]
+        }
+      ]
+    },
+    {
+      "id": "quizbot",
+      "name": "QuizBot",
+      "repo_url": "https://github.example.com/alex-rivera-sample/quizbot",
+      "start": "2023-03",
+      "end": "2023-05",
+      "tech": ["Python", "SQLite"],
+      "tags": ["tooling"],
+      "readme_path": "projects/quizbot.md",
+      "facts": [
+        {
+          "id": "quizbot-1",
+          "did": "Created a command-line flashcard quiz that tracks scores between sessions.",
+          "result": "Stored over 200 flashcards in the sample deck.",
+          "tech": ["Python", "SQLite"]
+        },
+        {
+          "id": "quizbot-2",
+          "did": "Added unit tests for the scoring logic.",
+          "tech": ["Pytest"]
+        }
+      ]
+    }
+  ]
+}

@@ -30,9 +30,12 @@ content:
   bullets_per_entry_max: 4
   max_bullet_chars: 200
   max_bold_phrases_per_bullet: 2
+  max_readme_tokens: 600        # per project README sent to the model
+  chars_per_token: 4            # rough estimate used to count tokens
 
 paths:
   profile: data/profile.json
+  profile_schema: specs/profile.schema.json
   projects_dir: data/projects
   output_dir: output
   runs_dir: output/runs
