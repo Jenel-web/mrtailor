@@ -1,0 +1,46 @@
+{
+  "stage": "rewrite",
+  "note": "HAND-WRITTEN, not real Gemini output. Replace by running `pytest -m live` when gemini-3.5-flash is available.",
+  "response": {
+    "bullets": [
+      {
+        "entry_id": "acme-intern",
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "text": "Built REST endpoints for an internal inventory service, cutting stock lookups from 15 minutes to under 1 minute by using FastAPI and PostgreSQL.",
+        "bold_phrases": [
+          "15 minutes"
+        ]
+      },
+      {
+        "entry_id": "acme-intern",
+        "fact_ids": [
+          "acme-intern-2"
+        ],
+        "text": "Wrote automated tests for the order API, raising test coverage from 40% to 85% by using Pytest.",
+        "bold_phrases": [
+          "85%"
+        ]
+      },
+      {
+        "entry_id": "taskboard",
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "text": "Built a kanban web app with drag-and-drop cards and user accounts, used by 25 classmates during one semester by using React and Flask.",
+        "bold_phrases": [
+          "25 classmates"
+        ]
+      }
+    ],
+    "suggestions": [],
+    "summary": {
+      "text": "Computer science student who built REST endpoints and wrote automated tests for an inventory service.",
+      "fact_ids": [
+        "acme-intern-1",
+        "acme-intern-2"
+      ]
+    }
+  }
+}

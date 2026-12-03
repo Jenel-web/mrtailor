@@ -79,6 +79,7 @@ class ContentConfig(_Section):
     bullets_per_entry_max: int = Field(ge=1)
     max_bullet_chars: int = Field(ge=1)
     max_bold_phrases_per_bullet: int = Field(ge=0)
+    max_summary_chars: int = Field(ge=1)
     max_readme_tokens: int = Field(ge=1)
     chars_per_token: float = Field(gt=0)
     placeholder: str = Field(min_length=1)

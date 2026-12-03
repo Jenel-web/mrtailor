@@ -14,16 +14,16 @@ LAYERS = {
     "app.runs": 1,
     "app.pipeline.parse_jd": 2,
     "app.pipeline.rank": 2,
-    "app.pipeline.rewrite": 2,
     "app.pipeline.validate": 2,
     "app.pipeline.render": 2,
-    "app.pipeline.orchestrator": 3,
-    "app.review": 3,
-    "app.review.session": 3,
-    "app.web": 4,
-    "app.web.routes_run": 4,
-    "app.web.routes_review": 4,
-    "app.main": 5,
+    "app.pipeline.rewrite": 3,  # calls validate() itself
+    "app.pipeline.orchestrator": 4,
+    "app.review": 4,
+    "app.review.session": 4,
+    "app.web": 5,
+    "app.web.routes_run": 5,
+    "app.web.routes_review": 5,
+    "app.main": 6,
 }
 PACKAGE_INITS = {"app", "app.pipeline"}  # empty packages, exempt
 

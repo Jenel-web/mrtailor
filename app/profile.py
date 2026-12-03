@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -12,7 +13,15 @@ from pydantic import ValidationError
 from app.config import Config, load_config
 from app.models import Profile
 
-__all__ = ["ProfileError", "load_profile", "read_readme", "strip_contact"]
+__all__ = [
+    "PrivacyError",
+    "ProfileError",
+    "assert_no_contact",
+    "load_profile",
+    "read_readme",
+    "scrub_contact_text",
+    "strip_contact",
+]
 
 # Sections kept from a README, in this order. PLAN.md T02 list (superset of PIPELINE.md).
 _README_SECTIONS = ("overview", "features", "stack", "results", "targeting")
@@ -117,6 +126,68 @@ def strip_contact(profile: Profile) -> Profile:
     return profile.model_copy(update={"basics": basics, "projects": projects})
 
 
+class PrivacyError(ValueError):
+    """A prompt about to be sent to the model contains one of the user's contact details."""
+
+    def __init__(self, stage: str, kind: str):
+        self.stage = stage
+        self.kind = kind
+        super().__init__(
+            f"Privacy check failed: the '{stage}' prompt contains your {kind}. Nothing was sent. "
+            "Remove it from the profile text or README it came from."
+        )
+
+
+_PHONE_RUN = re.compile(r"\+?\d[\d\s().\-/_]{5,}\d")
+_ANY_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_ANY_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+_REMOVED = "[removed]"
+
+
+def _link_forms(url: str) -> list[str]:
+    """Ways a link may be written: as given, without scheme, without www and trailing slash."""
+    u = url.strip().lower()
+    bare = re.sub(r"^https?://", "", u).rstrip("/")
+    forms = {u.rstrip("/"), bare, re.sub(r"^www\.", "", bare)}
+    return [f for f in forms if f]
+
+
+def _normalize(text: str) -> str:
+    """Fold look-alike forms so a contact detail cannot hide: fullwidth characters, zero-width
+    and other invisible characters, "[.]" / "(dot)", "[at]" / "(at)" and spaces around "@"."""
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    text = re.sub(r"\s*[\[(]\s*dot\s*[\])]\s*|\[\.\]", ".", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*[\[(]\s*at\s*[\])]\s*", "@", text, flags=re.IGNORECASE)
+    return re.sub(r"\s*@\s*", "@", text)
+
+
+def assert_no_contact(text: str, profile: Profile, stage: str = "") -> None:
+    """Raise PrivacyError if `text` holds the profile's phone, email or any link (basics links
+    and project repo URLs). Run this on every prompt that carries profile content."""
+    text = _normalize(text)
+    low = text.lower()
+    email = (profile.basics.email or "").strip().lower()
+    if email and email in low:
+        raise PrivacyError(stage, "email address")
+    phone = re.sub(r"\D", "", profile.basics.phone or "")
+    if len(phone) >= 7:
+        for m in _PHONE_RUN.finditer(text):
+            if phone in re.sub(r"\D", "", m.group()):
+                raise PrivacyError(stage, "phone number")
+    urls = [link.url for link in profile.basics.links] + [
+        p.repo_url for p in profile.projects if p.repo_url
+    ]
+    for url in urls:
+        if any(form in low for form in _link_forms(url)):
+            raise PrivacyError(stage, "link")
+
+
+def scrub_contact_text(text: str) -> str:
+    """Replace any email address or web link in free text (such as a README) with a marker."""
+    return _ANY_URL.sub(_REMOVED, _ANY_EMAIL.sub(_REMOVED, text))
+
+
 def _sections(text: str) -> tuple[str, dict[str, list[str]]]:
     title = ""
     sections: dict[str, list[str]] = {}
@@ -148,6 +219,6 @@ def read_readme(project, cfg: Config | None = None) -> str:
         body = "\n".join(sections.get(name, [])).strip()
         if body:
             parts.append(f"## {name.capitalize()}\n{body}")
-    out = "\n\n".join(parts)
+    out = scrub_contact_text("\n\n".join(parts))
     limit = int(cfg.content.max_readme_tokens * cfg.content.chars_per_token)
     return out if len(out) <= limit else out[:limit].rstrip()

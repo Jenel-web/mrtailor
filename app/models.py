@@ -199,6 +199,14 @@ class ValidationReport(_Strict):
     rejects: list[Reject] = []
 
 
+class RewriteResult(_Strict):
+    """What the rewrite stage hands on: the bullets, their validator report, and what code did."""
+
+    rewrite: Rewrite
+    report: ValidationReport
+    notes: list[str] = []  # bullets regenerated or dropped, citations outside the selection, ...
+
+
 class ResumeBullet(_Strict):
     id: str = ""  # stable id; required for bullets that take part in fit()
     text: str

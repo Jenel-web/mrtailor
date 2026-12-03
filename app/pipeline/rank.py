@@ -27,7 +27,7 @@ from app.models import (
     SelectedSection,
     Selection,
 )
-from app.profile import strip_contact
+from app.profile import assert_no_contact, strip_contact
 
 log = logging.getLogger(__name__)
 
@@ -338,6 +338,7 @@ def rank(jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config) -> Ranking
         .replace("{requirements}", json.dumps([r for r, _ in reqs], ensure_ascii=False))
         .replace("{profile}", _profile_json(safe))
     )
+    assert_no_contact(prompt, profile, _STAGE)
     data = llm.generate_json(_STAGE, prompt, _SCHEMA)
 
     notes: list[str] = []

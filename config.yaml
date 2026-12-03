@@ -45,6 +45,7 @@ content:
   bullets_per_entry_max: 4
   max_bullet_chars: 200
   max_bold_phrases_per_bullet: 2
+  max_summary_chars: 330        # summary is 2 to 3 lines
   max_readme_tokens: 600        # per project README sent to the model
   chars_per_token: 4            # rough estimate used to count tokens
   placeholder: "[ADD METRIC]"    # written where the facts have no number

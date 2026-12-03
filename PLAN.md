@@ -30,11 +30,11 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 |---|---|---|
 | `app/config.py` | `load_config(path=None) -> Config` (frozen, typed) | YAML parsing, defaults, path resolving |
 | `app/models.py` | Pydantic types only: `Profile`, `ParsedJD`, `Ranking`, `Bullet`, `Flag`, `ResumeContent`, `RunResult` | none (data only, no logic) |
-| `app/profile.py` | `load_profile(path, cfg=None) -> Profile`, `ProfileError(path, field)`, `strip_contact(profile) -> Profile`, `read_readme(project, cfg=None) -> str` | JSON Schema validation, README trimming |
+| `app/profile.py` | `load_profile(path, cfg=None) -> Profile`, `ProfileError(path, field)`, `strip_contact(profile) -> Profile`, `read_readme(project, cfg=None) -> str` (emails and links scrubbed), `assert_no_contact(text, profile, stage)` / `PrivacyError`, `scrub_contact_text(text)` | JSON Schema validation, README trimming |
 | `app/llm.py` | `LLMClient(cfg, backend=None, sleep=...).generate_json(stage, prompt, schema) -> dict`; `RecordedLLM(recorded_dir)` replays and `RecordingLLM(inner, recorded_dir)` records, for tests; typed errors `LLMError`, `LLMNoKey`, `LLMUnavailable`, `LLMBadResponse`, `RecordingNotFound` (each carries `.prompt`) | Gemini SDK, retries, backoff, timeouts, recording and replay |
 | `app/pipeline/parse_jd.py` | `parse_jd(text, llm, cfg) -> ParsedJD` | prompt, response schema, one retry |
 | `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg) -> Selection` | scoring prompt, selection by score within limits |
-| `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> Rewrite` | prompt, README trimming use, privacy assertion |
+| `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> RewriteResult(rewrite, report, notes)` | prompt, README trimming use, privacy assertion, one regeneration of rejected bullets, bullet ids |
 | `app/pipeline/validate.py` | `validate(rewrite, profile, cfg) -> ValidationReport` | number, tool, format and duplicate-verb checks |
 | `app/pipeline/render.py` | `render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered(html, pdf, fill, pages)`; `fit(content, pool: FitPool, cfg) -> FitResult` | Jinja template, Playwright, height measurement, fit loop |
 | `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel) -> RunResult` | stage order, state passing, run log writes |
@@ -166,6 +166,12 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
   - Bullets that fail validator check 1 are regenerated once; other flags are kept.
   - Runs `validate()` and returns the bullets with their flags.
   - Recorded-response tests include a case where the model invents a number: it is flagged `NOT_IN_SOURCE`, not silently kept.
+- **Decisions (2026-12-04):**
+  - `rewrite()` returns `RewriteResult(rewrite, report, notes)` so the bullets travel with their validator flags. `Rewrite` itself is unchanged.
+  - The privacy assertion is `assert_no_contact(text, profile, stage)` in `app/profile.py`, called by `rank()` and `rewrite()` (including the retry prompt) right before each model call. It raises `PrivacyError` and nothing is sent. `parse_jd` has no profile, so it is not covered.
+  - README text is scrubbed of any email or link before it is sent; the assertion is the backstop for the user's own details written inside a fact.
+  - Bullet ids are `<entry_id>-b<n>`. A bullet may cite only facts that `select()` chose for its entry; anything else is rejected like an unknown fact.
+  - Regeneration: one second call for the entries that lost a bullet (and for a rejected summary), with the reason in the prompt. Still rejected, it is dropped with a note. Skills are not rewritten (code builds them from the profile).
 
 ### T09 — Pipeline orchestrator, run log, 5 fixture JDs
 - **Blocked by:** T04, T05, T07, T08.
