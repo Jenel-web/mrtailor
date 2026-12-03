@@ -14,6 +14,7 @@ reach the range when the profile has enough content.
 import re
 from pathlib import Path
 
+import fitz  # PyMuPDF is in requirements.txt; a missing install must fail, not skip
 import pytest
 
 import tests.test_orchestrator as orch
@@ -26,8 +27,6 @@ from tests.test_orchestrator import CFG, FIXTURE_JDS, PROFILE, cfg_in, go
 from tests.test_rank import reply
 from tests.test_required_sections import assert_required
 from tests.test_summary_pipeline import WITH_SUMMARY, summary_section
-
-import fitz  # PyMuPDF is in requirements.txt; a missing install must fail, not skip
 
 ROOT = Path(__file__).resolve().parent.parent
 LARGE = load_profile(ROOT / "fixtures" / "profile.large.json", CFG)
