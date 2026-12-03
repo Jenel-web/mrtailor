@@ -31,7 +31,7 @@ All specs live in `specs/`. Read the file that matches your task before writing 
 ## Non-negotiable rules
 
 1. **Never invent facts.** The AI may select, reorder and reword content from the profile. It may not add skills, employers, tools, dates or numbers. Every bullet must cite the profile fact IDs it came from.
-2. **Never invent numbers.** If a metric is missing, output the placeholder `[ADD METRIC]` and flag it.
+2. **Never invent numbers.** If a metric is missing, write the bullet without a metric clause and flag it `NO_METRIC` in the review screen. Never write `[ADD METRIC]` or any placeholder in resume text. A bracketed number in a profile fact (for example `[15]`) is unconfirmed: it is flagged `UNCONFIRMED_NUMBER`, and export asks for confirmation and adds `_DRAFT` while any remain.
 3. **The resume is exactly one page** and fills at least 95% of the usable height. Fonts, margins and sizes are fixed by config. Only content changes to make it fit.
 4. **Keep personal contact details out of AI prompts** (phone, email, links). Insert them at render time.
 5. **No scraping and no form filling.** The JD is pasted text.

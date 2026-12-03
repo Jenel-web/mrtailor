@@ -100,7 +100,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
   - Fixed values (font, sizes, margins) come from config only. Single column, no tables, icons, images or colors. Email and links underlined; project name bold and underlined with `| GitHub` link when repo URL exists.
   - Bold phrases come from `bold_phrases`, at most 2 per bullet.
   - A hard-coded fixture resume renders to exactly 1 US Letter page; PDF text is extractable and in reading order; fonts and sizes match config (test reads the PDF).
-  - `[ADD METRIC]` is highlighted in the HTML preview variant only, never in the exported PDF styling beyond plain text.
+  - Placeholder-style text (a typed `[ADD METRIC]` or an unconfirmed bracketed number like `[15]`) is highlighted in the HTML preview variant only, never in the exported PDF styling beyond plain text. (F3: the pipeline itself never writes `[ADD METRIC]`.)
   - Render returns `html, pdf, pages`. Concurrent renders are serialized.
 
 ### T04 — Fill measurement and fit loop
@@ -122,7 +122,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Acceptance criteria:**
   - Uncited bullet, unknown fact ID, or fact not belonging to the entry is a reject result (caller regenerates).
   - Number not in cited facts' `did` or `result` gives `NOT_IN_SOURCE` (danger). Tool or technology not in cited facts, entry `tech` or profile skills gives `NOT_IN_SOURCE`.
-  - `[ADD METRIC]` gives `NO_METRIC`. Over length gives `TOO_LONG`. Missing verb, XYZ shape or trailing period gives `BAD_FORMAT`. Same starting verb in an entry gives `DUPLICATE_VERB`.
+  - (Superseded by F3) Cited facts with no real number give `NO_METRIC`; a bracketed number like `[15]` used in text gives `UNCONFIRMED_NUMBER`. Over length gives `TOO_LONG`. Missing verb, wrong tense, missing period, "as measured by" / "by doing", banned verbs or placeholder text give `BAD_FORMAT`. Same starting verb in an entry, or more than twice on the page, gives `DUPLICATE_VERB`.
   - Each flag carries code, severity, bullet ID and a human message. Severity table matches `GUARDRAILS.md` section 9.
   - One test per flag, plus one clean bullet with no flags. Runs with no AI and no network.
 
@@ -163,7 +163,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Slice:** from a `Selection` to cited bullets, optional summary and suggestions, validated and flagged.
 - **Acceptance criteria:**
   - Output per bullet `{entry_id, fact_ids, text, bold_phrases}`; optional summary `{text, fact_ids}`; `suggestions[]` for unsourced ideas.
-  - Prompt includes only selected facts, trimmed README text as evidence (user facts win on conflict), and parsed JD. XYZ shape, action verb first, no first person, JD keywords only where true, `[ADD METRIC]` when no number exists.
+  - Prompt includes only selected facts, trimmed README text as evidence (user facts win on conflict), and parsed JD. XYZ shape, action verb first, no first person, JD keywords only where true; (F3) no metric clause when no number exists, never a placeholder.
   - A privacy assertion runs on every prompt and fails if any phone, email or link from the profile appears. Test proves it.
   - Bullets that fail validator check 1 are regenerated once; other flags are kept.
   - Runs `validate()` and returns the bullets with their flags.
@@ -211,7 +211,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Slice:** `ReviewSession.export(confirm)` writes the PDF and `decisions.json`.
 - **Acceptance criteria:**
   - `export_check()` lists remaining danger flags and placeholders. `export(confirm=False)` refuses when any remain; `confirm=True` proceeds.
-  - File name has `_DRAFT` when any `[ADD METRIC]` placeholder remains. Name pattern is `<Name>_<Company>.pdf`, safe for Windows file names.
+  - File name has `_DRAFT` when any unconfirmed bracketed number (`UNCONFIRMED_NUMBER`) or other placeholder text remains. Name pattern is `<Name>_<Company>.pdf`, safe for Windows file names.
   - Export is refused only when the page overflows.
   - PDF saved to `output/`; `decisions.json` written into the run folder; the return value has the file name.
   - Warnings-only flags never block export.
@@ -284,7 +284,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
   - PageFitMeter uses `<meter>` with number and text always shown: below 85% neutral "Room for more", 85 to 100% success "Fits on one page", over 100% danger "Overflows".
   - Re-render after each action is debounced and serialized; the last good image stays visible under a "Rendering…" overlay.
   - Hidden text version of the resume for screen readers.
-  - Hovering or selecting a bullet highlights it in the preview, and clicking in the preview selects the bullet. `[ADD METRIC]` is highlighted in the preview.
+  - Hovering or selecting a bullet highlights it in the preview, and clicking in the preview selects the bullet. Unconfirmed bracketed numbers (like `[15]`) are highlighted in the preview.
   - Matches the reference image.
 
 ### T18 — Review screen: export flow, confirmation, toast

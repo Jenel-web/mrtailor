@@ -37,6 +37,7 @@ from app.pipeline.rank import rank, select
 from app.pipeline.render import fit, summary_lines
 from app.pipeline.rewrite import rewrite
 from app.pipeline.summary import check_summary, write_summary
+from app.pipeline.validate import check_verbs
 from app.runs import RUN_FILE, RunStore
 
 __all__ = ["STEP_NAMES", "PipelineCancelled", "StageError", "run_pipeline"]
@@ -290,6 +291,19 @@ def run_pipeline(
             }
         )
         store.save("rewrite.json", result.rewrite)
+        store.save("validation.json", {**result.report.model_dump(), "notes": result.notes})
+    # An opening verb may start only `validation.verb_max_uses` bullets on the finished page.
+    page_bullets = [
+        (b.id, b.text) for s in fitted.content.sections for e in s.entries for b in e.bullets
+    ]
+    have = {(f.bullet_id, f.code) for f in result.report.flags}
+    extra = [f for f in check_verbs(page_bullets, cfg) if (f.bullet_id, f.code) not in have]
+    if extra:
+        result = result.model_copy(
+            update={
+                "report": result.report.model_copy(update={"flags": [*result.report.flags, *extra]})
+            }
+        )
         store.save("validation.json", {**result.report.model_dump(), "notes": result.notes})
     store.save("resume.html", fitted.rendered.html)
     pdf_path = store.save("resume.pdf", fitted.rendered.pdf)

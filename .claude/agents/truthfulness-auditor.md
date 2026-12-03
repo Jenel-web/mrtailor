@@ -12,7 +12,7 @@ Check each of these against the actual code and tests:
 1. Every bullet and summary must cite fact IDs; uncited output, unknown IDs, and facts not belonging to the entry are rejected (and regenerated once).
 2. Numbers in text must appear in the cited facts' `did` or `result`; otherwise `NOT_IN_SOURCE` (danger).
 3. Tools and technologies must appear in cited facts, entry `tech`, or profile skills; otherwise `NOT_IN_SOURCE`.
-4. Missing metric yields `[ADD METRIC]` and `NO_METRIC`; nothing ever fills in a made-up number.
+4. Missing metric yields a bullet with no metric clause plus a `NO_METRIC` flag (never `[ADD METRIC]` in text); a bracketed number in a fact (`[15]`) is `UNCONFIRMED_NUMBER`; nothing ever fills in a made-up number.
 5. Unsourceable ideas go to `suggestions`, never into the resume.
 6. Facts win over README text on conflict.
 7. Swap and edit actions in the review session re-validate, and swap alternatives come only from the profile.

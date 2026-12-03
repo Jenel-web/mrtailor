@@ -62,7 +62,11 @@ HARD RULES
   that are not in those facts. Never invent a number.
 - Every bullet cites the ids of the fact(s) it comes from in fact_ids, and only facts listed under
   that same entry. A bullet may combine closely related facts of one entry.
-- If the cited facts contain no number, write {placeholder} where the number would go. Never guess one.
+- If the cited facts contain no real number, write the bullet WITHOUT a metric clause. Never write a
+  placeholder such as [ADD METRIC], never guess a number, and never describe a result that is only
+  descriptive (not a number or a measurable outcome) as if it were measured.
+- A number written in square brackets in a fact, such as [15], is unconfirmed. If you use it, copy it
+  exactly as written, brackets included.
 - The README text is supporting evidence only. If it disagrees with a fact, the fact wins. Do not
   take numbers from the README.
 - Use a job keyword only where it truthfully describes the cited facts. Do not copy sentences from
@@ -70,10 +74,16 @@ HARD RULES
 - If you want to say something you cannot source from the facts, put it in "suggestions" instead.
 
 BULLET FORMAT
-- Shape: accomplished [X], as measured by [Y], by doing [Z]. Start with a past-tense action verb
-  (present tense only for a role that is still current). No first person (I, my, we).
+- Say what was achieved, the result if the facts give a real one, and how it was done. This order
+  is a guide for the content, not wording: never write the phrases {banned_phrases}.
+  Style to aim for: "Monitored **100+ concurrent students** across 2 live exams by delivering a
+  Chrome extension and live proctor dashboard."
+- Start with a past-tense action verb (present tense only for a role that is still current) that
+  matches what was really done: built, delivered, designed, secured, automated, benchmarked. Never
+  start with any of: {banned_verbs}. No first person (I, my, we).
 - One or two lines: at most {max_chars} characters. End with a period.
-- No two bullets of the same entry start with the same verb.
+- No two bullets of the same entry start with the same verb. Across the whole resume, use any one
+  opening verb at most {verb_max} times; vary your verbs.
 - bold_phrases: at most {max_bold}. Copy them exactly from the bullet text. Only numbers and key
   nouns, never a whole sentence.
 - Write at most as many bullets for an entry as it has facts listed (fewer if you combine facts).
@@ -152,7 +162,11 @@ def _build_prompt(
 ) -> str:
     c = cfg.content
     return (
-        _PROMPT.replace("{placeholder}", c.placeholder)
+        _PROMPT.replace(
+            "{banned_phrases}", ", ".join(f'"{p}"' for p in cfg.validation.banned_phrases)
+        )
+        .replace("{banned_verbs}", ", ".join(cfg.validation.banned_verbs))
+        .replace("{verb_max}", str(cfg.validation.verb_max_uses))
         .replace("{max_chars}", str(c.max_bullet_chars))
         .replace("{max_bold}", str(c.max_bold_phrases_per_bullet))
         .replace("{retry_note}", retry_note)

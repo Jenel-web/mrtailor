@@ -14,7 +14,8 @@
 - Uncited bullet is rejected.
 - A bullet with a number not in its cited facts gets `NOT_IN_SOURCE`.
 - A bullet naming a tool not in the facts, entry tech or skills gets `NOT_IN_SOURCE`.
-- `[ADD METRIC]` gets `NO_METRIC`.
+- Cited facts with no real number get `NO_METRIC`; a bracketed number like `[15]` used in text gets `UNCONFIRMED_NUMBER` (danger); `[ADD METRIC]` in text is `BAD_FORMAT`.
+- "as measured by", "by doing" and the banned opening verbs are `BAD_FORMAT`; an opening verb used more than twice on the page is `DUPLICATE_VERB`.
 - Over-length, missing verb, missing period and duplicate verb are detected.
 
 **Layout and fit**

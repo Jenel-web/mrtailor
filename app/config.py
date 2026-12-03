@@ -102,6 +102,9 @@ class ValidationConfig(_Section):
     quantity_words: tuple[str, ...]
     tool_intro_words: tuple[str, ...]
     summary_banned_words: tuple[str, ...]
+    banned_phrases: tuple[str, ...]
+    banned_verbs: tuple[str, ...]
+    verb_max_uses: int = Field(ge=1)
     summary_generic_words: tuple[str, ...]
 
 

@@ -50,7 +50,7 @@ content:
   max_summary_lines: 2          # rendered lines; a longer summary is rejected and regenerated once
   max_readme_tokens: 600        # per project README sent to the model
   chars_per_token: 4            # rough estimate used to count tokens
-  placeholder: "[ADD METRIC]"    # written where the facts have no number
+  placeholder: "[ADD METRIC]"    # never written by the pipeline; still detected (BAD_FORMAT) and highlighted in the preview
 
 coverage:
   required_weight: 2            # a covered or missing required skill counts this much
@@ -102,3 +102,8 @@ validation:
   # words the rules ask for (experience, capability). Every other word, including "student",
   # "team", "strong" and "built", must be on the final page (page-only rule).
   summary_generic_words: [the, and, for, with, from, that, this, these, those, who, whom, into, onto, over, under, across, through, using, use, used, while, both, also, its, his, her, their, our, your, you, are, was, were, has, have, had, can, within, about, around, between, such, "on", "in", of, to, as, at, by, an, a, or, is, it, be, up, do, so, if, experience, capability, capabilities]
+  # F3 wording rules (GUARDRAILS 5): phrases and opening verbs that make a bullet BAD_FORMAT.
+  banned_phrases: ["as measured by", "by doing"]
+  banned_verbs: [executed, utilized, leveraged, utilised, leveraging, utilizing, "responsible for"]
+  verb_max_uses: 2              # the same opening verb may start this many bullets on the whole page
+

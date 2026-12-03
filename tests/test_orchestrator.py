@@ -63,7 +63,7 @@ class ScriptedBackend:
             for f in e["facts"]:
                 did = f["did"].rstrip(".")
                 result = f["result"].rstrip(".")
-                text = f"{did}, as measured by: {result}." if result else f"{did}."
+                text = f"{did}, {result[0].lower() + result[1:]}." if result else f"{did}."
                 bullets.append(
                     {"entry_id": e["id"], "fact_ids": [f["id"]], "text": text, "bold_phrases": []}
                 )

@@ -47,7 +47,7 @@ def test_every_flag_has_code_severity_bullet_id_and_message():
 def test_severity_table_matches_guardrails():
     r = run(
         b("Built a thing [ADD METRIC] by using Kubernetes and 77 servers"),
-        b("Built another thing", bid="b2"),
+        b("Built another thing", bid="b2", facts=("acme-intern-3",)),
         b("Built " + "very " * 60 + "long things by using FastAPI in 15 minutes.", bid="b3"),
     )
     sev = {f.code: f.severity for f in r.flags}
@@ -192,7 +192,7 @@ def test_first_word_and_ordinary_words_are_not_tools():
 # ---------------------------------------------------------------- NO_METRIC, TOO_LONG
 
 
-def test_placeholder_gives_no_metric_and_is_not_a_number():
+def test_placeholder_text_is_bad_format_and_the_facts_without_a_number_give_no_metric():
     r = run(
         b(
             "Fixed export bugs, cutting tickets by [ADD METRIC] by using FastAPI.",
@@ -201,7 +201,8 @@ def test_placeholder_gives_no_metric_and_is_not_a_number():
             ("acme-intern-3",),
         )
     )
-    assert codes(r) == ["NO_METRIC"]
+    assert codes(r) == ["BAD_FORMAT", "NO_METRIC"]
+    assert "placeholder" in next(f.message for f in r.flags if f.code == "BAD_FORMAT")
 
 
 def test_too_long_uses_the_configured_limit():
@@ -245,9 +246,9 @@ def test_present_tense_rejected_in_past_role_allowed_in_current_role():
     assert not [f for f in r.flags if f.code == "BAD_FORMAT" and "past-tense" in f.message]
 
 
-def test_missing_xyz_result_and_method():
-    msgs = " ".join(f.message for f in bad("Built REST endpoints for an inventory service."))
-    assert "measurable result" in msgs and "how it was done" in msgs
+def test_a_bullet_with_no_number_and_no_method_clause_is_fine_format_wise():
+    """XYZ is a guide, not wording (F3): no metric clause and no 'by ...' is not BAD_FORMAT."""
+    assert bad("Built REST endpoints for an inventory service.") == []
 
 
 def test_first_person_is_flagged():
@@ -303,7 +304,7 @@ def test_summary_number_and_tool_are_checked():
 
 def test_summary_filler_words_and_placeholder():
     r = summary("Passionate engineer with [ADD METRIC] results.")
-    assert set(codes(r)) == {"BAD_FORMAT", "NO_METRIC"}
+    assert set(codes(r)) == {"BAD_FORMAT"}
 
 
 def test_summary_may_cite_facts_from_several_entries():
@@ -377,7 +378,7 @@ def test_lowercase_placeholder_is_still_a_placeholder():
             ("acme-intern-3",),
         )
     )
-    assert codes(r) == ["NO_METRIC"]
+    assert codes(r) == ["BAD_FORMAT", "NO_METRIC"]
 
 
 def test_lowercase_unknown_tool_after_using_or_via_is_flagged():

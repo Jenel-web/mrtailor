@@ -17,7 +17,7 @@ Checks:
 6. Header: name bold centered, then `location | phone | email`, then links, separated by ` | `, with email and links underlined.
 7. Bullets are 1 to 2 lines, at most 2 bold phrases each, no whole-sentence bold.
 8. Fit loop: at most 8 iterations; over 100% removes the lowest-ranked bullet first, under 95% adds the highest-ranked unused bullet first.
-9. `[ADD METRIC]` is highlighted only in the HTML preview variant, not in the exported PDF styling.
+9. Placeholder-style text (an unconfirmed bracketed number like `[15]`) is highlighted only in the HTML preview variant, not in the exported PDF styling. `[ADD METRIC]` never appears in a generated resume.
 10. UI is sans-serif; the serif font appears only in the PDF.
 
 Run `pytest tests/test_layout.py -q` when it has tests and report the result. If Playwright or Chromium is missing, say so instead of guessing.

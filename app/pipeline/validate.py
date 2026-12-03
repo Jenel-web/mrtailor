@@ -22,10 +22,11 @@ import re
 from app.config import Config
 from app.models import Bullet, Flag, Profile, Reject, Rewrite, ValidationReport
 
-__all__ = ["validate"]
+__all__ = ["check_verbs", "validate"]
 
 _SEVERITY = {  # GUARDRAILS.md section 9
     "NO_METRIC": "warning",
+    "UNCONFIRMED_NUMBER": "danger",
     "NOT_IN_SOURCE": "danger",
     "TOO_LONG": "warning",
     "BAD_FORMAT": "warning",
@@ -326,16 +327,107 @@ def _format_flags(b: Bullet, current: bool, cfg: Config) -> list[Flag]:
     words = {w.lower() for w in _TOKEN.findall(_strip_placeholder(text, ph))}
     if words & set(v.first_person_words):
         problems.append("uses a first-person pronoun")
-    if not (_numbers(text, ph) or _has_placeholder(text, ph)):
-        problems.append(f"has no measurable result (add a number or {ph})")
-    if not words & set(v.method_words):
-        problems.append("does not say how it was done (by, using, with ...)")
+    low = text.lower()
+    for phrase in v.banned_phrases:
+        if phrase.lower() in low:
+            problems.append(f"uses the phrase '{phrase}'")
+    opening = " ".join(low.split())
+    for banned in v.banned_verbs:  # one word (executed) or an opening phrase (responsible for)
+        word = banned.lower()
+        if opening == word or opening.startswith(word + " "):
+            problems.append(f"starts with the banned verb '{banned}'")
+            break
+    if _has_placeholder(text, ph):
+        problems.append(f"contains placeholder text {ph}")
     if problems:
         flags.append(_flag("BAD_FORMAT", b.id, "Bullet " + "; ".join(problems) + ".", problems))
-    if _has_placeholder(text, ph):
+    return flags
+
+
+# Any [bracketed] span holding a digit or a number word, such as [15], [30%], [15 to 20], [$15] or
+# [ten], is an unconfirmed placeholder number in a profile fact.
+_BRACKET = re.compile(r"\[[^\[\]]*\]")
+
+
+def _is_number_bracket(span: str) -> bool:
+    return bool(re.search(r"\d", span) or _WORD_NUM.search(span))
+
+
+def _bracket_spans(text: str) -> list[str]:
+    return [m for m in _BRACKET.findall(text) if _is_number_bracket(m)]
+
+
+def _bracketed(text: str) -> list[str]:
+    return [re.sub(r"\s+", "", m) for m in _bracket_spans(text)]
+
+
+def _strip_brackets(text: str) -> str:
+    return _BRACKET.sub(lambda m: " " if _is_number_bracket(m.group(0)) else m.group(0), text)
+
+
+def _metric_flags(
+    text: str, cited: list, bullet_id: str, cfg: Config, metric: bool = True
+) -> list[Flag]:
+    """NO_METRIC when the cited facts hold no real number; UNCONFIRMED_NUMBER when the text
+    uses a number a fact only holds in brackets (an unconfirmed placeholder like [15])."""
+    ph = cfg.content.placeholder
+    fact_text = " ".join(f"{f.did} {f.result}".strip() for f in cited)
+    spans = _bracket_spans(fact_text)
+    plain = _strip_brackets(fact_text)
+    flags: list[Flag] = []
+    if metric and not (_numbers(plain, ph) or _percents(plain)):
         flags.append(
-            _flag("NO_METRIC", b.id, f"Contains {ph}: add a real number from your own records.")
+            _flag(
+                "NO_METRIC",
+                bullet_id,
+                "The cited facts have no real number, so this bullet has no metric. "
+                "Add one from your own records if you have it.",
+            )
         )
+    text_plain_numbers = _numbers(_strip_brackets(text), ph)
+    flat = text.replace(" ", "")
+    used = []
+    for span in dict.fromkeys(spans):
+        norm = re.sub(r"\s+", "", span)
+        if norm in flat or _numbers(span.strip("[]"), ph) & text_plain_numbers:
+            used.append(norm)
+    shown_in_text = _bracketed(text)
+    for b in shown_in_text:
+        if b not in used:
+            used.append(b)
+    if used:
+        flags.append(
+            _flag(
+                "UNCONFIRMED_NUMBER",
+                bullet_id,
+                f"Uses an unconfirmed number from your profile: {', '.join(used)}. "
+                "Confirm the real value before sending the resume.",
+                used,
+            )
+        )
+    return flags
+
+
+def check_verbs(bullets: list[tuple[str, str]], cfg: Config) -> list[Flag]:
+    """DUPLICATE_VERB for every bullet that opens with a verb already used
+    `validation.verb_max_uses` times earlier on the page. `bullets` is (id, text) in page order."""
+    limit = cfg.validation.verb_max_uses
+    counts: dict[str, int] = {}
+    flags: list[Flag] = []
+    for bullet_id, text in bullets:
+        verb = _first_word(text)
+        if not verb:
+            continue
+        counts[verb] = counts.get(verb, 0) + 1
+        if counts[verb] > limit:
+            flags.append(
+                _flag(
+                    "DUPLICATE_VERB",
+                    bullet_id,
+                    f"'{verb}' already opens {limit} bullets on the page; use a different verb.",
+                    [verb],
+                )
+            )
     return flags
 
 
@@ -387,6 +479,7 @@ def validate(rewrite: Rewrite, profile: Profile, cfg: Config) -> ValidationRepor
     for b, cited in accepted:
         entry = idx.entries[b.entry_id]
         flags += _format_flags(b, idx.entry_current(b.entry_id), cfg)
+        flags += _metric_flags(b.text, cited, b.id, cfg)
         flags += _source_checks(
             b.text,
             b.id,
@@ -433,8 +526,9 @@ def validate(rewrite: Rewrite, profile: Profile, cfg: Config) -> ValidationRepor
             for o in owners:
                 words |= idx.entry_words(o)
             flags += _source_checks(s.text, "summary", cited, tech, words, idx, cfg)
+            flags += _metric_flags(s.text, cited, "summary", cfg, metric=False)
             if _has_placeholder(s.text, ph):
-                flags.append(_flag("NO_METRIC", "summary", f"Contains {ph}."))
+                flags.append(_flag("BAD_FORMAT", "summary", f"Contains placeholder text {ph}."))
             low = s.text.lower()
             filler = [
                 w for w in cfg.validation.filler_words if re.search(rf"\b{re.escape(w)}\b", low)

@@ -25,7 +25,7 @@ Two weeks. Build in this order. Do not start a step before the previous one work
 - Code-based selection from scores. Section order and summary decision.
 
 **Day 7 to 8: rewrite**
-- `rewrite` stage with fact-ID citations, XYZ rules, `[ADD METRIC]` and a suggestions list.
+- `rewrite` stage with fact-ID citations, XYZ as a content guide (no fixed wording), no metric clause when the facts have no number (flagged `NO_METRIC`), and a suggestions list.
 - Trimmed README input. Privacy check on prompts.
 - Run the 5 fixture JDs end to end and tune prompts.
 

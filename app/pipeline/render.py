@@ -67,6 +67,10 @@ def _dates(start: str | None, end: str | None) -> str:
     return f"{left} - {right}" if left and right else (left or right)
 
 
+# An unconfirmed number copied from a profile fact, like [15] or [30%]; highlighted in the preview.
+_BRACKET_NUMBER = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
+
+
 def _bullet_html(bullet: ResumeBullet, cfg: Config, preview: bool) -> Markup:
     """Escape the text, bold up to N listed phrases (first occurrence), mark placeholders."""
     text = str(escape(bullet.text))
@@ -86,6 +90,7 @@ def _bullet_html(bullet: ResumeBullet, cfg: Config, preview: bool) -> Markup:
     if preview:
         ph = cfg.content.placeholder
         html = html.replace(ph, f'<span class="placeholder">{ph}</span>')
+        html = _BRACKET_NUMBER.sub(lambda m: f'<span class="placeholder">{m.group(0)}</span>', html)
     return Markup(html)
 
 

@@ -178,7 +178,13 @@ class Rewrite(_Strict):
 
 class Flag(_Strict):
     code: Literal[
-        "NO_METRIC", "NOT_IN_SOURCE", "TOO_LONG", "BAD_FORMAT", "DUPLICATE_VERB", "WEAK_COVERAGE"
+        "NO_METRIC",
+        "UNCONFIRMED_NUMBER",
+        "NOT_IN_SOURCE",
+        "TOO_LONG",
+        "BAD_FORMAT",
+        "DUPLICATE_VERB",
+        "WEAK_COVERAGE",
     ]
     severity: Literal["warning", "danger"]
     bullet_id: str | None = None  # "summary" for the summary, None for run-level flags

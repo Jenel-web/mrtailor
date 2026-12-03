@@ -35,9 +35,9 @@ Two panes.
 
 ## Flags do not block export
 - Flagged bullets are marked but do not disable Export.
-- Placeholder text (`[ADD METRIC]`) is highlighted in the preview.
+- Unconfirmed bracketed numbers (for example `[15]`) are highlighted in the preview and flagged `UNCONFIRMED_NUMBER`. A bullet with no metric shows the `NO_METRIC` flag; no placeholder text is written into the bullet.
 - On **Export PDF**, if any flag of severity danger or any placeholder remains, show a confirmation listing them with the choice to go back or export anyway.
-- If a placeholder remains, the file name gets a `_DRAFT` suffix.
+- If an unconfirmed bracketed number (or any other placeholder text) remains, the file name gets a `_DRAFT` suffix.
 - Export is disabled only while the page overflows (this should not normally happen because the fit loop prevents it).
 
 ## After export

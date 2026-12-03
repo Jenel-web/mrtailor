@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "input_hash": "234f17ede01dabf9",
+  "input_hash": "a51cc554100968bd",
   "response": {
     "bullets": [
       {
@@ -8,7 +8,7 @@
         "fact_ids": [
           "acme-intern-1"
         ],
-        "text": "Built REST endpoints for an internal inventory service, as measured by: Cut manual stock lookups from 15 minutes to under 1 minute.",
+        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
         "bold_phrases": []
       },
       {
@@ -16,7 +16,7 @@
         "fact_ids": [
           "acme-intern-2"
         ],
-        "text": "Wrote automated tests for the order API, as measured by: Raised test coverage from 40% to 85%.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
@@ -32,7 +32,7 @@
         "fact_ids": [
           "taskboard-1"
         ],
-        "text": "Built a kanban web app with drag-and-drop cards and user accounts, as measured by: Used by 25 classmates during one semester.",
+        "text": "Built a kanban web app with drag-and-drop cards and user accounts, used by 25 classmates during one semester.",
         "bold_phrases": []
       },
       {

@@ -1,14 +1,22 @@
 {
   "stage": "rewrite",
-  "input_hash": "33d1eff0cf7d7462",
+  "input_hash": "dd1ebdcb8f491aa5",
   "response": {
     "bullets": [
+      {
+        "entry_id": "edu-state-u",
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "text": "Completed a capstone building a course scheduling tool in a team of four.",
+        "bold_phrases": []
+      },
       {
         "entry_id": "campus-it",
         "fact_ids": [
           "campus-it-1"
         ],
-        "text": "Resolved walk-in and phone tickets for students and staff, as measured by: Handled about 30 tickets per week.",
+        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
         "bold_phrases": []
       },
       {
@@ -24,7 +32,7 @@
         "fact_ids": [
           "acme-intern-1"
         ],
-        "text": "Built REST endpoints for an internal inventory service, as measured by: Cut manual stock lookups from 15 minutes to under 1 minute.",
+        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
         "bold_phrases": []
       },
       {
@@ -32,7 +40,7 @@
         "fact_ids": [
           "acme-intern-2"
         ],
-        "text": "Wrote automated tests for the order API, as measured by: Raised test coverage from 40% to 85%.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
@@ -64,7 +72,7 @@
         "fact_ids": [
           "taskboard-1"
         ],
-        "text": "Built a kanban web app with drag-and-drop cards and user accounts, as measured by: Used by 25 classmates during one semester.",
+        "text": "Built a kanban web app with drag-and-drop cards and user accounts, used by 25 classmates during one semester.",
         "bold_phrases": []
       },
       {
@@ -88,15 +96,7 @@
         "fact_ids": [
           "quizbot-1"
         ],
-        "text": "Created a command-line flashcard quiz that tracks scores between sessions, as measured by: Stored over 200 flashcards in the sample deck.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "edu-state-u",
-        "fact_ids": [
-          "edu-state-u-1"
-        ],
-        "text": "Completed a capstone building a course scheduling tool in a team of four.",
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       }
     ],
