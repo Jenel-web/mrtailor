@@ -45,7 +45,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | DONE (live unverified) | claude-f5 | 2026-12-04 |
 | F6 | Same-month dates and JD-ordered tech line | backend | F1 | DONE (live unverified) | claude-f6 | 2026-12-04 |
 | F7 | Optional project `status` (paused never shows Present) | backend | F6 | DONE (live unverified) | claude-f7 | 2026-12-04 |
-| F8 | Regression suite incl. QIMA JD | backend | F1-F7 | TODO | | |
+| F8 | Regression suite incl. QIMA JD | backend | F1-F7 | DONE (live unverified) | claude-f8 | 2026-12-04 |
 
 F1 to F8 are the quality-fix tickets (see `PLAN.md`, last section). The user asked for them to run before T10; do them in order, one at a time, waiting for the user between tickets. Protocol step 1 (lowest-numbered TODO) does not apply to them.
 
@@ -356,6 +356,37 @@ Edge cases: (a) `"status": "stopped"`: the app refuses the profile with an error
 Reset: delete `output/runs/*` (keep `.gitkeep`) and the scratch copy.
 Untested: live Gemini and your real profile; no test renders a full page for a paused project (dates are tested through `_dates` and `_entry_header`, and the layout agent rendered one by hand).
 
+### F8 - Regression suite
+Status: DONE (live unverified), 2026-12-04, tag claude-f8.
+
+Decisions (user answers): fill rule = inside 95-100%, or below 95% with the `UNDER_FILLED` warning (labelled as not a verified fill), plus a larger fictional profile that really lands in the range; the recorded path FAILS (does not skip) on a missing recording; checks run on the HTML, the PDF text and the bullet text; a forced-summary scripted run keeps "summary supported" from being vacuous.
+
+What changed (tests, fixture and spec only; no `app/` change):
+- `tests/test_regression.py` (new): all 5 fixture JDs (QIMA included) from recorded replies: one page, Education/Experience/2+ Projects, no "as measured by"/"by doing", no placeholder or bracketed text, fill rule, summary supported, skills order differs between JDs with the same skills; a scripted forced-summary run; a scripted run on the large profile that must land in 95-100% with no warning; a self-test that feeds the old problems to the checks and expects them to fail.
+- `fixtures/profile.large.json` (new): fictional (same fake contact block as the sample), 4 experiences and 4 projects.
+- `specs/TESTS.md`: the fill rule is stated exactly, and a "Regression suite" section lists the checks.
+
+Honest limits: on the small sample profile every fixture run is UNDER_FILLED (74-83%), so those tests pass through the warning; that is not a verified 95-100%. The offline proof of the range is the large fictional profile, which lands at about 95.2-95.4%, a thin margin (a font, spacing or fit change could push it under and the test would fail loudly). Fill on your real profile is a manual check. Recordings and scripted replies are not live Gemini. The recorded replies hold no summary, so the "summary supported" check is non-vacuous only in the scripted forced-summary run (one JD). The placeholder regex rejects any bracket text, so a profile with `[15]` facts needs its own test.
+
+Notes for the next agent: `tests/test_regression.py` is the place for new quality regressions; rerun `python -W ignore -m tests.make_recordings` when prompts or selection change.
+
+#### Agent results (F8)
+- ticket-gatekeeper: STOP with 2 questions (fill handling, backends); the user chose the warning rule plus a large fixture, and both backends with no skipping.
+- privacy-and-config-auditor: PASS (fixture fictional, no config duplicated in tests, data/profile.json untouched).
+- layout-fit-verifier: large-profile run is one page at 95.2% fill measured from the PDF, fonts and right-aligned dates match config; tests deterministic over 3 runs. Notes: thin fill margin; run.pages/fill come from the run object (the page count is cross-checked against the PDF).
+- ticket-reviewer: all criteria met; blockers were these notes and a module-level importorskip (fixed).
+- truthfulness-auditor: not run: no resume-content code, prompt, recording or validator change (tests, fixture and spec only).
+
+#### Manual test notes (F8)
+Scenario: before, a bad resume (no Experience, "as measured by", `[ADD METRIC]`, a summary claiming things not on the page) could pass the tests; now one command checks all five fixture JDs and fails loudly.
+1. `python -m pytest -q tests/test_regression.py` (about 20-25 s): expect `10 passed`.
+2. Make it fail on purpose: in `app/pipeline/rewrite.py` add "as measured by" to a bullet, or delete a recording in `tests/recorded/` and rerun: expect a failure naming the problem or the missing recording (not a skip).
+3. `python -m pytest -q` for the whole suite (about 3 minutes): expect no skips (`-rs`).
+4. By hand, with your real profile and `GEMINI_API_KEY`: `python -m app.cli run fixtures/jds/aiml_qima.txt`, open the PDF and confirm one page, Experience present, fill 95-100% (or an UNDER_FILLED line), no brackets.
+Edge cases: (a) delete one `tests/recorded/rewrite-*.json`: that JD fails; (b) change `page.body_pt` in config.yaml: the large-profile fill test may fall under 95% and fail (expected, the fixture is tuned to the default); (c) put `[15]` in a fixture fact: the placeholder check fails, by design.
+Reset: `git checkout -- <file>` for anything you edited; delete `output/runs/*` (keep `.gitkeep`); regenerate recordings with `python -W ignore -m tests.make_recordings`.
+Untested: live Gemini, and your real profile's fill.
+
 ## Follow-ups (noticed outside the F tickets; not done)
 - `tests/test_layout.py` is empty.
 - The "Writing summary" step name is shown even when no summary slot exists.
@@ -368,3 +399,5 @@ Untested: live Gemini and your real profile; no test renders a full page for a p
 - An entry can end with 1 bullet (QuizBot), below `content.bullets_per_entry_min`; F1 minimums only cover required sections.
 - Skills drop: dropped skills are not restored if the final fit leaves room (F4 interpretation).
 - `status: active` with a past end date is still treated as current for tense; consider rejecting or ignoring that combination.
+- Some tests leave run folders holding only `jd.txt` in the real `output/runs` (two appeared during the F8 checks); find which test does not use a tmp runs dir.
+- `assert_clean` takes `run.fill` and `run.pages` from the run object; only the page count is cross-checked against the PDF. A direct PDF fill measurement would be stronger.

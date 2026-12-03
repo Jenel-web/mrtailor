@@ -1,0 +1,394 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "location": "Austin, TX",
+    "phone": "555-010-0142",
+    "email": "alex.rivera@example.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.example.com/in/alex-rivera-sample"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.example.com/alex-rivera-sample"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-state-u",
+      "institution": "Sample State University",
+      "location": "Austin, TX",
+      "degree": "B.S. in Computer Science",
+      "start": "2021-08",
+      "end": "2025-05",
+      "coursework": [
+        "Data Structures",
+        "Databases",
+        "Software Engineering"
+      ],
+      "facts": [
+        {
+          "id": "edu-state-u-1",
+          "did": "Completed a capstone building a course scheduling tool in a team of four."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "Python",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "category": "Frameworks",
+      "items": [
+        "FastAPI",
+        "React",
+        "Flask"
+      ]
+    },
+    {
+      "category": "Tools",
+      "items": [
+        "Git",
+        "Docker",
+        "PostgreSQL",
+        "Pytest"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "northwind",
+      "organization": "Northwind Labs",
+      "location": "Austin, TX",
+      "role": "Backend Engineering Intern",
+      "start": "2024-06",
+      "end": "2024-08",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "northwind-1",
+          "did": "Built REST endpoints for an internal scheduling service used by the operations team.",
+          "result": "Cut manual scheduling work from 3 hours to 20 minutes a week.",
+          "tech": [
+            "FastAPI",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "id": "northwind-2",
+          "did": "Wrote automated tests for the booking API and added them to the nightly build.",
+          "result": "Raised test coverage from 52% to 88%.",
+          "tech": [
+            "Pytest"
+          ]
+        },
+        {
+          "id": "northwind-3",
+          "did": "Profiled slow database queries and added indexes to the reporting endpoints.",
+          "result": "Reduced p95 response time from 1.8 seconds to 400 milliseconds.",
+          "tech": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "id": "northwind-4",
+          "did": "Documented the service setup so new interns could run it locally on the first day.",
+          "tech": [
+            "Docker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campus-lab",
+      "organization": "Campus Computing Lab",
+      "location": "Austin, TX",
+      "role": "Student Developer",
+      "start": "2023-01",
+      "end": "2024-05",
+      "tech": [
+        "Python",
+        "Flask",
+        "SQLite"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "campus-lab-1",
+          "did": "Maintained a Flask app that tracks equipment loans for six computer labs.",
+          "result": "Replaced a paper log used for 400 loans per semester.",
+          "tech": [
+            "Flask",
+            "SQLite"
+          ]
+        },
+        {
+          "id": "campus-lab-2",
+          "did": "Added email reminders for overdue equipment using a scheduled Python job.",
+          "result": "Lowered late returns by 30% across one semester.",
+          "tech": [
+            "Python"
+          ]
+        },
+        {
+          "id": "campus-lab-3",
+          "did": "Fixed accessibility problems found in a screen reader review of the loan forms.",
+          "tech": [
+            "HTML"
+          ]
+        },
+        {
+          "id": "campus-lab-4",
+          "did": "Trained three new student workers on the deployment checklist.",
+          "tech": [
+            "Git"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "help-desk",
+      "organization": "Sample State IT Help Desk",
+      "location": "Austin, TX",
+      "role": "Help Desk Technician",
+      "start": "2022-09",
+      "tech": [
+        "Python",
+        "Git"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "help-desk-1",
+          "did": "Resolved hardware and account tickets for students and faculty on a rotating shift.",
+          "result": "Closed 35 tickets per week with a 95% satisfaction score.",
+          "tech": [
+            "Git"
+          ]
+        },
+        {
+          "id": "help-desk-2",
+          "did": "Wrote short troubleshooting guides for the ten most common support questions.",
+          "result": "Cut repeat tickets on those topics by 25%.",
+          "tech": []
+        },
+        {
+          "id": "help-desk-3",
+          "did": "Automated password reset checks with a Python script that read the ticket queue.",
+          "result": "Saved about 5 hours of manual checking each week.",
+          "tech": [
+            "Python"
+          ]
+        },
+        {
+          "id": "help-desk-4",
+          "did": "Escalated unclear network problems to the campus network team with clear reproduction steps.",
+          "tech": []
+        }
+      ],
+      "end": "present"
+    },
+    {
+      "id": "summer-camp",
+      "organization": "Riverbend Code Camp",
+      "location": "Austin, TX",
+      "role": "Teaching Assistant",
+      "start": "2022-06",
+      "end": "2022-08",
+      "tech": [
+        "Python",
+        "JavaScript"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "summer-camp-1",
+          "did": "Taught introductory Python to a class of 18 middle school students over eight weeks.",
+          "result": "Raised the share of students finishing a final project from 60% to 90%.",
+          "tech": [
+            "Python"
+          ]
+        },
+        {
+          "id": "summer-camp-2",
+          "did": "Graded weekly exercises and gave written feedback on each submission.",
+          "tech": []
+        },
+        {
+          "id": "summer-camp-3",
+          "did": "Built a small JavaScript quiz game used as the final class demo.",
+          "result": "Played by 40 visitors on the open house day.",
+          "tech": [
+            "JavaScript"
+          ]
+        },
+        {
+          "id": "summer-camp-4",
+          "did": "Held office hours for students who needed extra help with loops and functions.",
+          "tech": []
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "quizcraft",
+      "name": "QuizCraft",
+      "start": "2025-01",
+      "end": "2025-04",
+      "tech": [
+        "React",
+        "FastAPI",
+        "SQLite"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "quizcraft-1",
+          "did": "Built a quiz maker where teachers write questions and share a link with a class.",
+          "result": "Used by 60 students across three classes.",
+          "tech": [
+            "React",
+            "FastAPI"
+          ]
+        },
+        {
+          "id": "quizcraft-2",
+          "did": "Designed the SQLite schema for quizzes, questions, attempts and scores.",
+          "tech": [
+            "SQLite"
+          ]
+        },
+        {
+          "id": "quizcraft-3",
+          "did": "Added a results page that charts each student's score against the class average.",
+          "result": "Shown to 8 teachers during a pilot week.",
+          "tech": [
+            "React"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trailmap",
+      "name": "TrailMap",
+      "start": "2024-09",
+      "tech": [
+        "Python",
+        "Pandas",
+        "Docker"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "trailmap-1",
+          "did": "Collected public trail data and cleaned it with a Pandas pipeline that runs in Docker.",
+          "result": "Merged 1,200 trail records from four open data sources.",
+          "tech": [
+            "Pandas",
+            "Docker"
+          ]
+        },
+        {
+          "id": "trailmap-2",
+          "did": "Wrote a command-line tool that suggests trails by distance and difficulty.",
+          "tech": [
+            "Python"
+          ]
+        },
+        {
+          "id": "trailmap-3",
+          "did": "Published the cleaned dataset with a short guide on how it was built.",
+          "result": "Downloaded 150 times in the first month.",
+          "tech": []
+        }
+      ],
+      "in_progress": true
+    },
+    {
+      "id": "budgetbuddy",
+      "name": "BudgetBuddy",
+      "start": "2024-01",
+      "end": "2024-04",
+      "tech": [
+        "Flask",
+        "SQLite",
+        "JavaScript"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "budgetbuddy-1",
+          "did": "Built a budgeting web app with categories, monthly limits and CSV import.",
+          "result": "Used by 25 classmates during one semester.",
+          "tech": [
+            "Flask",
+            "JavaScript"
+          ]
+        },
+        {
+          "id": "budgetbuddy-2",
+          "did": "Wrote unit tests for the CSV parser covering ten malformed file cases.",
+          "tech": [
+            "Pytest"
+          ]
+        },
+        {
+          "id": "budgetbuddy-3",
+          "did": "Added charts that show spending by category for each month.",
+          "tech": [
+            "JavaScript"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notesync",
+      "name": "NoteSync",
+      "start": "2023-05",
+      "end": "2023-08",
+      "tech": [
+        "Node.js",
+        "Express",
+        "PostgreSQL"
+      ],
+      "tags": [],
+      "facts": [
+        {
+          "id": "notesync-1",
+          "did": "Created a notes app that syncs between a laptop and a phone through a small Express server.",
+          "result": "Synced 500 notes during a two-week test with five users.",
+          "tech": [
+            "Node.js",
+            "Express"
+          ]
+        },
+        {
+          "id": "notesync-2",
+          "did": "Added login with hashed passwords and session cookies.",
+          "tech": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "id": "notesync-3",
+          "did": "Wrote a short setup guide so a classmate could run the server in ten minutes.",
+          "tech": []
+        }
+      ]
+    }
+  ]
+}

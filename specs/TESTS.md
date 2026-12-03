@@ -20,11 +20,20 @@
 
 **Layout and fit**
 - Output PDF has exactly 1 page, for all fixture JDs.
-- Fill is between 95% and 100% for all fixture JDs (or the run reports a warning).
+- Fill is between 95% and 100%, or below 95% with the `UNDER_FILLED` warning (never silently); never above 100%. The small sample profile cannot fill a page, so its fixture runs pass through the warning, and that is not a verified fill. `fixtures/profile.large.json` (fictional) is the offline check that a profile with enough content lands inside 95-100% with no warning. Fill on the real profile is a manual check.
 - Font family and sizes in the PDF match config.
 - Section headings have the rule, dates are right-aligned, names and dates are bold.
 - PDF text is extractable and in reading order (single column, no images).
 - Fit loop: adding or removing a bullet changes the fill in the expected direction; it never exceeds 8 iterations.
+
+**Regression suite (`tests/test_regression.py`)**
+Every fixture JD (QIMA included) through the recorded replies (a missing recording fails, it never skips), plus scripted runs; each check runs on the HTML, the PDF text and the bullet text.
+- Experience present with bullets; Education and at least 2 Projects (see `test_required_sections.py`).
+- No "as measured by" or "by doing"; no placeholder text (`[ADD METRIC]`, any bracketed text, TODO, TBD, XXX, the summary stand-in).
+- A written summary is supported by the final page (no danger flag, `check_summary` has no rejects); the summary run is not vacuous.
+- The Skills section order differs between JDs and holds the same skills.
+- Exactly one page; the fill rule above.
+- The checks can fail: a test feeds them the old problems and expects them to be caught.
 
 **Privacy**
 - Prompts sent to the model contain no phone, email or links from the profile.
