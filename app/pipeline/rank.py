@@ -1,15 +1,452 @@
-"""Stage 2: rank profile content against the JD, then select (implemented in T07)."""
+"""Stage 2: score the profile against the JD (Gemini), then select what goes on the page (code).
+
+The AI scores; code selects. `rank()` asks the model for relevance scores, a section order, a
+summary decision and a covered/not-covered verdict for every JD requirement. Code then checks
+every id the model returned, recomputes the coverage numbers itself and decides `WEAK_COVERAGE`.
+`select()` is pure code and never calls the model.
+"""
 
 from __future__ import annotations
 
+import json
+import logging
+from typing import Any
+
 from app.config import Config
 from app.llm import LLMClient
-from app.models import ParsedJD, Profile, Ranking, Selection
+from app.models import (
+    Coverage,
+    Flag,
+    ParsedJD,
+    Profile,
+    Ranking,
+    RequirementCoverage,
+    ScoreItem,
+    SectionPlacement,
+    SelectedEntry,
+    SelectedSection,
+    Selection,
+)
+from app.profile import strip_contact
+
+log = logging.getLogger(__name__)
+
+_STAGE = "rank"
+_DEFAULT_ORDER = ("education", "skills", "experience", "projects")
+_SECTIONS = ("summary", *_DEFAULT_ORDER)
+_NO_SCORE = "Not scored by the model."
+
+_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "entries",
+        "facts",
+        "section_order",
+        "include_summary",
+        "summary_reason",
+        "coverage",
+    ],
+    "additionalProperties": False,
+    "properties": {
+        "entries": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["id", "score", "reason"],
+                "additionalProperties": False,
+                "properties": {
+                    "id": {"type": "string"},
+                    "score": {"type": "number"},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
+        "facts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["id", "score", "reason"],
+                "additionalProperties": False,
+                "properties": {
+                    "id": {"type": "string"},
+                    "score": {"type": "number"},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
+        "section_order": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["section", "reason"],
+                "additionalProperties": False,
+                "properties": {
+                    "section": {"type": "string", "enum": list(_SECTIONS)},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
+        "include_summary": {"type": "boolean"},
+        "summary_reason": {"type": "string"},
+        "coverage": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["requirement", "covered", "fact_ids", "reason"],
+                "additionalProperties": False,
+                "properties": {
+                    "requirement": {"type": "string"},
+                    "covered": {"type": "boolean"},
+                    "fact_ids": {"type": "array", "items": {"type": "string"}},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
+    },
+}
+
+_PROMPT = """You rank a candidate's profile against a job description. You do not write resume text.
+
+Score every entry and every fact from 0 to 1 for how useful it is for THIS job. The "entries" list
+has one item per entry id (like "acme-intern"). The "facts" list has one item per fact id (like
+"acme-intern-1"). Every id in the profile must appear exactly once, in the right list.
+- 0.8 to 1.0: directly shows a required skill or a main responsibility.
+- 0.5 to 0.79: related, or shows a preferred skill.
+- 0.25 to 0.49: loosely related, still worth a line if there is room.
+- below 0.25: not relevant to this job.
+Give a one-line reason for each score. Use only the ids listed in the profile. Do not invent ids.
+
+section_order: place the sections the profile has (summary, education, skills, experience,
+projects) in the order the reader of this job should see them. Give a one-line reason for each.
+Education may move down but must stay in the list. Add summary only if include_summary is true.
+include_summary: true only if a 2 to 3 line summary can be written from real facts and fits the job.
+
+coverage: list EVERY requirement below, exactly as written. Say covered=true only if at least one
+fact in the profile truly shows it, and list the ids of those facts in fact_ids. Otherwise
+covered=false and fact_ids is empty. Do not stretch: a related skill does not cover a different tool.
+
+Return JSON only.
+
+JOB:
+{jd}
+
+REQUIREMENTS TO CHECK:
+{requirements}
+
+PROFILE:
+{profile}
+"""
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
+def _requirements(jd: ParsedJD) -> list[tuple[str, str]]:
+    """(requirement, kind) without duplicates; required wins when a skill is in both lists."""
+    seen: set[str] = set()
+    out: list[tuple[str, str]] = []
+    for kind, items in (("required", jd.required_skills), ("preferred", jd.preferred_skills)):
+        for item in items:
+            key = _norm(item)
+            if key and key not in seen:
+                seen.add(key)
+                out.append((item.strip(), kind))
+    return out
+
+
+def _entries(profile: Profile) -> list[tuple[str, Any]]:
+    """(section, entry) for every entry, in profile order."""
+    return (
+        [("education", e) for e in profile.education]
+        + [("experience", e) for e in profile.experience]
+        + [("projects", e) for e in profile.projects]
+    )
+
+
+def _profile_json(profile: Profile) -> str:
+    """The profile as the model sees it. Built from contact-stripped data only."""
+    rows = []
+    for section, e in _entries(profile):
+        if section == "education":
+            head = {"title": e.institution, "degree": e.degree, "coursework": e.coursework}
+        elif section == "experience":
+            head = {"title": e.organization, "role": e.role, "tech": e.tech, "tags": e.tags}
+        else:
+            head = {"title": e.name, "tech": e.tech, "tags": e.tags}
+        facts = [
+            {"id": f.id, "did": f.did.strip(), "result": f.result.strip(), "tech": f.tech}
+            for f in e.facts
+        ]
+        rows.append({"id": e.id, "section": section, **head, "facts": facts})
+    skills = [{"category": g.category, "items": g.items} for g in profile.skills]
+    return json.dumps({"entries": rows, "skills": skills}, indent=1, ensure_ascii=False)
+
+
+def _jd_json(jd: ParsedJD) -> str:
+    return json.dumps(jd.model_dump(exclude_none=True), indent=1, ensure_ascii=False)
+
+
+def _clamp(value: Any) -> float:
+    try:
+        return min(1.0, max(0.0, float(value)))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _collect(rows: list[dict[str, Any]], known: set[str], notes: list[str]) -> dict[str, dict]:
+    """Rows by id, from the entries and facts lists together. The model sometimes puts a fact
+    score in the entries list (or the other way round); an id is matched by what it is, not by
+    which list it came in. Unknown ids are dropped, repeated ids keep the first row."""
+    by_id: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        ident = row.get("id")
+        if ident not in known:
+            notes.append(f"Dropped unknown id '{ident}' from the model's scores.")
+        elif ident in by_id:
+            notes.append(f"Ignored a repeated score for '{ident}'.")
+        else:
+            by_id[ident] = row
+    return by_id
+
+
+def _scores(
+    by_id: dict[str, dict[str, Any]], known: list[str], notes: list[str]
+) -> list[ScoreItem]:
+    """One ScoreItem per known id, in profile order. Missing ids get 0 and a note."""
+    out = []
+    for ident in known:
+        row = by_id.get(ident)
+        if row is None:
+            notes.append(f"The model gave no score for '{ident}'; scored 0.")
+            out.append(ScoreItem(id=ident, score=0.0, reason=_NO_SCORE))
+        else:
+            out.append(
+                ScoreItem(
+                    id=ident, score=_clamp(row.get("score")), reason=str(row.get("reason", ""))
+                )
+            )
+    return out
+
+
+def _section_order(
+    rows: list[dict[str, Any]], include_summary: bool, summary_reason: str, notes: list[str]
+) -> list[SectionPlacement]:
+    placed: list[SectionPlacement] = []
+    seen: set[str] = set()
+    for row in rows:
+        name = row.get("section")
+        if name not in _SECTIONS or name in seen:
+            notes.append(f"Ignored section '{name}' in the model's section order.")
+            continue
+        if name == "summary" and not include_summary:
+            notes.append(
+                "Removed 'summary' from the section order because include_summary is false."
+            )
+            continue
+        seen.add(name)
+        placed.append(SectionPlacement(section=name, reason=str(row.get("reason", ""))))
+    if include_summary and "summary" not in seen:
+        notes.append("The model wanted a summary but did not place it; placed it first.")
+        placed.insert(0, SectionPlacement(section="summary", reason=summary_reason))
+    for name in _DEFAULT_ORDER:
+        if name not in seen:
+            notes.append(f"The model did not place '{name}'; added it in the default position.")
+            placed.append(SectionPlacement(section=name, reason="Placed by default."))
+    return placed
+
+
+def _coverage(
+    jd: ParsedJD,
+    rows: list[dict[str, Any]],
+    fact_ids: set[str],
+    cfg: Config,
+    notes: list[str],
+) -> tuple[Coverage, list[Flag]]:
+    """Check the model's verdicts, then compute the ratios in code."""
+    verdicts: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        verdicts.setdefault(_norm(str(row.get("requirement", ""))), row)
+
+    items: list[RequirementCoverage] = []
+    for requirement, kind in _requirements(jd):
+        row = verdicts.get(_norm(requirement))
+        if row is None:
+            notes.append(f"The model gave no verdict for requirement '{requirement}'; not covered.")
+            items.append(
+                RequirementCoverage(
+                    requirement=requirement, kind=kind, covered=False, reason="No verdict."
+                )
+            )
+            continue
+        ids = []
+        for ident in row.get("fact_ids") or []:
+            if ident in fact_ids and ident not in ids:
+                ids.append(ident)
+            elif ident not in fact_ids:
+                notes.append(f"Dropped unknown fact id '{ident}' from coverage of '{requirement}'.")
+        covered = bool(row.get("covered")) and bool(ids)
+        reason = str(row.get("reason", ""))
+        if row.get("covered") and not ids:
+            notes.append(f"'{requirement}' was claimed covered with no valid fact; not covered.")
+            reason = "Claimed covered but no supporting fact was named."
+        items.append(
+            RequirementCoverage(
+                requirement=requirement, kind=kind, covered=covered, fact_ids=ids, reason=reason
+            )
+        )
+
+    weights = {"required": cfg.coverage.required_weight, "preferred": cfg.coverage.preferred_weight}
+    total = sum(weights[i.kind] for i in items)
+    got = sum(weights[i.kind] for i in items if i.covered)
+    ratio = round(got / total, 4) if total > 0 else None
+    required = [i for i in items if i.kind == "required"]
+    required_ratio = (
+        round(sum(i.covered for i in required) / len(required), 4) if required else None
+    )
+    missing = [i.requirement for i in required if not i.covered] + [
+        i.requirement for i in items if i.kind == "preferred" and not i.covered
+    ]
+    coverage = Coverage(items=items, ratio=ratio, required_ratio=required_ratio, missing=missing)
+
+    flags: list[Flag] = []
+    weak = (ratio is not None and ratio < cfg.coverage.weak_ratio) or (
+        required_ratio is not None and required_ratio < cfg.coverage.weak_required_ratio
+    )
+    if weak:
+        shown = "all" if ratio is None else f"{round(ratio * 100)}%"
+        flags.append(
+            Flag(
+                code="WEAK_COVERAGE",
+                severity="warning",
+                message=(
+                    f"Your profile covers {shown} of this job's requirements (weighted). "
+                    f"Not covered: {', '.join(missing)}."
+                ),
+                items=missing,
+            )
+        )
+    return coverage, flags
 
 
 def rank(jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config) -> Ranking:
-    raise NotImplementedError("T07")
+    """Score every entry and fact against the JD. Contact details never reach the prompt."""
+    safe = strip_contact(profile)
+    reqs = _requirements(jd)
+    prompt = (
+        _PROMPT.replace("{jd}", _jd_json(jd))
+        .replace("{requirements}", json.dumps([r for r, _ in reqs], ensure_ascii=False))
+        .replace("{profile}", _profile_json(safe))
+    )
+    data = llm.generate_json(_STAGE, prompt, _SCHEMA)
+
+    notes: list[str] = []
+    entry_ids = [e.id for _, e in _entries(safe)]
+    all_facts = [f.id for _, e in _entries(safe) for f in e.facts]
+    include_summary = bool(data["include_summary"])
+    summary_reason = str(data["summary_reason"])
+
+    by_id = _collect(data["entries"] + data["facts"], set(entry_ids) | set(all_facts), notes)
+    entries = _scores(by_id, entry_ids, notes)
+    facts = _scores(by_id, all_facts, notes)
+    order = _section_order(data["section_order"], include_summary, summary_reason, notes)
+    coverage, flags = _coverage(jd, data["coverage"], set(all_facts), cfg, notes)
+    for note in notes:
+        log.warning("rank: %s", note)
+    return Ranking(
+        entries=entries,
+        facts=facts,
+        section_order=order,
+        include_summary=include_summary,
+        summary_reason=summary_reason,
+        coverage=coverage,
+        flags=flags,
+        notes=notes,
+    )
+
+
+def _recency(entry: Any) -> tuple[str, str]:
+    """Sort key: end date (open-ended is latest), then start date. YYYY-MM sorts as text."""
+    end = getattr(entry, "end", None)
+    if end is None or end.lower() == "present":
+        end = "9999-99"
+    return end, getattr(entry, "start", None) or "0000-00"
 
 
 def select(ranking: Ranking, profile: Profile, cfg: Config) -> Selection:
-    raise NotImplementedError("T07")
+    """Pick entries and facts by score within the configured limits. Pure code, no model."""
+    sel = cfg.selection
+    entry_score = {i.id: i.score for i in ranking.entries}
+    fact_score = {i.id: i.score for i in ranking.facts}
+
+    def best_facts(entry: Any) -> list[str]:
+        ok = [f.id for f in entry.facts if fact_score.get(f.id, 0.0) >= sel.min_fact_score]
+        return sorted(ok, key=lambda ident: -fact_score[ident])  # stable: ties keep profile order
+
+    # experience and projects: filter, cap per section, then rank across sections
+    kept: dict[str, list[tuple[float, Any, list[str]]]] = {}
+    for section, entries in (("experience", profile.experience), ("projects", profile.projects)):
+        pool = []
+        for e in entries:
+            score = entry_score.get(e.id, 0.0)
+            facts = best_facts(e)
+            if score >= sel.min_entry_score and facts:
+                pool.append((score, e, facts))
+        pool.sort(key=lambda row: -row[0])
+        kept[section] = pool[: sel.max_entries.get(section, 0)]
+
+    everyone = sorted((row for rows in kept.values() for row in rows), key=lambda row: -row[0])
+    limit_by_id: dict[str, int] = {}
+    for position, (_, e, _) in enumerate(everyone):
+        top = position < sel.top_entries
+        limit_by_id[e.id] = (
+            cfg.content.bullets_per_entry_max
+            if top
+            else min(sel.lower_entry_bullets, cfg.content.bullets_per_entry_max)
+        )
+
+    def build(section: str, rows: list[tuple[float, Any, list[str]]]) -> list[SelectedEntry]:
+        rows = sorted(rows, key=lambda row: _recency(row[1]), reverse=True)
+        return [
+            SelectedEntry(
+                entry_id=e.id,
+                section=section,
+                score=score,
+                fact_ids=facts[: limit_by_id[e.id]] if e.id in limit_by_id else facts,
+            )
+            for score, e, facts in rows
+        ]
+
+    education = [
+        (entry_score.get(e.id, 0.0), e, best_facts(e)[: sel.education_max_bullets])
+        for e in profile.education
+    ]
+    by_section = {
+        "education": build("education", education),
+        "experience": build("experience", kept["experience"]),
+        "projects": build("projects", kept["projects"]),
+    }
+
+    placements = list(ranking.section_order)
+    if profile.education and all(p.section != "education" for p in placements):
+        placements.append(
+            SectionPlacement(section="education", reason="Education is never removed.")
+        )
+    sections: list[SelectedSection] = []
+    for p in placements:
+        if p.section == "summary":
+            if ranking.include_summary:
+                sections.append(SelectedSection(kind="summary", reason=p.reason))
+        elif p.section == "skills":
+            if profile.skills:
+                sections.append(SelectedSection(kind="skills", reason=p.reason))
+        elif by_section[p.section]:
+            sections.append(
+                SelectedSection(kind=p.section, reason=p.reason, entries=by_section[p.section])
+            )
+    return Selection(
+        sections=sections,
+        include_summary=ranking.include_summary,
+        flags=list(ranking.flags),
+        notes=list(ranking.notes),
+    )

@@ -19,3 +19,18 @@ Nice to have
 - Docker
 - Experience with Kubernetes
 """
+
+
+def parsed_jd():
+    """What parse_jd returns for JD_TEXT, written out so rank tests do not depend on stage 1."""
+    from app.models import ParsedJD
+
+    return ParsedJD(
+        role="Backend Engineer",
+        company="Orbit Labs",
+        seniority="mid-level",
+        required_skills=["Python", "FastAPI or Flask", "SQL (PostgreSQL)"],
+        preferred_skills=["Docker", "Kubernetes"],
+        keywords=["REST", "automated tests", "Python"],
+        responsibilities=["Build REST endpoints", "Write automated tests", "Fix customer bugs"],
+    )

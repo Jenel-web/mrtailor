@@ -45,7 +45,8 @@ def test_parse_jd_from_a_recorded_reply_works_alone():
     assert isinstance(jd, ParsedJD)
     assert jd.role == "Backend Engineer"
     assert jd.company == "Orbit Labs" and jd.seniority == "mid-level"
-    assert "Python" in jd.required_skills and "Docker" in jd.preferred_skills
+    assert any("Python" in s for s in jd.required_skills)  # real reply: "2+ years of Python"
+    assert "Docker" in jd.preferred_skills
     assert jd.responsibilities and jd.keywords
 
 

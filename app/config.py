@@ -101,6 +101,28 @@ class ValidationConfig(_Section):
     tool_intro_words: tuple[str, ...]
 
 
+class CoverageConfig(_Section):
+    required_weight: float = Field(gt=0)
+    preferred_weight: float = Field(ge=0)
+    weak_ratio: float = Field(ge=0, le=1)
+    weak_required_ratio: float = Field(ge=0, le=1)
+
+
+class SelectionConfig(_Section):
+    min_entry_score: float = Field(ge=0, le=1)
+    min_fact_score: float = Field(ge=0, le=1)
+    max_entries: dict[Literal["experience", "projects"], int]
+    top_entries: int = Field(ge=0)
+    lower_entry_bullets: int = Field(ge=1)
+    education_max_bullets: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _limits(self) -> SelectionConfig:
+        if any(n < 0 for n in self.max_entries.values()):
+            raise ValueError("max_entries values must be >= 0")
+        return self
+
+
 class PathsConfig(_Section):
     profile: Path
     profile_schema: Path
@@ -116,6 +138,8 @@ class Config(_Section):
     fit: FitConfig
     content: ContentConfig
     validation: ValidationConfig
+    coverage: CoverageConfig
+    selection: SelectionConfig
     paths: PathsConfig
 
 

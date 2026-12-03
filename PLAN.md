@@ -146,6 +146,14 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
   - Low coverage adds `WEAK_COVERAGE`.
   - Unknown IDs from the model are dropped with a logged note; the stage never crashes on them.
   - Each function works alone on saved input (recorded test).
+- **How ranking and coverage work (decided 2026-12-03):**
+  - Gemini judges meaning; code does the arithmetic. Gemini returns a 0 to 1 score and reason per entry and fact, the section order, the summary decision, and for every JD requirement (`required_skills` and `preferred_skills`) a verdict `covered` or not, with the fact IDs that support it.
+  - Code checks the verdicts. Unknown fact IDs are dropped (and noted). A "covered" verdict with no valid supporting fact becomes not covered, so the model cannot claim coverage it cannot point to. Requirements the model skipped count as not covered.
+  - Code computes `coverage.ratio` = covered weight / total weight, with required skills weighing `coverage.required_weight` and preferred ones `coverage.preferred_weight` (config). It also computes `coverage.required_ratio` (required skills only).
+  - `WEAK_COVERAGE` (warning, run-level, lists the missing requirements) is added when `ratio < coverage.weak_ratio` or `required_ratio < coverage.weak_required_ratio` (config). A JD with no requirements gets no ratio and no flag.
+  - Ranking order: entries and facts sort by score, highest first; ties keep profile order. Scores below `selection.min_entry_score` / `selection.min_fact_score` (config) are "weak matches" and are never selected.
+  - `select()` limits: education is always kept (at most `selection.education_max_bullets` facts); experience and projects keep at most `selection.max_entries` per section. The best `selection.top_entries` entries (all sections together) may use `content.bullets_per_entry_max` facts; lower entries use `selection.lower_entry_bullets`. An entry with no fact above the minimum score is dropped.
+  - `Selection` holds entries and chosen fact IDs with scores, in section and display order. It does not hold bullets: bullet text only exists after `rewrite` (T08). T09 builds the `FitPool` from the rewrite plus these scores.
 
 ### T08 — `rewrite` stage and privacy check
 - **Blocked by:** T02, T05, T06, T07.

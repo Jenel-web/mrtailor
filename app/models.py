@@ -94,12 +94,65 @@ class ParsedJD(_Strict):
     responsibilities: list[str]
 
 
-class Ranking(BaseModel):
-    pass
+class ScoreItem(_Strict):
+    """Relevance of one entry or fact: 0 (unrelated) to 1 (strong match), plus why."""
+
+    id: str
+    score: float
+    reason: str
 
 
-class Selection(BaseModel):
-    pass
+class SectionPlacement(_Strict):
+    section: Literal["summary", "education", "skills", "experience", "projects"]
+    reason: str
+
+
+class RequirementCoverage(_Strict):
+    requirement: str
+    kind: Literal["required", "preferred"]
+    covered: bool
+    fact_ids: list[str] = []  # the facts that back a "covered" verdict
+    reason: str = ""
+
+
+class Coverage(_Strict):
+    items: list[RequirementCoverage]
+    ratio: float | None = None  # weighted share covered; None when the JD lists no requirements
+    required_ratio: float | None = None  # share of required skills covered
+    missing: list[str] = []  # requirements not covered, required first
+
+
+class Ranking(_Strict):
+    entries: list[ScoreItem]
+    facts: list[ScoreItem]
+    section_order: list[SectionPlacement]
+    include_summary: bool
+    summary_reason: str
+    coverage: Coverage
+    flags: list[Flag] = []  # run-level, e.g. WEAK_COVERAGE
+    notes: list[str] = []  # things code fixed or dropped (unknown ids, missing scores)
+
+
+class SelectedEntry(_Strict):
+    entry_id: str
+    section: Literal["education", "experience", "projects"]
+    score: float
+    fact_ids: list[str]  # best first
+
+
+class SelectedSection(_Strict):
+    kind: Literal["summary", "education", "skills", "experience", "projects"]
+    reason: str
+    entries: list[SelectedEntry] = []  # reverse-chronological; empty for summary and skills
+
+
+class Selection(_Strict):
+    """What goes on the resume, in display order. Facts only: bullet text comes from rewrite."""
+
+    sections: list[SelectedSection]
+    include_summary: bool
+    flags: list[Flag] = []
+    notes: list[str] = []
 
 
 class Bullet(_Strict):
