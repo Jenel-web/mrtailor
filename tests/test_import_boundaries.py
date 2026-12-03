@@ -17,6 +17,7 @@ LAYERS = {
     "app.pipeline.validate": 2,
     "app.pipeline.render": 2,
     "app.pipeline.rewrite": 3,  # calls validate() itself
+    "app.pipeline.summary": 3,  # calls validate() itself
     "app.pipeline.orchestrator": 4,
     "app.review": 4,
     "app.review.session": 4,

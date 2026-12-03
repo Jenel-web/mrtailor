@@ -80,6 +80,7 @@ class ContentConfig(_Section):
     max_bullet_chars: int = Field(ge=1)
     max_bold_phrases_per_bullet: int = Field(ge=0)
     max_summary_chars: int = Field(ge=1)
+    max_summary_lines: int = Field(ge=1)
     max_readme_tokens: int = Field(ge=1)
     chars_per_token: float = Field(gt=0)
     placeholder: str = Field(min_length=1)
@@ -100,6 +101,8 @@ class ValidationConfig(_Section):
     filler_words: tuple[str, ...]
     quantity_words: tuple[str, ...]
     tool_intro_words: tuple[str, ...]
+    summary_banned_words: tuple[str, ...]
+    summary_generic_words: tuple[str, ...]
 
 
 class CoverageConfig(_Section):

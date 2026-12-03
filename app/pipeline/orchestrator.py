@@ -30,11 +30,13 @@ from app.models import (
     RewriteResult,
     RunResult,
     Selection,
+    ValidationReport,
 )
 from app.pipeline.parse_jd import parse_jd
 from app.pipeline.rank import rank, select
-from app.pipeline.render import fit
+from app.pipeline.render import fit, summary_lines
 from app.pipeline.rewrite import rewrite
+from app.pipeline.summary import check_summary, write_summary
 from app.runs import RUN_FILE, RunStore
 
 __all__ = ["STEP_NAMES", "PipelineCancelled", "StageError", "run_pipeline"]
@@ -44,6 +46,7 @@ STEP_NAMES = (
     "Selecting entries",
     "Rewriting bullets",
     "Rendering PDF",
+    "Writing summary",
 )
 
 
@@ -103,12 +106,28 @@ def _entry_header(section: str, entry: Any) -> ResumeEntry:
     )
 
 
+def _slot_text(cfg: Config) -> str:
+    return ("Placeholder " * cfg.content.max_summary_chars)[: cfg.content.max_summary_chars].strip()
+
+
+def _with_summary(content: ResumeContent, text: str | None) -> ResumeContent:
+    """The page with the summary section's text replaced, or the section removed if no text."""
+    sections = []
+    for s in content.sections:
+        if s.kind != "summary":
+            sections.append(s)
+        elif text:
+            sections.append(s.model_copy(update={"text": text}))
+    return content.model_copy(update={"sections": sections})
+
+
 def _build_content(
     profile: Profile,
     ranking: Ranking,
     start: Selection,
     wide: Selection,
     result: RewriteResult,
+    cfg: Config,
 ) -> tuple[ResumeContent, FitPool]:
     entries = {
         e.id: (section, e)
@@ -155,8 +174,9 @@ def _build_content(
     sections: list[ResumeSection] = []
     for sec in start.sections:
         if sec.kind == "summary":
-            if result.rewrite.summary is not None:
-                sections.append(ResumeSection(kind="summary", text=result.rewrite.summary.text))
+            # Stand-in that takes the room of a full-length summary while the page is fitted.
+            # The real summary is written last from the final page and replaces it.
+            sections.append(ResumeSection(kind="summary", text=_slot_text(cfg)))
         elif sec.kind == "skills":
             sections.append(ResumeSection(kind="skills", skills=profile.skills))
         else:
@@ -227,10 +247,50 @@ def run_pipeline(
     step(3)
 
     def render_stage() -> tuple[ResumeContent, FitPool, Any]:
-        content, pool = _build_content(profile, ranking, start, wide, result)
+        content, pool = _build_content(profile, ranking, start, wide, result, cfg)
         return content, pool, fit(content, pool, cfg)
 
     _, pool, fitted = stage("render", render_stage)
+
+    # ---- stage 3b: the summary, written last from the final page only
+    step(4)
+    slot = any(s.kind == "summary" for s in fitted.content.sections)
+    if slot:
+
+        def measure(text: str) -> int:
+            return summary_lines(text, profile.basics, cfg)
+
+        def summary_stage() -> tuple[Any, Any, list[str]]:
+            sres = write_summary(fitted.content, jd, profile, llm, cfg, measure)
+            summary, notes = sres.summary, list(sres.notes)
+            report = sres.report
+            final = fitted
+            for _ in range(2):  # a re-fit may change the page; re-check the summary against it
+                final = fit(
+                    _with_summary(final.content, summary.text if summary else None), pool, cfg
+                )
+                if summary is None:
+                    break
+                again = check_summary(summary, final.content, profile, cfg, measure)
+                if not again.rejects:
+                    report = again
+                    break
+                notes.append("The page changed after the summary was written; dropped it.")
+                summary, report = None, ValidationReport()
+            return summary, (final, report), notes
+
+        summary, (fitted, srep), snotes = stage("summary", summary_stage)
+        result = result.model_copy(
+            update={
+                "rewrite": result.rewrite.model_copy(update={"summary": summary}),
+                "report": result.report.model_copy(
+                    update={"flags": [*result.report.flags, *srep.flags]}
+                ),
+                "notes": [*result.notes, *snotes],
+            }
+        )
+        store.save("rewrite.json", result.rewrite)
+        store.save("validation.json", {**result.report.model_dump(), "notes": result.notes})
     store.save("resume.html", fitted.rendered.html)
     pdf_path = store.save("resume.pdf", fitted.rendered.pdf)
     html_path = store.current_dir / "resume.html"

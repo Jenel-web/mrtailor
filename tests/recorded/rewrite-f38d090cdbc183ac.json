@@ -1,16 +1,8 @@
 {
   "stage": "rewrite",
-  "note": "HAND-WRITTEN, not real Gemini output. Re-record with `python -m app.cli run <this jd> --profile fixtures/profile.sample.json --record` when gemini-3.5-flash is available.",
+  "input_hash": "f38d090cdbc183ac",
   "response": {
     "bullets": [
-      {
-        "entry_id": "edu-state-u",
-        "fact_ids": [
-          "edu-state-u-1"
-        ],
-        "text": "Completed a capstone building a course scheduling tool in a team of four.",
-        "bold_phrases": []
-      },
       {
         "entry_id": "campus-it",
         "fact_ids": [
@@ -98,8 +90,17 @@
         ],
         "text": "Created a command-line flashcard quiz that tracks scores between sessions, as measured by: Stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
+      },
+      {
+        "entry_id": "edu-state-u",
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "text": "Completed a capstone building a course scheduling tool in a team of four.",
+        "bold_phrases": []
       }
     ],
     "suggestions": []
-  }
+  },
+  "note": "HAND-WRITTEN, not real Gemini output. Re-record with `python -m app.cli run <this jd> --profile fixtures/profile.sample.json --record` once the strong model works."
 }

@@ -190,7 +190,15 @@ class Reject(_Strict):
     """A bullet that cannot be trusted at all; the caller regenerates it."""
 
     bullet_id: str
-    reason: Literal["uncited", "unknown_fact", "wrong_entry", "unknown_entry"]
+    reason: Literal[
+        "uncited",
+        "unknown_fact",
+        "wrong_entry",
+        "unknown_entry",
+        "not_on_page",  # summary: a term, number or tool the final page does not show
+        "banned_word",  # summary: expertise, expert, proven, passionate
+        "too_many_lines",  # summary: more rendered lines than content.max_summary_lines
+    ]
     message: str
 
 
@@ -205,6 +213,14 @@ class RewriteResult(_Strict):
     rewrite: Rewrite
     report: ValidationReport
     notes: list[str] = []  # bullets regenerated or dropped, citations outside the selection, ...
+
+
+class SummaryResult(_Strict):
+    """Stage 3b: the summary (or None), its validator report and what code did."""
+
+    summary: RewriteSummary | None = None
+    report: ValidationReport = ValidationReport()
+    notes: list[str] = []
 
 
 class ResumeBullet(_Strict):

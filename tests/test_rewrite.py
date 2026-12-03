@@ -138,28 +138,6 @@ def test_suggestions_are_returned_not_put_in_bullets():
     assert result.rewrite.suggestions == ["Mention the on-call rota if you can source it."]
 
 
-def test_summary_only_when_the_selection_asks_for_one():
-    summary = {
-        "text": "Backend-focused student who built REST endpoints.",
-        "fact_ids": ["acme-intern-1"],
-    }
-    on, backend = run(reply(summary=summary), selection=sel(include_summary=True))
-    assert on.rewrite.summary is not None and on.rewrite.summary.fact_ids == ["acme-intern-1"]
-    assert "SUMMARY" in backend.prompts[0]
-    off, backend = run(reply(summary=summary))
-    assert off.rewrite.summary is None
-    assert any("summary" in n for n in off.notes)
-    assert "Do not write a summary" in backend.prompts[0]
-
-
-def test_summary_citing_an_unselected_fact_is_regenerated_then_dropped():
-    bad = {"text": "Built REST endpoints.", "fact_ids": ["campus-it-1"]}  # real fact, not selected
-    result, backend = run(reply(summary=bad), reply(summary=bad), selection=sel(True))
-    assert result.rewrite.summary is None
-    assert len(backend.prompts) == 2
-    assert any("summary" in n.lower() for n in result.notes)
-
-
 # ---- the prompt --------------------------------------------------------------------
 
 
@@ -369,29 +347,6 @@ def test_a_regenerated_bullet_that_invents_a_number_is_still_flagged():
     assert flags and flags[0].bullet_id == "acme-intern-b2"
 
 
-def test_a_summary_with_an_invented_number_is_flagged_and_kept_visible():
-    summary = {
-        "text": "Engineer who built services used by 500 teams.",
-        "fact_ids": ["acme-intern-1"],
-    }
-    result, _ = run(reply(summary=summary), selection=sel(True))
-    assert result.rewrite.summary is not None
-    assert any(f.code == "NOT_IN_SOURCE" and f.bullet_id == "summary" for f in result.report.flags)
-
-
-def test_a_summary_rejected_once_and_valid_on_the_retry_is_kept():
-    bad = {"text": "Built REST endpoints.", "fact_ids": []}
-    good = {
-        "text": "Student who built REST endpoints for an inventory service.",
-        "fact_ids": ["acme-intern-1"],
-    }
-    result, backend = run(reply(summary=bad), reply([], summary=good), selection=sel(True))
-    assert len(backend.prompts) == 2
-    assert result.rewrite.summary is not None and result.rewrite.summary.fact_ids == [
-        "acme-intern-1"
-    ]
-
-
 def test_a_bullet_for_an_unselected_entry_is_dropped_with_no_extra_call():
     stray = bullet(
         "campus-it", ["campus-it-1"], "Resolved tickets for students by using the help desk queue."
@@ -400,9 +355,3 @@ def test_a_bullet_for_an_unselected_entry_is_dropped_with_no_extra_call():
     assert len(backend.prompts) == 1
     assert "campus-it" not in [b.entry_id for b in result.rewrite.bullets]
     assert any("campus-it" in n for n in result.notes)
-
-
-def test_a_selected_summary_the_model_did_not_write_is_noted():
-    result, _ = run(reply(), selection=sel(include_summary=True))
-    assert result.rewrite.summary is None
-    assert any("wrote none" in n for n in result.notes)

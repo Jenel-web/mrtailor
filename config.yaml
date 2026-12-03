@@ -14,6 +14,7 @@ llm:
     parse_jd: fast
     rank: fast
     rewrite: strong
+    summary: strong               # stage 3b: the summary, written last from the final page
 
 page:
   width_in: 8.5                 # US Letter
@@ -45,7 +46,8 @@ content:
   bullets_per_entry_max: 4
   max_bullet_chars: 200
   max_bold_phrases_per_bullet: 2
-  max_summary_chars: 330        # summary is 2 to 3 lines
+  max_summary_chars: 200        # asked of the model (200 chars is about 2 lines); the real limit is max_summary_lines, measured
+  max_summary_lines: 2          # rendered lines; a longer summary is rejected and regenerated once
   max_readme_tokens: 600        # per project README sent to the model
   chars_per_token: 4            # rough estimate used to count tokens
   placeholder: "[ADD METRIC]"    # written where the facts have no number
@@ -94,4 +96,9 @@ validation:
   quantity_words: [doubled, double, tripled, triple, halved, halving, twice, dozen, dozens, hundreds, thousands, millions]
   # A word after one of these that is not in the allowed vocabulary is treated as a tool name.
   tool_intro_words: [using, via, utilizing, leveraging]
-
+  # Summary (GUARDRAILS 7): words that make a summary rejected and regenerated once.
+  summary_banned_words: [expertise, expert, experts, proven, passionate]
+  # Words a summary may use without them appearing on the page: function words and the two
+  # words the rules ask for (experience, capability). Every other word, including "student",
+  # "team", "strong" and "built", must be on the final page (page-only rule).
+  summary_generic_words: [the, and, for, with, from, that, this, these, those, who, whom, into, onto, over, under, across, through, using, use, used, while, both, also, its, his, her, their, our, your, you, are, was, were, has, have, had, can, within, about, around, between, such, "on", "in", of, to, as, at, by, an, a, or, is, it, be, up, do, so, if, experience, capability, capabilities]

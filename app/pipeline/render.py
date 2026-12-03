@@ -25,7 +25,7 @@ from app.models import (
     ResumeSection,
 )
 
-__all__ = ["fit", "render"]
+__all__ = ["fit", "render", "summary_lines"]
 
 _TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates"
 _MONTHS = [
@@ -171,6 +171,21 @@ def render(
     spacing = cfg.fit.spacing_default_pt if entry_spacing_pt is None else entry_spacing_pt
     with _chromium() as browser:
         return _render_in(browser, content, cfg, preview, spacing)
+
+
+def summary_lines(text: str, basics, cfg: Config) -> int:
+    """How many lines `text` takes as the resume summary, measured in the same layout as the PDF."""
+    content = ResumeContent(basics=basics, sections=[ResumeSection(kind="summary", text=text)])
+    line_px = cfg.page.body_pt * cfg.page.line_height * _CSS_PX_PER_IN / 72
+    with _chromium() as browser:
+        page = _load(browser, _html(content, cfg, False, cfg.fit.spacing_default_pt), cfg)
+        try:
+            height = page.evaluate(
+                "document.querySelector('.summary').getBoundingClientRect().height"
+            )
+        finally:
+            page.close()
+    return max(1, round(height / line_px))
 
 
 # ---------------------------------------------------------------- fit loop

@@ -39,12 +39,21 @@ class ScriptedBackend:
             stage, data = "parse_jd", parsed_jd().model_dump(exclude_none=True)
         elif prompt.startswith("You rank a candidate"):
             stage, data = "rank", rank_reply()
+        elif prompt.startswith("You write the summary line"):
+            stage, data = "summary", self._summary(prompt)
         else:
             stage, data = "rewrite", self._rewrite(prompt)
         self.stages.append(stage)
         if stage == self.fail_stage:
             raise ValueError("model exploded")
         return json.dumps(data)
+
+    @staticmethod
+    def _summary(prompt):
+        """A summary that only repeats the first entry's own title, so the page supports it."""
+        page = json.loads(prompt.split("PAGE:" + chr(10), 1)[1])
+        first = next(r for r in page if r.get("cite"))
+        return {"text": f"Experience at {first['title']}.", "fact_ids": first["cite"][:1]}
 
     @staticmethod
     def _rewrite(prompt):

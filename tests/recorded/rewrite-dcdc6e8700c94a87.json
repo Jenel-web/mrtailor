@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "note": "HAND-WRITTEN, not real Gemini output. Re-record with `python -m app.cli run <this jd> --profile fixtures/profile.sample.json --record` when gemini-3.5-flash is available.",
+  "input_hash": "dcdc6e8700c94a87",
   "response": {
     "bullets": [
       {
@@ -85,5 +85,6 @@
       }
     ],
     "suggestions": []
-  }
+  },
+  "note": "HAND-WRITTEN, not real Gemini output. Re-record with `python -m app.cli run <this jd> --profile fixtures/profile.sample.json --record` once the strong model works."
 }

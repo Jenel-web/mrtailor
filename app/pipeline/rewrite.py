@@ -4,7 +4,7 @@ The model may only reword. Every bullet must cite fact IDs, and only facts that 
 for that entry. The prompt is built from contact-stripped data and is checked for the user's phone,
 email and links before it is sent. After the model answers, `validate()` runs; bullets it rejects
 (uncited, unknown fact, wrong entry) are regenerated once, and any that are still rejected are
-dropped. All other flags are kept and returned for the review screen.
+dropped. The summary is not written here (see `summary.py`). All other flags are kept and returned for the review screen.
 """
 
 from __future__ import annotations
@@ -20,10 +20,8 @@ from app.models import (
     Fact,
     ParsedJD,
     Profile,
-    Reject,
     Rewrite,
     RewriteResult,
-    RewriteSummary,
     Selection,
     ValidationReport,
 )
@@ -53,15 +51,6 @@ _SCHEMA: dict[str, Any] = {
                 },
             },
         },
-        "summary": {
-            "type": "object",
-            "required": ["text", "fact_ids"],
-            "additionalProperties": False,
-            "properties": {
-                "text": {"type": "string"},
-                "fact_ids": {"type": "array", "items": {"type": "string"}},
-            },
-        },
         "suggestions": {"type": "array", "items": {"type": "string"}},
     },
 }
@@ -89,7 +78,7 @@ BULLET FORMAT
   nouns, never a whole sentence.
 - Write at most as many bullets for an entry as it has facts listed (fewer if you combine facts).
 
-{summary_rules}
+The summary is written later, from the finished page. Do not write one.
 Return JSON only.
 {retry_note}
 JOB:
@@ -98,13 +87,6 @@ JOB:
 ENTRIES:
 {entries}
 """
-
-_SUMMARY_ON = """SUMMARY
-- Also write "summary": 2 to 3 lines, at most {max_summary} characters, from the facts above, with
-  the fact ids it comes from in fact_ids. Only claims the facts support. No filler adjectives such
-  as passionate, motivated or results-driven. If the facts cannot support one, leave it out.
-"""
-_SUMMARY_OFF = 'Do not write a summary (leave out the "summary" field).\n'
 
 
 def _jd_json(jd: ParsedJD) -> str:
@@ -165,21 +147,14 @@ def _build_prompt(
     plan: list[tuple[str, Any, list[Fact]]],
     jd: ParsedJD,
     cfg: Config,
-    want_summary: bool,
     only: dict[str, str] | None = None,
     retry_note: str = "",
 ) -> str:
     c = cfg.content
-    summary_rules = (
-        _SUMMARY_ON.replace("{max_summary}", str(c.max_summary_chars))
-        if want_summary
-        else _SUMMARY_OFF
-    )
     return (
         _PROMPT.replace("{placeholder}", c.placeholder)
         .replace("{max_chars}", str(c.max_bullet_chars))
         .replace("{max_bold}", str(c.max_bold_phrases_per_bullet))
-        .replace("{summary_rules}", summary_rules)
         .replace("{retry_note}", retry_note)
         .replace("{jd}", _jd_json(jd))
         .replace("{entries}", _entries_json(plan, cfg, only))
@@ -235,40 +210,17 @@ def _number(drafts_by_entry: dict[str, list[_Draft]]) -> list[Bullet]:
     return bullets
 
 
-def _summary(data: dict[str, Any], allowed_facts: set[str], want: bool, notes: list[str]):
-    raw = data.get("summary")
-    if raw is None:
-        return None, None
-    if not want:
-        notes.append("The model wrote a summary that was not asked for; dropped it.")
-        return None, None
-    summary = RewriteSummary(
-        text=str(raw["text"]).strip(), fact_ids=[str(f) for f in raw.get("fact_ids", [])]
-    )
-    outside = next((f for f in summary.fact_ids if f not in allowed_facts), None)
-    if outside:
-        reject = Reject(
-            bullet_id="summary",
-            reason="unknown_fact",
-            message=f"Fact '{outside}' was not selected.",
-        )
-        return summary, reject
-    return summary, None
-
-
 def rewrite(
     selection: Selection, jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config
 ) -> RewriteResult:
-    """Write bullets (and a summary if the selection asks for one) from the selected facts."""
+    """Write bullets from the selected facts. The summary is a separate, later stage."""
     safe = strip_contact(profile)
     plan = _plan(selection, safe)
     allowed = {e.id: {f.id for f in facts} for _, e, facts in plan}
-    all_facts = {f for ids in allowed.values() for f in ids}
-    want_summary = selection.include_summary and bool(plan)
     notes: list[str] = []
 
-    def ask(only: dict[str, str] | None, summary: bool, retry_note: str = "") -> dict[str, Any]:
-        prompt = _build_prompt(plan, jd, cfg, summary, only, retry_note)
+    def ask(only: dict[str, str] | None, retry_note: str = "") -> dict[str, Any]:
+        prompt = _build_prompt(plan, jd, cfg, only, retry_note)
         assert_no_contact(prompt, profile, _STAGE)
         return llm.generate_json(_STAGE, prompt, _SCHEMA)
 
@@ -276,7 +228,7 @@ def rewrite(
         empty = Rewrite(bullets=[])
         return RewriteResult(rewrite=empty, report=ValidationReport(), notes=notes)
 
-    data = ask(None, want_summary)
+    data = ask(None)
     suggestions = [str(s) for s in data.get("suggestions", [])]
 
     # ---- first pass: group by entry, set aside anything outside the selection
@@ -296,19 +248,14 @@ def rewrite(
             )
             kept[entry_id] = drafts[:limit]
 
-    summary, summary_reject = _summary(data, all_facts, want_summary, notes)
-    if want_summary and summary is None:
-        notes.append("A summary was selected but the model wrote none; the resume has no summary.")
+    def check() -> ValidationReport:
+        return validate(Rewrite(bullets=_number(kept)), safe, cfg)
 
-    def check(summary_obj) -> ValidationReport:
-        return validate(Rewrite(bullets=_number(kept), summary=summary_obj), safe, cfg)
-
-    report = check(summary)
+    report = check()
     rejected = {r.bullet_id: r for r in report.rejects}
-    bad_summary = summary_reject is not None or "summary" in rejected
     id_to_draft = {b.id: d for b, d in zip(_number(kept), [d for ds in kept.values() for d in ds])}
 
-    # ---- one regeneration for entries that lost a bullet (and for a rejected summary)
+    # ---- one regeneration for entries that lost a bullet
     redo_entries: dict[str, str] = {}
     for bullet_id, rej in rejected.items():
         if bullet_id in id_to_draft:
@@ -321,25 +268,23 @@ def rewrite(
     for msg in stray:
         notes.append(f"Dropped a bullet citing something outside the selection: {msg}")
 
-    if redo_entries or bad_summary:
+    if redo_entries:
         for entry_id, msg in redo_entries.items():
             notes.append(f"Entry '{entry_id}': regenerated once ({msg})")
-        if bad_summary:
-            notes.append("Summary: regenerated once (it cited facts that are not allowed).")
         gone = {bid for bid in rejected if bid in id_to_draft}
         survivors = {
             entry_id: [d for d in drafts if not _is_rejected(d, id_to_draft, gone)]
             for entry_id, drafts in kept.items()
         }
         note = (
-            "\nSECOND TRY: your previous answer broke the rules for the entries and summary below. "
+            "\nSECOND TRY: your previous answer broke the rules for the entries below. "
             "Write only the bullets that are still missing for them, citing only listed facts "
             "of the same entry.\n"
             + "\n".join(f"- {eid}: {m}" for eid, m in redo_entries.items())
             + "\n"
         )
         try:
-            again = ask(redo_entries or None, bad_summary, note)
+            again = ask(redo_entries, note)
         except LLMError as exc:  # the first answer is still usable; never lose it
             notes.append(f"Regeneration failed ({type(exc).__name__}); dropped the rejected items.")
             again = {"bullets": []}
@@ -348,29 +293,22 @@ def rewrite(
             room = d.entry_id in redo_entries and len(kept[d.entry_id]) < len(allowed[d.entry_id])
             if room and not _out_of_selection(d, allowed):
                 kept[d.entry_id].append(d)
-        if bad_summary:
-            summary, again_reject = _summary(again, all_facts, want_summary, notes)
-            if again_reject is not None:
-                summary = None
-        report = check(summary)
+        report = check()
 
     # ---- anything still rejected is dropped, never shown
     still = {r.bullet_id for r in report.rejects}
     if still:
         ids = {b.id: d for b, d in zip(_number(kept), [d for ds in kept.values() for d in ds])}
-        for bid in sorted(still - {"summary"}):
+        for bid in sorted(still):
             notes.append(f"Bullet '{bid}' was still rejected after one retry; dropped it.")
         gone = {bid for bid in still if bid in ids}
         kept = {
             entry_id: [d for d in drafts if not _is_rejected(d, ids, gone)]
             for entry_id, drafts in kept.items()
         }
-        if "summary" in still:
-            notes.append("The summary was still rejected after one retry; dropped it.")
-            summary = None
-        report = check(summary)
+        report = check()
 
-    final = Rewrite(bullets=_number(kept), summary=summary, suggestions=suggestions)
+    final = Rewrite(bullets=_number(kept), suggestions=suggestions)
     for note in notes:
         log.warning("rewrite: %s", note)
     return RewriteResult(rewrite=final, report=report, notes=notes)
