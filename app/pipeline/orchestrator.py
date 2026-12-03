@@ -1,12 +1,177 @@
-"""Runs the five stages in order and writes the run log (implemented in T09)."""
+"""Runs the stages in order and writes the run log.
+
+parse_jd -> rank + select -> rewrite -> build pool -> render + fit. State passes between stages
+as saved JSON in `output/runs/<timestamp>/`. The pasted JD is written to `jd.txt` before anything
+else runs, so a failure never loses it. A failing stage raises `StageError` naming the stage;
+`cancel()` is checked before each step and raises `PipelineCancelled`.
+
+The fit pool comes from one wide rewrite: the starting selection plus `selection.reserve_entries`
+more entries per section. The page starts with the starting selection's bullets, and the fit loop
+may add the reserve ones. Nothing here writes or edits bullet text.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from app.config import Config
 from app.llm import LLMClient
-from app.models import Profile, RunResult
+from app.models import (
+    FitPool,
+    PoolBullet,
+    PoolEntry,
+    Profile,
+    Ranking,
+    ResumeBullet,
+    ResumeContent,
+    ResumeEntry,
+    ResumeSection,
+    RewriteResult,
+    RunResult,
+    Selection,
+)
+from app.pipeline.parse_jd import parse_jd
+from app.pipeline.rank import rank, select
+from app.pipeline.render import fit
+from app.pipeline.rewrite import rewrite
+from app.runs import RUN_FILE, RunStore
+
+__all__ = ["STEP_NAMES", "PipelineCancelled", "StageError", "run_pipeline"]
+
+STEP_NAMES = (
+    "Reading job description",
+    "Selecting entries",
+    "Rewriting bullets",
+    "Rendering PDF",
+)
+
+
+class StageError(Exception):
+    """A stage failed. Carries the stage name and the pasted JD so nothing is lost."""
+
+    def __init__(self, stage: str, cause: BaseException, jd_text: str, run_dir: str = ""):
+        self.stage = stage
+        self.cause = cause
+        self.jd_text = jd_text
+        self.run_dir = run_dir
+        kept = f" Your job description is saved in {run_dir}." if run_dir else ""
+        super().__init__(f"Stage '{stage}' failed: {cause}{kept}")
+
+
+class PipelineCancelled(Exception):
+    """cancel() returned True between two steps."""
+
+    def __init__(self, before: str):
+        self.before = before
+        super().__init__(f"Run cancelled before '{before}'.")
+
+
+# ---- building the starting content and the fit pool --------------------------------
+
+
+def _entry_header(section: str, entry: Any) -> ResumeEntry:
+    """Header fields of an entry, copied from the profile by code."""
+    if section == "education":
+        degree = entry.degree
+        if entry.expected and "expected" not in degree.lower():
+            degree += " (Expected)"
+        return ResumeEntry(
+            id=entry.id,
+            title=entry.institution,
+            location=entry.location,
+            start=entry.start,
+            end=entry.end,
+            subtitle=degree,
+        )
+    if section == "experience":
+        return ResumeEntry(
+            id=entry.id,
+            title=entry.organization,
+            location=entry.location,
+            start=entry.start,
+            end=entry.end or "present",
+            subtitle=entry.role,
+        )
+    return ResumeEntry(
+        id=entry.id,
+        title=entry.name,
+        start=entry.start,
+        end=entry.end or ("present" if entry.in_progress else None),
+        subtitle=", ".join(entry.tech),
+        repo_url=entry.repo_url,
+    )
+
+
+def _build_content(
+    profile: Profile,
+    ranking: Ranking,
+    start: Selection,
+    wide: Selection,
+    result: RewriteResult,
+) -> tuple[ResumeContent, FitPool]:
+    entries = {
+        e.id: (section, e)
+        for section, items in (
+            ("education", profile.education),
+            ("experience", profile.experience),
+            ("projects", profile.projects),
+        )
+        for e in items
+    }
+    fact_score = {f.id: f.score for f in ranking.facts}
+    entry_score = {e.id: e.score for e in ranking.entries}
+    start_facts = {se.entry_id: set(se.fact_ids) for s in start.sections for se in s.entries}
+    by_entry: dict[str, list] = {}
+    for b in result.rewrite.bullets:
+        by_entry.setdefault(b.entry_id, []).append(b)
+
+    pool_entries: list[PoolEntry] = []
+    start_bullets: dict[str, list[ResumeBullet]] = {}
+    for sec in wide.sections:
+        for se in sec.entries:
+            section, entry = entries[se.entry_id]
+            bullets = []
+            starting = []
+            for b in by_entry.get(se.entry_id, []):
+                rb = ResumeBullet(
+                    id=b.id, text=b.text, bold_phrases=b.bold_phrases, fact_ids=b.fact_ids
+                )
+                score = max((fact_score.get(f, 0.0) for f in b.fact_ids), default=0.0)
+                bullets.append(PoolBullet(bullet=rb, score=score))
+                if se.entry_id in start_facts and set(b.fact_ids) <= start_facts[se.entry_id]:
+                    starting.append(rb)
+            pool_entries.append(
+                PoolEntry(
+                    section=section,
+                    entry=_entry_header(section, entry),
+                    score=entry_score.get(se.entry_id, 0.0),
+                    bullets=bullets,
+                )
+            )
+            start_bullets[se.entry_id] = starting
+    pool = FitPool(entries=pool_entries)
+
+    sections: list[ResumeSection] = []
+    for sec in start.sections:
+        if sec.kind == "summary":
+            if result.rewrite.summary is not None:
+                sections.append(ResumeSection(kind="summary", text=result.rewrite.summary.text))
+        elif sec.kind == "skills":
+            sections.append(ResumeSection(kind="skills", skills=profile.skills))
+        else:
+            chosen = []
+            for se in sec.entries:
+                header = _entry_header(sec.kind, entries[se.entry_id][1])
+                bullets = start_bullets.get(se.entry_id, [])
+                if bullets or sec.kind == "education":
+                    chosen.append(header.model_copy(update={"bullets": bullets}))
+            if chosen:
+                sections.append(ResumeSection(kind=sec.kind, entries=chosen))
+    return ResumeContent(basics=profile.basics, sections=sections), pool
+
+
+# ---- the run -----------------------------------------------------------------------
 
 
 def run_pipeline(
@@ -16,5 +181,80 @@ def run_pipeline(
     cfg: Config,
     on_step: Callable[[str], None] | None = None,
     cancel: Callable[[], bool] | None = None,
+    store: RunStore | None = None,
 ) -> RunResult:
-    raise NotImplementedError("T09")
+    """Pasted JD in, fitted one-page resume out. Raises StageError or PipelineCancelled."""
+    if not jd_text or not jd_text.strip():
+        raise ValueError("The job description is empty.")
+    store = store or RunStore(cfg.paths.runs_dir)
+    run_id = store.create()
+    run_dir = str(store.current_dir)
+    store.save("jd.txt", jd_text)  # first, so a failure never loses it
+
+    def step(index: int) -> None:
+        if cancel is not None and cancel():
+            raise PipelineCancelled(STEP_NAMES[index])
+        if on_step is not None:
+            on_step(STEP_NAMES[index])
+
+    def stage(name: str, fn: Callable[[], Any]) -> Any:
+        try:
+            return fn()
+        except Exception as exc:
+            raise StageError(name, exc, jd_text, run_dir) from exc
+
+    step(0)
+    jd = stage("parse_jd", lambda: parse_jd(jd_text, llm, cfg))
+    store.save("parsed_jd.json", jd)
+
+    step(1)
+    ranking = stage("rank", lambda: rank(jd, profile, llm, cfg))
+    start = select(ranking, profile, cfg)
+    wide = select(ranking, profile, cfg, reserve=True)
+    store.save("ranking.json", ranking)
+    store.save(
+        "selection.json", {"starting": start.model_dump(), "with_reserve": wide.model_dump()}
+    )
+
+    step(2)
+    result = stage("rewrite", lambda: rewrite(wide, jd, profile, llm, cfg))
+    store.save("rewrite.json", result.rewrite)
+    store.save(
+        "validation.json",
+        {**result.report.model_dump(), "notes": result.notes},
+    )
+
+    step(3)
+
+    def render_stage() -> tuple[ResumeContent, FitPool, Any]:
+        content, pool = _build_content(profile, ranking, start, wide, result)
+        return content, pool, fit(content, pool, cfg)
+
+    _, pool, fitted = stage("render", render_stage)
+    store.save("resume.html", fitted.rendered.html)
+    pdf_path = store.save("resume.pdf", fitted.rendered.pdf)
+    html_path = store.current_dir / "resume.html"
+
+    warnings = [f"{f.code}: {f.message}" for f in ranking.flags] + list(fitted.warnings)
+    run = RunResult(
+        run_id=run_id,
+        run_dir=run_dir,
+        jd_text=jd_text,
+        jd=jd,
+        ranking=ranking,
+        selection=start,
+        rewrite=result,
+        pool=pool,
+        content=fitted.content,
+        fill=fitted.rendered.fill,
+        pages=fitted.rendered.pages,
+        spacing_pt=fitted.spacing_pt,
+        iterations=fitted.iterations,
+        changes=fitted.changes,
+        flags=list(ranking.flags),
+        warnings=warnings,
+        html_path=str(html_path),
+        pdf_path=str(pdf_path),
+    )
+    store.save(RUN_FILE, run)
+    return run

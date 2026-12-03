@@ -1,0 +1,208 @@
+{
+  "stage": "rank",
+  "input_hash": "ec764de0f4e6c4b2",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.5,
+        "reason": "Provides a relevant background in computer science supporting the intern role."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.9,
+        "reason": "Directly matches backend development responsibilities with Python and PostgreSQL experience."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.2,
+        "reason": "IT help desk work has very low direct relevance to software engineering."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.85,
+        "reason": "Demonstrates full-stack development using React and backend tech."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.6,
+        "reason": "Shows Python and backend background."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.5,
+        "reason": "Demonstrates Python development and testing skills."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.5,
+        "reason": "Team project shows collaboration skills required for the role."
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.95,
+        "reason": "Directly builds REST APIs and works with PostgreSQL."
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.8,
+        "reason": "Shows code quality and testing practices."
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.7,
+        "reason": "Shows bug debugging which is part of the responsibilities."
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.1,
+        "reason": "Not related to software engineering."
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.1,
+        "reason": "Not related to software engineering."
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.9,
+        "reason": "Directly involves building a web application using React."
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.75,
+        "reason": "Relates to database schema design."
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.7,
+        "reason": "Demonstrates Python programming."
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.4,
+        "reason": "Docker usage is a secondary tool."
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.6,
+        "reason": "Shows Python logic implementation."
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.5,
+        "reason": "Shows unit testing."
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Highlights the candidate's core alignment with the internship role."
+      },
+      {
+        "section": "skills",
+        "reason": "Quickly shows matching technical skills for the recruiter."
+      },
+      {
+        "section": "experience",
+        "reason": "Demonstrates hands-on software engineering experience first."
+      },
+      {
+        "section": "projects",
+        "reason": "Provides additional proof of full-stack development capability."
+      },
+      {
+        "section": "education",
+        "reason": "Validates the educational background in computer science."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Candidate has relevant intern experience and project work matching Python and React requirements.",
+    "coverage": [
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Python is used extensively in experience and projects."
+      },
+      {
+        "requirement": "Django",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of Django in the profile."
+      },
+      {
+        "requirement": "JavaScript",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Listed under skills."
+      },
+      {
+        "requirement": "React.js",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "React is used in the TaskBoard project."
+      },
+      {
+        "requirement": "React Native",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No React Native experience listed."
+      },
+      {
+        "requirement": "HTML",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "HTML is not explicitly mentioned."
+      },
+      {
+        "requirement": "CSS",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "CSS is not explicitly mentioned."
+      },
+      {
+        "requirement": "REST APIs",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built REST endpoints during the Acme internship."
+      },
+      {
+        "requirement": "PostgreSQL",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "PostgreSQL is used in the Acme internship."
+      },
+      {
+        "requirement": "MySQL",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "MySQL is not listed in the profile."
+      },
+      {
+        "requirement": "Git",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Git is listed under tools."
+      },
+      {
+        "requirement": "GitHub",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "GitHub is not explicitly listed."
+      }
+    ]
+  }
+}

@@ -20,6 +20,7 @@ LAYERS = {
     "app.pipeline.orchestrator": 4,
     "app.review": 4,
     "app.review.session": 4,
+    "app.cli": 5,
     "app.web": 5,
     "app.web.routes_run": 5,
     "app.web.routes_review": 5,

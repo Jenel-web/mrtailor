@@ -374,8 +374,12 @@ def _recency(entry: Any) -> tuple[str, str]:
     return end, getattr(entry, "start", None) or "0000-00"
 
 
-def select(ranking: Ranking, profile: Profile, cfg: Config) -> Selection:
-    """Pick entries and facts by score within the configured limits. Pure code, no model."""
+def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = False) -> Selection:
+    """Pick entries and facts by score within the configured limits. Pure code, no model.
+
+    With `reserve=True` the limits are widened for the fit loop's candidate pool:
+    `selection.reserve_entries` more entries per section, and every entry may use the
+    maximum number of facts. The normal selection is always a subset of the reserve one."""
     sel = cfg.selection
     entry_score = {i.id: i.score for i in ranking.entries}
     fact_score = {i.id: i.score for i in ranking.facts}
@@ -394,12 +398,13 @@ def select(ranking: Ranking, profile: Profile, cfg: Config) -> Selection:
             if score >= sel.min_entry_score and facts:
                 pool.append((score, e, facts))
         pool.sort(key=lambda row: -row[0])
-        kept[section] = pool[: sel.max_entries.get(section, 0)]
+        extra = sel.reserve_entries if reserve else 0
+        kept[section] = pool[: sel.max_entries.get(section, 0) + extra]
 
     everyone = sorted((row for rows in kept.values() for row in rows), key=lambda row: -row[0])
     limit_by_id: dict[str, int] = {}
     for position, (_, e, _) in enumerate(everyone):
-        top = position < sel.top_entries
+        top = reserve or position < sel.top_entries
         limit_by_id[e.id] = (
             cfg.content.bullets_per_entry_max
             if top

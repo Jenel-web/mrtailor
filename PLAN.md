@@ -33,12 +33,13 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/profile.py` | `load_profile(path, cfg=None) -> Profile`, `ProfileError(path, field)`, `strip_contact(profile) -> Profile`, `read_readme(project, cfg=None) -> str` (emails and links scrubbed), `assert_no_contact(text, profile, stage)` / `PrivacyError`, `scrub_contact_text(text)` | JSON Schema validation, README trimming |
 | `app/llm.py` | `LLMClient(cfg, backend=None, sleep=...).generate_json(stage, prompt, schema) -> dict`; `RecordedLLM(recorded_dir)` replays and `RecordingLLM(inner, recorded_dir)` records, for tests; typed errors `LLMError`, `LLMNoKey`, `LLMUnavailable`, `LLMBadResponse`, `RecordingNotFound` (each carries `.prompt`) | Gemini SDK, retries, backoff, timeouts, recording and replay |
 | `app/pipeline/parse_jd.py` | `parse_jd(text, llm, cfg) -> ParsedJD` | prompt, response schema, one retry |
-| `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg) -> Selection` | scoring prompt, selection by score within limits |
+| `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg, reserve=False) -> Selection` | scoring prompt, selection by score within limits |
 | `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> RewriteResult(rewrite, report, notes)` | prompt, README trimming use, privacy assertion, one regeneration of rejected bullets, bullet ids |
 | `app/pipeline/validate.py` | `validate(rewrite, profile, cfg) -> ValidationReport` | number, tool, format and duplicate-verb checks |
 | `app/pipeline/render.py` | `render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered(html, pdf, fill, pages)`; `fit(content, pool: FitPool, cfg) -> FitResult` | Jinja template, Playwright, height measurement, fit loop |
-| `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel) -> RunResult` | stage order, state passing, run log writes |
-| `app/runs.py` | `RunStore.create() / save(name, obj) / load(run_id)` | folder layout `output/runs/<timestamp>/` |
+| `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel, store=None) -> RunResult`; `StageError(stage, cause, jd_text, run_dir)`, `PipelineCancelled(before)`, `STEP_NAMES` | stage order, state passing, run log writes, building the fit pool from the rewrite |
+| `app/runs.py` | `RunStore(runs_dir).create() -> run_id` / `.save(name, obj)` / `.load(run_id) -> RunResult` | folder layout `output/runs/<YYYYmmdd-HHMMSS>/` (suffix `-2`, `-3` on collision) |
+| `app/cli.py` | `python -m app.cli run <jd.txt> [--profile PATH] [--replay \| --record]` | argument parsing, printing |
 | `app/review/session.py` | `ReviewSession.from_run(run)`; `.accept/.edit/.swap/.remove/.undo(id)`; `.state()`; `.preview()`; `.export(confirm)` | decision history, re-fit after each action, export naming |
 | `app/web/` | FastAPI routers and Jinja templates only | HTTP details |
 
@@ -184,6 +185,12 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
   - For all five: PDF has 1 page and fill is 95 to 100% (or a run-level warning is present).
   - A stage failure keeps the JD text and raises a typed error with the failing stage.
   - Developer command, for example `python -m app.cli run <jd.txt>`, prints the PDF path and warnings.
+- **Decisions (2026-12-04):**
+  - Fit pool: one wide rewrite. `select(..., reserve=True)` adds `selection.reserve_entries` entries per section and lets every entry use the maximum facts; the normal selection is a subset. The page starts with the bullets that cite only starting facts, and `fit()` may add the rest.
+  - `RunResult` is JSON-serialisable (no PDF bytes; `pdf_path`/`html_path` point into the run folder). `RunStore.load(run_id)` returns it from `run.json`, for T10's `ReviewSession.from_run`.
+  - Skills are copied from the profile in its own order and are never filtered or reworded. The summary section is the rewrite's summary or omitted.
+  - `jd.txt` is written before stage 1. Any stage failure raises `StageError(stage, ...)` with the JD attached; `PrivacyError` surfaces the same way. `cancel()` is asked before each of the four steps.
+  - Fixture recordings use `fixtures/profile.sample.json` (fictional), never the user's `data/profile.json`.
 
 ### T10 — Review session: actions, undo, re-fit
 - **Blocked by:** T04, T09.

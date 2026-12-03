@@ -1,0 +1,329 @@
+{
+  "stage": "rank",
+  "input_hash": "c372bf8f3f3311bb",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.3,
+        "reason": "Provides basic educational background but lacks the required Java and enterprise framework experience."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.45,
+        "reason": "Offers relevant API development and testing experience, though using Python and FastAPI instead of Java and Spring Boot."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.35,
+        "reason": "Demonstrates customer support and ticketing, somewhat related to customer-facing responsibilities but in an IT help desk context."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.3,
+        "reason": "Shows full-stack project work with React and Flask rather than the required enterprise Java stack."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.25,
+        "reason": "Contains some backend and containerization tasks using Python and Docker, but little alignment with the core Java role."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.25,
+        "reason": "Includes Python scripting and basic testing, but not relevant to the required Java technologies."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.3,
+        "reason": "Team collaboration capstone project, tangentially related to organizational skills."
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.5,
+        "reason": "Built REST endpoints, related to RESTful API design though using FastAPI."
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.4,
+        "reason": "Wrote automated tests, relevant to testing concepts though using Pytest instead of JUnit and Mockito."
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.3,
+        "reason": "Fixed bugs reported by support, touching on debugging."
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.4,
+        "reason": "Resolved support tickets, showing customer-facing and communication skills."
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.3,
+        "reason": "Wrote documentation guides, related to technical documentation."
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.3,
+        "reason": "Built a web app, showing full-stack project capability."
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.3,
+        "reason": "Designed a database schema, related to data persistence concepts."
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.2,
+        "reason": "Python data processing script, not relevant to the core Java requirements."
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.25,
+        "reason": "Packaged a job in Docker, loosely related to containerization."
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.2,
+        "reason": "Command-line app in Python, not relevant."
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.25,
+        "reason": "Added unit tests, but in Python/Pytest."
+      }
+    ],
+    "section_order": [
+      {
+        "section": "experience",
+        "reason": "Highlights past professional software engineering and support work first."
+      },
+      {
+        "section": "projects",
+        "reason": "Showcases personal web and data applications."
+      },
+      {
+        "section": "skills",
+        "reason": "Lists technical proficiencies and tooling."
+      },
+      {
+        "section": "education",
+        "reason": "Provides academic credentials at the end."
+      }
+    ],
+    "include_summary": false,
+    "summary_reason": "The candidate lacks sufficient direct experience in the core required technologies such as Java 21, Spring Boot, and MongoDB to build a strong professional summary for this senior role.",
+    "coverage": [
+      {
+        "requirement": "Java",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of Java in the profile."
+      },
+      {
+        "requirement": "Java 21",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of Java in the profile."
+      },
+      {
+        "requirement": "Spring Boot framework",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Profile uses FastAPI and Flask instead of Spring Boot."
+      },
+      {
+        "requirement": "Spring Data",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Spring Data experience listed."
+      },
+      {
+        "requirement": "RESTful API design",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built REST endpoints for an internal inventory service."
+      },
+      {
+        "requirement": "MongoDB",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Profile lists PostgreSQL and SQLite, not MongoDB."
+      },
+      {
+        "requirement": "NoSQL databases",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Only relational databases (PostgreSQL, SQLite) are listed."
+      },
+      {
+        "requirement": "Git version control",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Git is listed in the skills section."
+      },
+      {
+        "requirement": "JUnit",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Profile uses Pytest rather than JUnit."
+      },
+      {
+        "requirement": "Mockito",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Mockito experience listed."
+      },
+      {
+        "requirement": "Testcontainers",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Testcontainers experience listed."
+      },
+      {
+        "requirement": "microservices architecture",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No microservices experience demonstrated."
+      },
+      {
+        "requirement": "distributed systems concepts",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No distributed systems experience listed."
+      },
+      {
+        "requirement": "SOLID principles",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Not mentioned in the profile."
+      },
+      {
+        "requirement": "Object-Oriented Design",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Not explicitly demonstrated as an architectural requirement in the facts."
+      },
+      {
+        "requirement": "GRASP patterns",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Not mentioned in the profile."
+      },
+      {
+        "requirement": "Apache Kafka",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Apache Kafka experience listed."
+      },
+      {
+        "requirement": "problem-solving and debugging skills",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-3"
+        ],
+        "reason": "Fixed bugs reported by the support team."
+      },
+      {
+        "requirement": "communication and interpersonal skills",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "reason": "Resolved walk-in and phone tickets for students and staff."
+      },
+      {
+        "requirement": "customer-facing roles or stakeholder management",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "reason": "Handled support tickets directly for users."
+      },
+      {
+        "requirement": "prioritize and manage multiple competing demands",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Not explicitly demonstrated."
+      },
+      {
+        "requirement": "organizational and time management skills",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "reason": "Handled about 30 tickets per week."
+      },
+      {
+        "requirement": "incident management and problem resolution",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1",
+          "acme-intern-3"
+        ],
+        "reason": "Resolved help desk tickets and fixed reported software bugs."
+      },
+      {
+        "requirement": "Kubernetes and container orchestration",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Only basic Docker usage is mentioned, not Kubernetes."
+      },
+      {
+        "requirement": "CI/CD pipelines using GitHub Actions",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No GitHub Actions experience listed."
+      },
+      {
+        "requirement": "AWS services (EKS, S3)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No AWS experience listed."
+      },
+      {
+        "requirement": "OpenSearch",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No OpenSearch experience listed."
+      },
+      {
+        "requirement": "logging and observability tools (Kibana, Grafana)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No observability tools listed."
+      },
+      {
+        "requirement": "Infrastructure-as-Code concepts",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Infrastructure-as-Code experience listed."
+      },
+      {
+        "requirement": "ArgoCD for GitOps deployments",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No ArgoCD experience listed."
+      },
+      {
+        "requirement": "Full-stack experience",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Built a kanban web app with React and Flask."
+      },
+      {
+        "requirement": "service lead or team lead experience",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No lead experience listed; intern and help desk roles only."
+      }
+    ]
+  }
+}

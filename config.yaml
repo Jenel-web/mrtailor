@@ -65,6 +65,7 @@ selection:
   top_entries: 2                # the best entries (all sections together) get the most bullets
   lower_entry_bullets: 3        # bullets for the other entries
   education_max_bullets: 1      # education facts kept (education is never removed)
+  reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 paths:
   profile: data/profile.json

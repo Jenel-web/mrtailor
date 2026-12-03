@@ -1,0 +1,47 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "1c4135dd7b067913",
+  "response": {
+    "role": "Inspection back-office team",
+    "company": "QIMA",
+    "required_skills": [
+      "Solid programming skills",
+      "software engineering fundamentals",
+      "Theoretical knowledge of machine learning, NLP and LLMs",
+      "Fluent in English"
+    ],
+    "preferred_skills": [
+      "Python",
+      "Exposure to AI agent development, LLMs or machine learning through projects, internships, open source or hackathons",
+      "LLM APIs and agent frameworks (e.g., LangGraph, LangChain)",
+      "tool calling",
+      "RAG",
+      "context engineering",
+      "ML libraries",
+      "APIs",
+      "cloud platforms",
+      "optimization or constraint programming",
+      "Interest in consumer goods, supply chain, quality control or operations"
+    ],
+    "keywords": [
+      "AI",
+      "Machine Learning",
+      "Python",
+      "LLM",
+      "NLP",
+      "LangGraph",
+      "LangChain",
+      "RAG",
+      "ML"
+    ],
+    "responsibilities": [
+      "Business Discovery and Problem Framing",
+      "AI Agent Architecture and Deployment",
+      "Context Engineering and Prompt Design",
+      "Evaluation and Monitoring",
+      "Machine Learning Models",
+      "Process Improvement",
+      "Change Management and Adoption"
+    ]
+  }
+}

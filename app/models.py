@@ -284,5 +284,25 @@ class FitResult(_Strict):
     warnings: list[str] = []
 
 
-class RunResult(BaseModel):
-    pass
+class RunResult(_Strict):
+    """Everything one pipeline run produced. JSON round-trips (the PDF bytes live in the run
+    folder, not here), so the review session can reload it."""
+
+    run_id: str
+    run_dir: str
+    jd_text: str
+    jd: ParsedJD
+    ranking: Ranking
+    selection: Selection  # the starting selection (without the reserve)
+    rewrite: RewriteResult  # covers the starting selection plus the reserve
+    pool: FitPool  # every rewritten bullet and entry, scored, for the fit loop and the review
+    content: ResumeContent  # the fitted resume
+    fill: float | None = None
+    pages: int = 1
+    spacing_pt: float = 0.0
+    iterations: int = 0
+    changes: list[FitChange] = []
+    flags: list[Flag] = []  # run-level flags, e.g. WEAK_COVERAGE
+    warnings: list[str] = []  # flags as text plus the fit warnings (UNDER_FILLED, OVER_FULL)
+    html_path: str = ""
+    pdf_path: str = ""

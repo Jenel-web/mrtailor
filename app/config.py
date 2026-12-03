@@ -116,6 +116,7 @@ class SelectionConfig(_Section):
     top_entries: int = Field(ge=0)
     lower_entry_bullets: int = Field(ge=1)
     education_max_bullets: int = Field(ge=0)
+    reserve_entries: int = Field(ge=0)
 
     @model_validator(mode="after")
     def _limits(self) -> SelectionConfig:

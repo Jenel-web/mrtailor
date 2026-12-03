@@ -1,0 +1,50 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "6ba49dc4685771f9",
+  "response": {
+    "role": "Software Engineer",
+    "company": "Manulife",
+    "required_skills": [
+      "Bachelor's Degree or equivalent",
+      "School required or voluntary internship",
+      "Participation in a school-required or voluntary internship",
+      "Java",
+      "Python",
+      "Spring Boot",
+      "React JS",
+      "Testing and Automation",
+      "Bash",
+      "PowerShell",
+      "DataBricks on Azure",
+      "Good verbal and written communication"
+    ],
+    "preferred_skills": [
+      "agile and DevOps principles",
+      "test-driven development",
+      "continuous integration",
+      "modern software architectures and API-driven development",
+      "scripting languages",
+      "Collaborative attitude"
+    ],
+    "keywords": [
+      "Software Engineer",
+      "Front End",
+      "Back End",
+      "Quality Engineer",
+      "Full Stack",
+      "Java",
+      "Python",
+      "Spring Boot",
+      "React JS",
+      "Bash",
+      "PowerShell",
+      "DataBricks on Azure"
+    ],
+    "responsibilities": [
+      "Develop and gain proficiency with agile and DevOps principles, test-driven development, continuous integration, and other approaches to accelerate the delivery of new features",
+      "Develop modern software architectures and API-driven development",
+      "Experiment with emerging technologies and understanding how they will impact what comes next",
+      "Work together in a small team with a common purpose, follow rules from team members"
+    ]
+  }
+}

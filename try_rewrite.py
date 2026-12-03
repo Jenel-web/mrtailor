@@ -1,6 +1,9 @@
-import io, sys
+import io
+import sys
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 from pathlib import Path
+
 from app.config import load_config
 from app.llm import LLMClient
 from app.pipeline.parse_jd import parse_jd
@@ -19,7 +22,9 @@ ranking = rank(jd, profile, llm, cfg)
 selection = select(ranking, profile, cfg)
 result = rewrite(selection, jd, profile, llm, cfg)
 
-facts = {f.id: f for e in profile.education + profile.experience + profile.projects for f in e.facts}
+facts = {
+    f.id: f for e in profile.education + profile.experience + profile.projects for f in e.facts
+}
 print("=" * 80)
 for b in result.rewrite.bullets:
     print(f"\n[{b.id}]  {b.text}")

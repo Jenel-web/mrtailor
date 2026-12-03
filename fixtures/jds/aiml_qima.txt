@@ -1,0 +1,60 @@
+Company Description
+
+Brief
+
+We are seeking a motivated and detail-oriented individual to join our Inspection back-office team.
+
+The successful candidate will play a key role in analyzing our core back office processes, brainstorm/test/trial ideas, and implement solutions with our tech teams to enhance overall operations efficiency.
+
+Should embrace the company's culture of teamwork, technology and innovation, and be able to work effectively with different teams/stakeholders in a fast-paced environment.
+
+The candidate will gain hands-on experience in a fast-paced, global company, and work closely with experienced professionals to better understand operations management, supply chain, and client support.
+
+This is an exciting opportunity for students or fresh graduates interested in management, operations, supply chain, or quality control.
+
+The Company
+
+QIMA is a Global Quality Control and Compliance Service Provider that partners with brands, retailers and importers around the world to secure, manage and optimize their internal supply chains.
+
+QIMA performs Supplier Audit Programs, Product Inspections and Lab Testing. Clients from over 120 countries worldwide benefit from web-based, mobile, friendly account management, fast scheduling and highly competitive all-inclusive pricing.
+
+Job Description
+
+Reporting directly to the General Manager, Christopher Wheeler, your responsibilities will include, but are not limited to:
+
+ Business Discovery and Problem Framing: Work side by side with operations teams and business leaders to map workflows, pain points and decision logic, and turn them into high-impact AI use cases.
+ AI Agent Architecture and Deployment: Design, build and deploy production-grade AI agents, with multi-step workflows, tool calling, orchestration and guardrails.
+ Context Engineering and Prompt Design: Craft the context, memory, retrieval and instructions that make agents reliable, accurate and aligned with business rules.
+ Evaluation and Monitoring: Build feedback loops and evaluation frameworks so AI solutions improve with use and stay robust in production.
+ Machine Learning Models: On top of regular LLM-backed agents, you may also design and deploy scalable ML models (prediction, classification, scoring, anomaly detection) for concrete business problems.
+ Process Improvement: Use AI and ML to identify process improvements and contribute to strategic projects that raise business performance and competitiveness.
+ Change Management and Adoption: Drive adoption of AI and ML solutions through user training, change management and post-launch follow-up that resolves issues.
+
+Qualifications
+
+Profile Requirements
+
+To Succeed In This Role, You Have
+
+ Experience level: enrollment in, or recent completion of, a Bachelor's, Master's or Engineering degree from a recognised university or strong technical programme (Computer Science, AI/Machine Learning, Data Science, Software Engineering, Applied Mathematics or Statistics or related field).
+ Solid programming skills (Python preferred) and good software engineering fundamentals.
+ Theoretical knowledge of machine learning, NLP and LLMs, including how models are trained and fine-tuned.
+ Exposure to AI agent development, LLMs or machine learning through projects, internships, open source or hackathons is a strong plus.
+ Familiarity with some of the following is a plus: LLM APIs and agent frameworks (e.g., LangGraph, LangChain), tool calling, RAG, context engineering, ML libraries, APIs, cloud platforms, optimization or constraint programming.
+ Ability to understand business needs and translate them into clear, structured technical solutions.
+ Ability to explain technical concepts, trade-offs and results clearly to non-technical stakeholders, such as operations teams and business leaders.
+ Product mindset: ability to prioritize use cases by business impact, define success metrics and gather feedback from end users.
+ Fluent in English (spoken and written).
+ Interest in consumer goods, supply chain, quality control or operations is a plus.
+ Proactive mindset, eagerness to learn, and comfort working under pressure in a fast-paced environment.
+
+Additional Information
+
+Why Join QIMA?
+
+Be part of a globally recognized leader in quality assurance with a vibrant, multicultural workforce
+Gain hands-on experience in operations, management, and process improvement
+Develop your professional skills and grow your network within the supply chain industry
+Contribute to impactful projects and help shape QIMA's operational excellence
+
+If you are a motivated student excited to kick-start your career by building AI and machine learning solutions for supply chain and operations, apply now with your CV in English.
