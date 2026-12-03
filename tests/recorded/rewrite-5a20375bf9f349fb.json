@@ -1,24 +1,8 @@
 {
   "stage": "rewrite",
-  "input_hash": "3f4ffeb52e91fca1",
+  "input_hash": "5a20375bf9f349fb",
   "response": {
     "bullets": [
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-1"
-        ],
-        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-2"
-        ],
-        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
-        "bold_phrases": []
-      },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
@@ -73,6 +57,14 @@
           "taskboard-2"
         ],
         "text": "Designed the SQLite schema for boards, lists and cards.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "quizbot",
+        "fact_ids": [
+          "quizbot-1"
+        ],
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       },
       {

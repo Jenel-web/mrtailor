@@ -1,10 +1,10 @@
 {
   "stage": "summary",
-  "input_hash": "69b7973ca03ebb90",
+  "input_hash": "29c3a21b0c9f17bf",
   "response": {
-    "text": "Experience at Acme Software.",
+    "text": "Experience at Sample State University.",
     "fact_ids": [
-      "acme-intern-1"
+      "edu-state-u-1"
     ]
   },
   "note": "HAND-WRITTEN, not real Gemini output. Re-record with `python -m app.cli run <this jd> --profile fixtures/profile.sample.json --record` once the strong model works."

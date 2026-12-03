@@ -1,0 +1,237 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "location": "Austin, TX",
+    "phone": "555-010-0142",
+    "email": "alex.rivera@example.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.example.com/in/alex-rivera-sample"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.example.com/alex-rivera-sample"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-state-u",
+      "institution": "Sample State University",
+      "location": "Austin, TX",
+      "degree": "B.S. in Computer Science",
+      "start": "2021-08",
+      "end": "2025-05",
+      "coursework": [
+        "Data Structures",
+        "Databases",
+        "Software Engineering"
+      ],
+      "facts": [
+        {
+          "id": "edu-state-u-1",
+          "did": "Completed a capstone building a course scheduling tool in a team of four."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "Python",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "category": "Frameworks",
+      "items": [
+        "FastAPI",
+        "React",
+        "Flask"
+      ]
+    },
+    {
+      "category": "Tools",
+      "items": [
+        "Git",
+        "Docker",
+        "PostgreSQL",
+        "Pytest"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "acme-intern",
+      "organization": "Acme Software",
+      "location": "Austin, TX",
+      "role": "Software Engineering Intern",
+      "start": "2024-06",
+      "end": "2024-08",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL"
+      ],
+      "tags": [
+        "backend",
+        "api"
+      ],
+      "facts": [
+        {
+          "id": "acme-intern-1",
+          "did": "Built REST endpoints for an internal inventory service.",
+          "result": "Cut manual stock lookups from 15 minutes to under 1 minute.",
+          "tech": [
+            "FastAPI",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "id": "acme-intern-2",
+          "did": "Wrote automated tests for the order API.",
+          "result": "Raised test coverage from 40% to 85%.",
+          "tech": [
+            "Pytest"
+          ]
+        },
+        {
+          "id": "acme-intern-3",
+          "did": "Fixed bugs reported by the support team in the invoice export."
+        }
+      ]
+    },
+    {
+      "id": "campus-it",
+      "organization": "Sample State University IT Help Desk",
+      "location": "Austin, TX",
+      "role": "Help Desk Assistant",
+      "start": "2022-09",
+      "end": "present",
+      "tags": [
+        "support",
+        "it"
+      ],
+      "facts": [
+        {
+          "id": "campus-it-1",
+          "did": "Resolved walk-in and phone tickets for students and staff.",
+          "result": "Handled about 30 tickets per week."
+        },
+        {
+          "id": "campus-it-2",
+          "did": "Wrote step-by-step guides for common Wi-Fi and account problems."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "jobpilot",
+      "name": "JobPilot",
+      "start": "2025-06",
+      "end": "2025-09",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "Gemini API"
+      ],
+      "tags": [
+        "ai",
+        "llm"
+      ],
+      "facts": [
+        {
+          "id": "jobpilot-1",
+          "did": "Built an LLM pipeline that matches a job description to a candidate profile and drafts tailored text.",
+          "result": "Cut tailoring time from 40 minutes to 5 minutes per application.",
+          "tech": [
+            "Python",
+            "Gemini API"
+          ]
+        },
+        {
+          "id": "jobpilot-2",
+          "did": "Designed a FastAPI service with a review step before any output is exported.",
+          "tech": [
+            "FastAPI",
+            "Python"
+          ]
+        },
+        {
+          "id": "jobpilot-3",
+          "did": "Added tests that check generated text only uses facts from the profile.",
+          "tech": [
+            "Pytest",
+            "Python"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "countdown",
+      "name": "Countdown",
+      "start": "2025-01",
+      "end": "2025-04",
+      "tech": [
+        "Python",
+        "OR-Tools"
+      ],
+      "tags": [
+        "optimization"
+      ],
+      "facts": [
+        {
+          "id": "countdown-1",
+          "did": "Modelled exam timetabling as a constraint solving problem to avoid clashes between rooms and invigilators.",
+          "tech": [
+            "Python",
+            "OR-Tools"
+          ]
+        },
+        {
+          "id": "countdown-2",
+          "did": "Wrote a command-line tool that prints the generated timetable.",
+          "tech": [
+            "Python"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taskboard",
+      "name": "TaskBoard",
+      "start": "2024-01",
+      "end": "2024-04",
+      "tech": [
+        "React",
+        "Flask",
+        "SQLite"
+      ],
+      "tags": [
+        "full-stack"
+      ],
+      "facts": [
+        {
+          "id": "taskboard-1",
+          "did": "Built a kanban web app with drag-and-drop cards and user accounts.",
+          "result": "Used by 25 classmates during one semester.",
+          "tech": [
+            "React",
+            "Flask"
+          ]
+        },
+        {
+          "id": "taskboard-2",
+          "did": "Designed the SQLite schema for boards, lists and cards.",
+          "tech": [
+            "SQLite"
+          ]
+        }
+      ]
+    }
+  ]
+}

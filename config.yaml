@@ -71,6 +71,11 @@ selection:
     education: 1
     experience: 1                # when the profile has experience; each also keeps bullets_per_entry_min bullets
     projects: 2
+  # F5: the greedy pick order. Coverage uses the coverage: weights above, so one newly covered
+  # requirement always outweighs the metric bonus.
+  repeat_skill_penalty: 0.5     # per tech item a fact repeats from facts already picked
+  metric_bonus: 0.25            # a fact with a real number (not a bracketed [15]) gets this
+  token_match_weight: 0.5       # share of a requirement's weight when only the fact text matches it
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 skills:

@@ -27,6 +27,7 @@ from app.models import (
     SelectedSection,
     Selection,
 )
+from app.pipeline.coverage import fact_covers, pick_order
 from app.profile import assert_no_contact, strip_contact
 
 log = logging.getLogger(__name__)
@@ -392,7 +393,8 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
         return ranked_facts(entry, sel.min_fact_score)
 
     # experience and projects: filter, cap per section, then rank across sections
-    kept: dict[str, list[tuple[float, Any, list[str]]]] = {}
+    base: dict[str, list[tuple[float, Any, list[str]]]] = {}
+    extras: dict[str, list[tuple[float, Any, list[str]]]] = {}
     for section, entries in (("experience", profile.experience), ("projects", profile.projects)):
         pool = []
         for e in entries:
@@ -423,9 +425,42 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
         for i, (score, e, facts) in enumerate(pool[:need]):
             if len(facts) < floor_bullets:
                 pool[i] = (score, e, ranked_facts(e, 0.0)[:floor_bullets])
-        kept[section] = pool[: max(sel.max_entries.get(section, 0) + extra, need)]
+        cut = max(sel.max_entries.get(section, 0), need)
+        base[section] = pool[:cut]
+        extras[section] = pool[cut : max(sel.max_entries.get(section, 0) + extra, need)]
 
-    everyone = sorted((row for rows in kept.values() for row in rows), key=lambda row: -row[0])
+    # Coverage-based pick (F5): facts are ordered greedily by the requirement weight they add.
+    # The first entry to be picked is the best match and gets the top-entry bullet allowance.
+    # The reserve entries are ordered after the base ones, so the starting selection is always a
+    # subset of the reserve one.
+    covers = fact_covers(profile, ranking.coverage, cfg)
+    fact_by_id = {f.id: f for _, e in _entries(profile) for f in e.facts}
+    covered: set[int] = set()
+    shown: set[str] = set()
+
+    def greedy(rows: list[tuple[float, Any, str, list[str]]]) -> list[tuple[float, Any, str]]:
+        candidates = [(e.id, fact_by_id[fid]) for _, e, _, facts in rows for fid in facts]
+        order = pick_order(candidates, ranking.coverage, covers, cfg, fact_score, covered, shown)
+        at = {fid: n for n, fid in enumerate(order)}
+        ordered = [
+            (score, e, section, sorted(facts, key=lambda fid: at[fid]))
+            for score, e, section, facts in rows
+        ]
+        ordered.sort(key=lambda row: min((at[f] for f in row[3]), default=len(at)))
+        return ordered
+
+    ordered_rows: list[tuple[float, Any, str, list[str]]] = []
+    for group in (base, extras):
+        flat = [
+            (score, e, section, facts)
+            for section, rows in group.items()
+            for score, e, facts in rows
+        ]
+        ordered_rows += greedy(flat)
+    kept: dict[str, list[tuple[float, Any, list[str]]]] = {"experience": [], "projects": []}
+    for score, e, section, facts in ordered_rows:
+        kept[section].append((score, e, facts))
+    everyone = [(score, e, facts) for score, e, _, facts in ordered_rows]
     limit_by_id: dict[str, int] = {}
     for position, (_, e, _) in enumerate(everyone):
         top = reserve or position < sel.top_entries

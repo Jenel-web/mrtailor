@@ -122,6 +122,20 @@ class Coverage(_Strict):
     missing: list[str] = []  # requirements not covered, required first
 
 
+class CoverageReportItem(_Strict):
+    requirement: str
+    kind: Literal["required", "preferred"]
+    bullet_ids: list[str] = []  # bullets on the final page that cover it
+    in_profile: bool = False  # some profile fact covers it, on the page or not
+
+
+class CoverageReport(_Strict):
+    """coverage.json: each JD requirement with the page bullets covering it, and what is left."""
+
+    items: list[CoverageReportItem]
+    uncovered: list[str] = []  # required first; never filled with invented content
+
+
 class Ranking(_Strict):
     entries: list[ScoreItem]
     facts: list[ScoreItem]

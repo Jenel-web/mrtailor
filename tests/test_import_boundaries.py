@@ -10,6 +10,7 @@ LAYERS = {
     "app.config": 0,
     "app.models": 0,
     "app.profile": 1,
+    "app.pipeline.coverage": 1,
     "app.llm": 1,
     "app.runs": 1,
     "app.pipeline.parse_jd": 2,

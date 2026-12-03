@@ -33,6 +33,7 @@ from app.models import (
     Selection,
     ValidationReport,
 )
+from app.pipeline.coverage import build_report, fact_covers
 from app.pipeline.parse_jd import parse_jd
 from app.pipeline.rank import rank, select
 from app.pipeline.render import fit, render, summary_lines
@@ -346,7 +347,24 @@ def run_pipeline(
     pdf_path = store.save("resume.pdf", fitted.rendered.pdf)
     html_path = store.current_dir / "resume.html"
 
+    # coverage.json: which bullets on the final page cover each JD requirement (F5)
+    report = build_report(
+        ranking.coverage,
+        fact_covers(profile, ranking.coverage, cfg),
+        [
+            (b.id, b.fact_ids)
+            for s in fitted.content.sections
+            if s.kind in ("experience", "projects")
+            for e in s.entries
+            for b in e.bullets
+        ],
+    )
+    store.save("coverage.json", report)
     warnings = [f"{f.code}: {f.message}" for f in ranking.flags] + list(fitted.warnings)
+    if report.uncovered:
+        warnings.append(
+            "UNCOVERED: no bullet on this page covers " + ", ".join(report.uncovered) + "."
+        )
     run = RunResult(
         run_id=run_id,
         run_dir=run_dir,

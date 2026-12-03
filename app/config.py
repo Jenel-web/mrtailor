@@ -123,6 +123,9 @@ class SelectionConfig(_Section):
     lower_entry_bullets: int = Field(ge=1)
     education_max_bullets: int = Field(ge=0)
     reserve_entries: int = Field(ge=0)
+    repeat_skill_penalty: float = Field(ge=0)
+    metric_bonus: float = Field(ge=0)
+    token_match_weight: float = Field(ge=0, le=1)
     min_entries: dict[Literal["education", "experience", "projects"], int]
 
     @model_validator(mode="after")

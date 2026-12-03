@@ -42,7 +42,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | F2 | Summary only says what the page supports | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f2 |
 | F3 | Natural bullet wording, no placeholder text, UNCONFIRMED_NUMBER | backend | F2 | DONE (live unverified) | 2026-12-04 | claude-f3 |
 | F4 | Tailor the Skills section | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f4 |
-| F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | TODO | | |
+| F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | DONE (live unverified) | claude-f5 | 2026-12-04 |
 | F6 | Same-month dates and JD-ordered tech line | backend | F1 | TODO | | |
 | F7 | Optional project `status` (paused never shows Present) | backend | F6 | TODO | | |
 | F8 | Regression suite incl. QIMA JD | backend | F1-F7 | TODO | | |
@@ -256,3 +256,47 @@ Notes for next agent: the summary stage reads skills from the final page, so a d
 - privacy-and-config-auditor: PASS. No prompt code changed; weights come from config.
 - layout-fit-verifier: PASS on one page, fonts, skills line format and different orders for different JDs on all 5 fixtures. Fill 74-83% (UNDER_FILLED, honest warning, small sample profile). The drop path only ran in the unit test.
 - ticket-reviewer: READY FOR DONE. Interpretation to confirm: skills are dropped as a last resort after fit() in the orchestrator, and are not restored.
+
+
+### F5 - Coverage-based bullet selection
+Status: DONE (live unverified), 2026-12-04, tag claude-f5.
+
+Decisions (user answers): JobPilot and Countdown do not exist in the repo, so the QIMA test uses a fictional `fixtures/profile.qima.json` (fictional facts; the shared sample profile is untouched). A fact covers a requirement by the rank model's verdict (full weight) or by a code-side token match against the fact's own text and tech (`selection.token_match_weight` of the weight). "Ranks first" = first greedy pick; page order stays reverse-chronological. Weights are in config; uncovered requirements are a run-level `UNCOVERED:` warning, `coverage.json` is a separate file, `ranking.json` is unchanged.
+
+What changed:
+- `app/pipeline/coverage.py` (new, layer 1): `fact_covers`, `pick_order` (greedy: newly covered requirement weight, minus `selection.repeat_skill_penalty` per tech already shown, plus `selection.metric_bonus` for a real number in the fact's result; a bracketed [15] is not real), `build_report`.
+- `rank.select()` orders facts and entries by that pick. Base entries are ordered first and the reserve entries after, so the starting selection stays a subset of the reserve one. Entry cut, minimums (F1) and the top-entry bullet allowance are as before (the allowance now goes to the first picks).
+- Orchestrator saves `coverage.json` built from the bullets on the final page (experience and projects) and adds `UNCOVERED: no bullet on this page covers ...` to the run warnings. Nothing is written to resume text.
+- Rewrite and summary recordings were regenerated (hand-written, `python -W ignore -m tests.make_recordings`) because selection order changes the prompts.
+
+Known limits: matching is token-based with no aliases (every requirement token must appear in the fact; plural s folded); the repeat penalty uses the fact's own tech only; the greedy pass ignores per-entry bullet limits when it orders facts; `has_real_metric` counts any digit outside balanced brackets (an unbalanced `[15` or "Python 3" counts); the full-pipeline tests use the sample profile, so no recorded run proves JobPilot first (the QIMA test calls `select` and `pick_order` with a scripted ranking).
+
+#### Agent results (F5)
+- ticket-gatekeeper: STOP with 7 questions; the user answered 4 via AskUserQuestion (fixture, cover rule, ranks first, weights and note).
+- truthfulness-auditor: PASS (two minor notes: unbalanced bracket and version digits count as a metric for pick order only; metric looks at `result` only).
+- privacy-and-config-auditor: PASS.
+- layout-fit-verifier: one page, fonts, reverse-chronological order, F1 minimums, coverage.json and UNCOVERED warning on all 5 JDs. Fill 74-83% (UNDER_FILLED, same as F4; sample profile). It noticed QuizBot with 1 bullet and the Help Desk entry left off at 74.8% (see Follow-ups).
+- ticket-reviewer: READY FOR DONE (409 passed, ruff clean, no skipped recording tests).
+
+#### Manual test notes (F5)
+Scenario: before, bullets were chosen by score, so two bullets could cover the same requirement while others went unmentioned, and nothing told you which requirements the page missed. Now each pick adds the most uncovered requirement weight, and each run lists what the page covers and misses.
+1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json` (needs `GEMINI_API_KEY`; or `--replay` with the sample profile and recordings).
+2. Open `output/runs/<newest>/coverage.json`: every requirement has `bullet_ids` (page bullets) or is in `uncovered`.
+3. The CLI output has an `UNCOVERED: no bullet on this page covers ...` line listing the same requirements. No resume text contains placeholders.
+4. Check the PDF: Projects are in date order; the best-matching project has the most bullets.
+Edge cases: (a) a JD that names nothing in your profile: `uncovered` lists nearly everything, and the page must still have Experience, Education and 2 projects; (b) a profile whose results hold only bracketed numbers like [15]: no metric preference (and `UNCONFIRMED_NUMBER` still fires); (c) a JD whose requirements are all covered: no `UNCOVERED` line.
+Reset: delete `output/runs/*` (keep `.gitkeep`).
+Untested: live Gemini, and the order the greedy pick gives on your real `data/profile.json`.
+
+
+## Follow-ups (noticed outside the F tickets; not done)
+- `tests/test_layout.py` is empty.
+- The "Writing summary" step name is shown even when no summary slot exists.
+- The orchestrator re-fit loop retry count (2) is a literal, not config.
+- The bracket-number regex is duplicated in render.py and validate.py (and a similar digit check in coverage.py).
+- `specs/mockups/review.html` still shows `[ADD METRIC]` (T13-T18).
+- The F2 commit also contained earlier uncommitted pre-session edits.
+- `validation.summary_generic_words` needs tuning on real runs.
+- Fit loop: with the sample profile every fixture run ends UNDER_FILLED (74-83%); in one run an unused Experience entry (Help Desk) was not added while fill was 74.8%. Check whether the loop can add whole entries.
+- An entry can end with 1 bullet (QuizBot), below `content.bullets_per_entry_min`; F1 minimums only cover required sections.
+- Skills drop: dropped skills are not restored if the final fit leaves room (F4 interpretation).
