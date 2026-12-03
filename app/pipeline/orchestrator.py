@@ -38,7 +38,7 @@ from app.pipeline.parse_jd import parse_jd
 from app.pipeline.rank import rank, select
 from app.pipeline.render import fit, render, summary_lines
 from app.pipeline.rewrite import rewrite
-from app.pipeline.skills import drop_least_relevant, tailor_skills
+from app.pipeline.skills import drop_least_relevant, order_tech, tailor_skills
 from app.pipeline.summary import check_summary, write_summary
 from app.pipeline.validate import check_verbs
 from app.runs import RUN_FILE, RunStore
@@ -77,8 +77,11 @@ class PipelineCancelled(Exception):
 # ---- building the starting content and the fit pool --------------------------------
 
 
-def _entry_header(section: str, entry: Any) -> ResumeEntry:
-    """Header fields of an entry, copied from the profile by code."""
+def _entry_header(
+    section: str, entry: Any, jd: ParsedJD | None = None, cfg: Config | None = None
+) -> ResumeEntry:
+    """Header fields of an entry, copied from the profile by code. With a JD, a project's tech line
+    is ordered by relevance and leaves out generic items the JD does not name."""
     if section == "education":
         degree = entry.degree
         if entry.expected and "expected" not in degree.lower():
@@ -105,7 +108,7 @@ def _entry_header(section: str, entry: Any) -> ResumeEntry:
         title=entry.name,
         start=entry.start,
         end=entry.end or ("present" if entry.in_progress else None),
-        subtitle=", ".join(entry.tech),
+        subtitle=", ".join(order_tech(entry.tech, jd, cfg) if jd and cfg else entry.tech),
         repo_url=entry.repo_url,
     )
 
@@ -199,7 +202,7 @@ def _build_content(
             pool_entries.append(
                 PoolEntry(
                     section=section,
-                    entry=_entry_header(section, entry),
+                    entry=_entry_header(section, entry, jd, cfg),
                     score=entry_score.get(se.entry_id, 0.0),
                     bullets=bullets,
                 )
@@ -220,7 +223,7 @@ def _build_content(
         else:
             chosen = []
             for se in sec.entries:
-                header = _entry_header(sec.kind, entries[se.entry_id][1])
+                header = _entry_header(sec.kind, entries[se.entry_id][1], jd, cfg)
                 bullets = start_bullets.get(se.entry_id, [])
                 if bullets or sec.kind == "education":
                     chosen.append(header.model_copy(update={"bullets": bullets}))

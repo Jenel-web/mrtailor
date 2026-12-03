@@ -79,6 +79,7 @@ selection:
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 skills:
+  generic_tech: [HTML, CSS]     # F6: left out of a project's tech line unless the JD names them
   # Relevance of a profile skill to the JD = the weights of the JD fields that name it. Required and
   # preferred weights come from coverage:. Used to order the Skills section and to pick what to drop.
   keyword_weight: 0.5

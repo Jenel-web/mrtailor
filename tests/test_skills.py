@@ -178,3 +178,37 @@ def test_a_dropped_skill_cannot_support_a_summary_claim():
 def test_real_fixture_jds_only_reorder(jd):
     out = tailor_skills(PROFILE.skills, jd_from_fixture(jd), CFG)
     assert sorted(flat(out)) == sorted(flat(PROFILE.skills))
+
+
+# ---- F6: the project tech line ------------------------------------------------------
+
+
+def test_tech_line_is_ordered_by_jd_relevance_and_names_never_change():
+    from app.pipeline.skills import order_tech
+
+    items = ["Flask", "SQLite", "Docker", "Python"]
+    jd = jd_with(required_skills=["Python"], preferred_skills=["Docker"])
+    out = order_tech(items, jd, CFG)
+    assert out[:2] == ["Python", "Docker"]  # required first, then preferred
+    assert out[2:] == ["Flask", "SQLite"]  # unnamed items keep the profile order
+    assert sorted(out) == sorted(items)
+    assert order_tech(items, jd_with(), CFG) == items  # a JD naming none leaves it as written
+
+
+def test_generic_tech_is_left_out_unless_the_jd_names_it():
+    from app.pipeline.skills import order_tech
+
+    items = ["HTML", "React", "css"]
+    assert order_tech(items, jd_with(), CFG) == ["React"]
+    asked = jd_with(required_skills=["HTML5 and CSS"], keywords=["HTML"])
+    assert order_tech(items, asked, CFG) == ["css", "HTML", "React"]  # named: kept, first
+    assert order_tech(["HTML", "CSS"], jd_with(), CFG) == ["HTML", "CSS"]  # never emptied
+
+
+def test_the_project_header_uses_the_ordered_tech_line():
+    from app.pipeline.orchestrator import _entry_header
+
+    project = PROFILE.projects[0].model_copy(update={"tech": ["HTML", "Flask", "Python"]})
+    jd = jd_with(required_skills=["Python"])
+    assert _entry_header("projects", project, jd, CFG).subtitle == "Python, Flask"
+    assert _entry_header("projects", project).subtitle == "HTML, Flask, Python"  # no JD: as written

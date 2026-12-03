@@ -32,6 +32,15 @@ def test_date_format():
     assert _dates(None, None) == ""
 
 
+def test_the_same_start_and_end_month_shows_one_date():
+    assert _dates("2026-10", "2026-10") == "Oct. 2026"
+    assert _dates("2026-05", "2026-05") == "May 2026"
+    assert _dates("2026-12", "present") == "Dec. 2026 - Present"  # present never collapses
+    assert _dates("2025-10", "2026-10") == "Oct. 2025 - Oct. 2026"  # same month, other year
+    assert _dates("2026-10", None) == "Oct. 2026"
+    assert _dates(None, "2026-10") == "Oct. 2026"
+
+
 def test_html_structure(result):
     html = result.html
     assert "ALEX" not in html and "Alex Rivera" in html

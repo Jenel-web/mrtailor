@@ -140,6 +140,7 @@ class SelectionConfig(_Section):
 
 
 class SkillsConfig(_Section):
+    generic_tech: tuple[str, ...]
     keyword_weight: float = Field(ge=0)
     responsibility_weight: float = Field(ge=0)
 

@@ -43,7 +43,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | F3 | Natural bullet wording, no placeholder text, UNCONFIRMED_NUMBER | backend | F2 | DONE (live unverified) | 2026-12-04 | claude-f3 |
 | F4 | Tailor the Skills section | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f4 |
 | F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | DONE (live unverified) | claude-f5 | 2026-12-04 |
-| F6 | Same-month dates and JD-ordered tech line | backend | F1 | TODO | | |
+| F6 | Same-month dates and JD-ordered tech line | backend | F1 | DONE (live unverified) | claude-f6 | 2026-12-04 |
 | F7 | Optional project `status` (paused never shows Present) | backend | F6 | TODO | | |
 | F8 | Regression suite incl. QIMA JD | backend | F1-F7 | TODO | | |
 
@@ -288,6 +288,36 @@ Edge cases: (a) a JD that names nothing in your profile: `uncovered` lists nearl
 Reset: delete `output/runs/*` (keep `.gitkeep`).
 Untested: live Gemini, and the order the greedy pick gives on your real `data/profile.json`.
 
+
+### F6 - Same-month dates and JD-ordered tech line
+Status: DONE (live unverified), 2026-12-04, tag claude-f6.
+
+Decisions (user answers): generic list = HTML, CSS (config `skills.generic_tech`); when every tech item of a project is generic and the JD names none, keep them in profile order; "JD asks for it" = named by the JD's required, preferred, keywords or responsibilities (same matching as F4); tech-line rule for Projects only; same-month rule for all sections, only when both months are real and equal (Present never collapses).
+
+What changed:
+- `render._dates`: identical start and end month prints one date ("Oct. 2026").
+- `skills.order_tech(items, jd, cfg)`: orders a project's tech by JD relevance (stable), drops unnamed generic items, never adds or renames.
+- `_entry_header(section, entry, jd=None, cfg=None)` uses it for projects; the fit pool and the starting content share the same header, so the fit loop still matches.
+- Config: `skills.generic_tech` (typed in `SkillsConfig`, required).
+No prompt or recording changes.
+
+Notes for the next agent: F7 must keep the same-month collapse and never print Present for a paused project. Extend `skills.generic_tech` to add generic items. Token matching has no aliases (a JD saying "HTML5" does not name "HTML").
+
+#### Agent results (F6)
+- ticket-gatekeeper: brief with 8 ambiguities; the user answered the 3 that mattered (list, all-generic, defaults).
+- truthfulness-auditor: PASS (a dropped generic tech cannot support a summary claim: the summary is checked against the page text, which uses the filtered line).
+- privacy-and-config-auditor: PASS.
+- layout-fit-verifier: PASS on one page, fonts, italic tech line placement, right-aligned dates, same-month render; fill 74-83% UNDER_FILLED as before.
+- ticket-reviewer: all criteria met; only blocker was these notes.
+
+#### Manual test notes (F6)
+Scenario: before, a project built in one month showed "Oct. 2026 - Oct. 2026", and every project listed its tech in profile order including HTML/CSS. Now it shows "Oct. 2026" and the tech line leads with what the JD asks for.
+1. In a copy of your profile (not `data/profile.json`), give a project `"start": "2026-10", "end": "2026-10"` and `"tech": ["HTML", "CSS", "React", "Python"]`.
+2. Run `python -m app.cli run fixtures/jds/backend_samsung.txt --profile <copy>` (needs `GEMINI_API_KEY`) and open the PDF: the date reads `Oct. 2026` once; the italic line shows only the non-generic tech with JD-named items first.
+3. Run with a JD that names HTML (add "HTML" under Requirements): HTML now appears, first or near it.
+Edge cases: (a) a project whose tech is only `["HTML", "CSS"]` still shows both; (b) `end: "present"` with start 2026-12 still shows `Dec. 2026 - Present`; (c) same month in two different years shows both dates.
+Reset: delete `output/runs/*` (keep `.gitkeep`).
+Untested: live Gemini and your real profile; no end-to-end test of a trimmed tech line in the rendered HTML.
 
 ## Follow-ups (noticed outside the F tickets; not done)
 - `tests/test_layout.py` is empty.

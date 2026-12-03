@@ -64,6 +64,8 @@ def _dates(start: str | None, end: str | None) -> str:
         return ""
     right = "Present" if end == "present" else (_month(end) if end else "")
     left = _month(start) if start else ""
+    if left and left == right:
+        return left  # the same month: one date, never "Oct. 2026 - Oct. 2026"
     return f"{left} - {right}" if left and right else (left or right)
 
 

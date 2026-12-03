@@ -13,7 +13,7 @@ import re
 from app.config import Config
 from app.models import ParsedJD, SkillGroup
 
-__all__ = ["drop_least_relevant", "score_skills", "tailor_skills"]
+__all__ = ["drop_least_relevant", "order_tech", "score_skills", "tailor_skills"]
 
 
 def _tokens(text: str) -> set[str]:
@@ -92,3 +92,22 @@ def drop_least_relevant(
         if items:
             out.append(SkillGroup(category=group.category, items=items))
     return out
+
+
+def order_tech(items: list[str], jd: ParsedJD, cfg: Config) -> list[str]:
+    """A project's tech items ordered by JD relevance (ties keep the profile order). Generic items
+    (`skills.generic_tech`) the JD does not name are left out, unless that would leave nothing.
+    Only items of the entry are returned and no name is changed."""
+    weights = _field_weights(cfg)
+    generic = {g.casefold() for g in cfg.skills.generic_tech}
+
+    def score(item: str) -> float:
+        return sum(
+            w for field, w in weights.items() if any(_matches(item, p) for p in getattr(jd, field))
+        )
+
+    scored = [(item, score(item)) for item in items]
+    kept = [(i, s) for i, s in scored if s > 0 or i.casefold() not in generic]
+    if not kept:
+        kept = scored
+    return [i for i, _ in sorted(kept, key=lambda row: -row[1])]  # stable
