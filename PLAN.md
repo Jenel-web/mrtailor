@@ -330,3 +330,85 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 
 ## Suggested order and parallel work
 T01 first. After it: T02, T03, T06 can run in parallel (different modules). T13 can run in parallel with backend tickets once images are available. Keep to the order in `state.md` when in doubt.
+
+---
+
+## Quality-fix tickets (F1 to F8)
+
+Added 2026-12-04 after the first real resumes showed quality problems. Rules are in `specs/GUARDRAILS.md` and `specs/PIPELINE.md` (updated the same day). Work one at a time in order; each is backend-only and blocked by the one before it unless noted. All tests use recorded replies; re-record only with the user's OK (prompt changes change recording hashes).
+
+### F1 — Experience section is always included
+- **Blocked by:** none (T09 DONE).
+- **Read:** `specs/GUARDRAILS.md` (3), `specs/PIPELINE.md` (stage 2, stage 5), `app/pipeline/rank.py`, `orchestrator.py`, `render.py`, `templates/resume.html`.
+- **Slice:** find why Experience is missing (not loaded, not ranked, dropped by `select`/fit, or not rendered), reproduce it with a failing test first, then fix the root cause. Add required-section minimums to selection and fit.
+- **Acceptance criteria:**
+  - A failing test reproduces the missing Experience before the fix; the root cause is written in `state.md`.
+  - Profile with any experience entries: resume has an "Experience" section with at least 1 entry and 2 bullets. Education at least 1 entry; Projects at least 2.
+  - Relevance changes order and bullet count only. Overflow trims Projects bullets first and never removes a required section or goes below the minimums.
+  - Test: sample profile with every JD in `fixtures/jds/` (including `aiml_qima.txt`) has an Experience section.
+  - One page, fill rule unchanged. pytest and ruff pass.
+
+### F2 — Summary may only say what the page supports
+- **Blocked by:** F1.
+- **Read:** `specs/GUARDRAILS.md` (7, 8, 9), `specs/PIPELINE.md` (stage 3, 4), `rewrite.py`, `validate.py`, `orchestrator.py`.
+- **Slice:** summary becomes a separate last call that sees only the final on-page content; validator gets the on-page support check.
+- **Acceptance criteria:**
+  - Summary is generated after the fit loop from the final content only; if the page changes, it is re-checked.
+  - Terms in the summary found nowhere on the page or in the profile (for example "mobile", "vector databases") get `NOT_IN_SOURCE`, are rejected and regenerated once.
+  - Max 2 lines; "expertise", "expert", "proven", "passionate" rejected. Tests for each rule.
+  - Privacy check still runs before the call. Truthfulness and privacy auditors run.
+
+### F3 — Natural bullet wording and number honesty
+- **Blocked by:** F2.
+- **Read:** `specs/GUARDRAILS.md` (5, 8, 9), `specs/PIPELINE.md` (stage 3, 4), `rewrite.py`, `validate.py`, `render.py` (placeholder highlight), `config.yaml` (`validation:`).
+- **Slice:** prompt, validator and renderer changes for wording, metrics and verbs.
+- **Acceptance criteria:**
+  - Validator flags "as measured by" and "by doing" as `BAD_FORMAT`; banned verbs (Executed, Utilized, Leveraged, Responsible for) flagged; same opening verb more than twice across the resume flagged `DUPLICATE_VERB`. Word lists live in config.
+  - Facts with no real metric give a bullet with no metric clause and `NO_METRIC`; `[ADD METRIC]` never appears in resume text or the PDF. Descriptive-only results are not written as measurements.
+  - Bracketed numbers in facts (for example `[15]`) give `UNCONFIRMED_NUMBER` (danger). Export data reports them so T11 can require confirmation and add `_DRAFT`. A test asserts no placeholder text in rendered output unless flagged.
+  - Prompt includes the target-style example. Tests with recorded or fake replies for each rule.
+
+### F4 — Tailor the Skills section
+- **Blocked by:** F1.
+- **Read:** `specs/GUARDRAILS.md` (6), `specs/PIPELINE.md` (stage 2), `orchestrator.py` (skills building), `rank.py`.
+- **Slice:** order skill categories and items by JD relevance in code, using only profile skills.
+- **Acceptance criteria:**
+  - Categories and items inside them are ordered by relevance to the parsed JD; items dropped only when space is needed, lowest relevance first.
+  - Skill names are never changed; nothing outside the profile appears.
+  - Test: two different fixture JDs give different Skills orderings. One page.
+
+### F5 — Coverage-based bullet selection
+- **Blocked by:** F1, F3.
+- **Read:** `specs/PIPELINE.md` (stage 2, run log), `rank.py` (`select`), `orchestrator.py`, `config.yaml` (`selection:`, `coverage:`).
+- **Slice:** replace top-N by score with greedy coverage selection and a coverage report.
+- **Acceptance criteria:**
+  - Each pick maximises newly covered high-weight JD requirements, minus a repeat-skill penalty, plus a small bonus for facts with a real metric. Weights live in config.
+  - `coverage.json` in the run log lists each requirement, its covering bullets, and uncovered requirements; uncovered ones show as a run-level note and are never filled with invented content.
+  - Test with the QIMA AI JD: JobPilot ranks first; if Countdown is chosen, at least one of its bullets covers optimization or constraint solving.
+  - Required-section minimums from F1 still hold.
+
+### F6 — Dates and tech line
+- **Blocked by:** F1.
+- **Read:** `specs/GUARDRAILS.md` (4), `render.py`, `templates/resume.html`, `orchestrator.py`.
+- **Slice:** same-month dates collapse; project tech line is JD-ordered and trimmed of generic items.
+- **Acceptance criteria:**
+  - Start and end in the same month render one date ("Oct. 2026").
+  - Tech line ordered by JD relevance; generic items (HTML and similar, list in config) left out unless the JD names them; only tech from the entry.
+  - Tests for both. One page.
+
+### F7 — Project status
+- **Blocked by:** F6.
+- **Read:** `specs/profile.schema.json`, `specs/GUARDRAILS.md` (4), `app/models.py`, `app/profile.py`, `render.py`.
+- **Slice:** optional `status` on projects ("active", "paused", "complete").
+- **Acceptance criteria:**
+  - Schema, `Project` model, loader and renderer updated; a missing status behaves as today.
+  - `paused` never prints "Present" (it shows the start date only, or the end date when one is set); tests cover each status.
+  - The user's `data/profile.json` is NOT edited; the exact edits for the user are listed in the final message.
+
+### F8 — Regression suite
+- **Blocked by:** F1 to F7.
+- **Read:** `specs/TESTS.md`, all F tickets above, `fixtures/jds/aiml_qima.txt` (already present).
+- **Slice:** one end-to-end regression test file over all fixture JDs.
+- **Acceptance criteria:**
+  - For each fixture JD (QIMA included): Experience present; no "as measured by"; no placeholder text in rendered output; summary claims supported; skills reordered between at least two JDs; exactly one page; fill 95 to 100% (or the existing `UNDER_FILLED` warning when the sample profile is too small, stated explicitly).
+  - `specs/TESTS.md` updated to list the new checks. pytest and ruff pass.

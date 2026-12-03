@@ -297,6 +297,8 @@ def rewrite(
             kept[entry_id] = drafts[:limit]
 
     summary, summary_reject = _summary(data, all_facts, want_summary, notes)
+    if want_summary and summary is None:
+        notes.append("A summary was selected but the model wrote none; the resume has no summary.")
 
     def check(summary_obj) -> ValidationReport:
         return validate(Rewrite(bullets=_number(kept), summary=summary_obj), safe, cfg)

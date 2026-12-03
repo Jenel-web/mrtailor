@@ -400,3 +400,9 @@ def test_a_bullet_for_an_unselected_entry_is_dropped_with_no_extra_call():
     assert len(backend.prompts) == 1
     assert "campus-it" not in [b.entry_id for b in result.rewrite.bullets]
     assert any("campus-it" in n for n in result.notes)
+
+
+def test_a_selected_summary_the_model_did_not_write_is_noted():
+    result, _ = run(reply(), selection=sel(include_summary=True))
+    assert result.rewrite.summary is None
+    assert any("wrote none" in n for n in result.notes)

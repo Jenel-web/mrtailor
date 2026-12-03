@@ -122,7 +122,13 @@ def test_contact_details_come_from_the_profile_and_only_the_pdf_side(tmp_path):
     result, _, _ = go(tmp_path)
     folder = Path(result.run_dir)
     assert PROFILE.basics.email in (folder / "resume.html").read_text("utf-8")
-    for name in ("ranking.json", "rewrite.json", "validation.json", "parsed_jd.json"):
+    for name in (
+        "ranking.json",
+        "rewrite.json",
+        "validation.json",
+        "parsed_jd.json",
+        "selection.json",
+    ):
         text = (folder / name).read_text("utf-8")
         assert PROFILE.basics.email not in text and PROFILE.basics.phone not in text
 
@@ -326,3 +332,34 @@ def test_validator_flags_for_reserve_bullets_stay_in_the_report(tmp_path):
     ids = {b.id for b in result.rewrite.rewrite.bullets}
     assert ids == {b.bullet.id for pe in result.pool.entries for b in pe.bullets}
     assert all(f.bullet_id in ids | {"summary", None} for f in result.rewrite.report.flags)
+
+
+# ---- recordings must never hold the user's real data -------------------------------
+
+
+def test_cli_refuses_to_record_with_the_real_profile(tmp_path, capsys):
+    jd = tmp_path / "jd.txt"
+    jd.write_text("A job.", encoding="utf-8")
+    code = cli_main(["run", str(jd), "--record"])  # default profile = paths.profile
+    assert code == 2 and "real profile" in capsys.readouterr().err
+    assert not (tmp_path / "x").exists()
+
+
+def test_recorded_rank_replies_only_name_sample_profile_ids():
+    known = {e.id for e in PROFILE.education + PROFILE.experience + PROFILE.projects}
+    known |= {
+        f.id for e in PROFILE.education + PROFILE.experience + PROFILE.projects for f in e.facts
+    }
+    for path in CFG.paths.recorded_dir.glob("rank-*.json"):
+        reply = json.loads(path.read_text("utf-8"))["response"]
+        ids = {row["id"] for row in reply["entries"] + reply["facts"]}
+        assert ids <= known, f"{path.name} names ids that are not in the sample profile"
+
+
+def test_fast_option_moves_only_the_rewrite_stage_to_the_fast_model():
+    from app.cli import with_fast_rewrite
+
+    fast = with_fast_rewrite(CFG)
+    assert fast.llm.stage_models["rewrite"] == "fast"
+    assert fast.llm.stage_models["parse_jd"] == CFG.llm.stage_models["parse_jd"]
+    assert CFG.llm.stage_models["rewrite"] == "strong"  # the original config is untouched
