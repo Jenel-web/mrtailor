@@ -41,7 +41,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | F1 | Experience section always included (quality fix) | backend | none | DONE | 2026-12-04 | claude-f1 |
 | F2 | Summary only says what the page supports | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f2 |
 | F3 | Natural bullet wording, no placeholder text, UNCONFIRMED_NUMBER | backend | F2 | DONE (live unverified) | 2026-12-04 | claude-f3 |
-| F4 | Tailor the Skills section | backend | F1 | TODO | | |
+| F4 | Tailor the Skills section | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f4 |
 | F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | TODO | | |
 | F6 | Same-month dates and JD-ordered tech line | backend | F1 | TODO | | |
 | F7 | Optional project `status` (paused never shows Present) | backend | F6 | TODO | | |
@@ -238,3 +238,21 @@ Known limits: "descriptive-only result is not a measurement" is a prompt rule, n
 2. Edge: a fact with no number in `result` gives a bullet with no metric clause and a `NO_METRIC` flag; search the PDF text for `ADD METRIC` (must not be there) and for `as measured by` / `by doing` (must not be there).
 3. Edge: look at the first word of every bullet on the PDF; none should be Executed/Utilized/Leveraged/Responsible, and no verb should open more than 2 bullets (a third gets `DUPLICATE_VERB` with 'on the page' in the message).
 4. Reset: delete `output/runs/*`; restore your facts.
+
+### F4 - Tailor the Skills section
+Status: DONE (2026-12-04)
+What changed: new `app/pipeline/skills.py` (`tailor_skills`, `score_skills`, `drop_least_relevant`): an item's relevance is the sum of the weights of the JD fields that name it (required `coverage.required_weight`, preferred `coverage.preferred_weight`, keywords `skills.keyword_weight` 0.5, responsibilities `skills.responsibility_weight` 0.25; matching is by tokens, plural s folded, no aliases), items sort by it inside a category, categories sort by best item then total, ties keep the profile order (a JD naming none of the skills leaves the section as written). The orchestrator builds the skills section with `tailor_skills(profile.skills, jd, cfg)` and, only if the fit loop still ends over 100% with every required minimum kept, `_make_room_with_skills` drops the least relevant item one at a time (last of the lowest score; empty categories vanish; never below one item) and fits again. New config `skills:`; new tests `tests/test_skills.py` (12); `test_orchestrator` now compares skills as sets (order is tailored).
+Interpretation to confirm: "drop only when space is needed" = last resort after Projects/other bullets are trimmed to their minimums (F1 rule), implemented after `fit()` in the orchestrator rather than as a move inside `fit()`; skills dropped this way are not restored if the page later has room. Known limits: no alias matching (JS vs JavaScript, Postgres vs PostgreSQL are different), so a JD that says "Postgres" will not lift "PostgreSQL"; a long Skills list with no JD match is not shortened unless the page overflows.
+Notes for next agent: the summary stage reads skills from the final page, so a dropped skill can never support a summary claim (tested). The summary prompt now carries the reordered skills, so recordings were rebuilt (`python -m tests.make_recordings`).
+
+#### Manual test notes (F4)
+1. Run your real profile against two JDs: `python -m app.cli run fixtures/jds/backend_samsung.txt --fast` then `python -m app.cli run fixtures/jds/fullstack_astrokarma.txt --fast`. Open both PDFs: the Skills lines list the same skills (your own names) in a different order, with the JD's required skills first.
+2. Edge: a JD that names none of your skills keeps your own order. Edge: add 30 extra skills to one category in `data/profile.json` and run again: if the page overflows, the least relevant skills disappear first and the page stays one page (the run still has Experience and Projects bullets at their minimums). Restore your profile after.
+3. Reset: delete `output/runs/*`.
+
+#### Agent results (F4)
+- ticket-gatekeeper: brief followed.
+- truthfulness-auditor: PASS. Only reorders or drops profile items. One low-severity gap (the same item twice in one category could empty the section) fixed: one copy is removed per drop; test added.
+- privacy-and-config-auditor: PASS. No prompt code changed; weights come from config.
+- layout-fit-verifier: PASS on one page, fonts, skills line format and different orders for different JDs on all 5 fixtures. Fill 74-83% (UNDER_FILLED, honest warning, small sample profile). The drop path only ran in the unit test.
+- ticket-reviewer: READY FOR DONE. Interpretation to confirm: skills are dropped as a last resort after fit() in the orchestrator, and are not restored.

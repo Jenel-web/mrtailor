@@ -19,6 +19,7 @@ from app.config import Config
 from app.llm import LLMClient
 from app.models import (
     FitPool,
+    ParsedJD,
     PoolBullet,
     PoolEntry,
     Profile,
@@ -34,8 +35,9 @@ from app.models import (
 )
 from app.pipeline.parse_jd import parse_jd
 from app.pipeline.rank import rank, select
-from app.pipeline.render import fit, summary_lines
+from app.pipeline.render import fit, render, summary_lines
 from app.pipeline.rewrite import rewrite
+from app.pipeline.skills import drop_least_relevant, tailor_skills
 from app.pipeline.summary import check_summary, write_summary
 from app.pipeline.validate import check_verbs
 from app.runs import RUN_FILE, RunStore
@@ -122,6 +124,37 @@ def _with_summary(content: ResumeContent, text: str | None) -> ResumeContent:
     return content.model_copy(update={"sections": sections})
 
 
+def _make_room_with_skills(fitted: Any, pool: FitPool, jd: ParsedJD, cfg: Config) -> Any:
+    """Last resort when the fit loop still ends over the page (every required minimum kept):
+    drop the least relevant skill items one at a time until the page fits, then fit again.
+    Skills are otherwise never dropped."""
+    if fitted.rendered.fill <= cfg.fit.fill_max:
+        return fitted
+    content = fitted.content
+    section = next((s for s in content.sections if s.kind == "skills" and s.skills), None)
+    if section is None:
+        return fitted
+    skills, fill = section.skills, fitted.rendered.fill
+    while fill > cfg.fit.fill_max:
+        fewer = drop_least_relevant(skills, jd, cfg)
+        if fewer is None:
+            break
+        skills = fewer
+        content = _with_skills(content, skills)
+        fill = render(content, cfg, entry_spacing_pt=fitted.spacing_pt).fill
+    if skills == section.skills:
+        return fitted
+    return fit(content, pool, cfg)
+
+
+def _with_skills(content: ResumeContent, skills: list) -> ResumeContent:
+    sections = [
+        s.model_copy(update={"skills": skills}) if s.kind == "skills" else s
+        for s in content.sections
+    ]
+    return content.model_copy(update={"sections": sections})
+
+
 def _build_content(
     profile: Profile,
     ranking: Ranking,
@@ -129,6 +162,7 @@ def _build_content(
     wide: Selection,
     result: RewriteResult,
     cfg: Config,
+    jd: ParsedJD,
 ) -> tuple[ResumeContent, FitPool]:
     entries = {
         e.id: (section, e)
@@ -179,7 +213,9 @@ def _build_content(
             # The real summary is written last from the final page and replaces it.
             sections.append(ResumeSection(kind="summary", text=_slot_text(cfg)))
         elif sec.kind == "skills":
-            sections.append(ResumeSection(kind="skills", skills=profile.skills))
+            sections.append(
+                ResumeSection(kind="skills", skills=tailor_skills(profile.skills, jd, cfg))
+            )
         else:
             chosen = []
             for se in sec.entries:
@@ -248,10 +284,11 @@ def run_pipeline(
     step(3)
 
     def render_stage() -> tuple[ResumeContent, FitPool, Any]:
-        content, pool = _build_content(profile, ranking, start, wide, result, cfg)
+        content, pool = _build_content(profile, ranking, start, wide, result, cfg, jd)
         return content, pool, fit(content, pool, cfg)
 
     _, pool, fitted = stage("render", render_stage)
+    fitted = stage("skills", lambda: _make_room_with_skills(fitted, pool, jd, cfg))
 
     # ---- stage 3b: the summary, written last from the final page only
     step(4)

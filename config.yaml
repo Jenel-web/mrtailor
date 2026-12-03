@@ -73,6 +73,12 @@ selection:
     projects: 2
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
+skills:
+  # Relevance of a profile skill to the JD = the weights of the JD fields that name it. Required and
+  # preferred weights come from coverage:. Used to order the Skills section and to pick what to drop.
+  keyword_weight: 0.5
+  responsibility_weight: 0.25
+
 paths:
   profile: data/profile.json
   profile_schema: specs/profile.schema.json

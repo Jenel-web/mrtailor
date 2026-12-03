@@ -154,7 +154,9 @@ def test_education_skills_and_sections_follow_the_ranking_order(tmp_path):
     kinds = [s.kind for s in result.content.sections]
     assert kinds == ["skills", "experience", "projects", "education"]  # rank_reply's order
     skills = next(s for s in result.content.sections if s.kind == "skills")
-    assert skills.skills == PROFILE.skills  # copied from the profile, not generated
+    # the profile's own skills, reordered for the JD (names untouched, nothing added)
+    mine = {(g.category, i) for g in skills.skills for i in g.items}
+    assert mine == {(g.category, i) for g in PROFILE.skills for i in g.items}
 
 
 def test_the_pool_holds_the_reserve_and_the_page_starts_without_it(tmp_path):

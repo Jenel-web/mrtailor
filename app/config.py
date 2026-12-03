@@ -136,6 +136,11 @@ class SelectionConfig(_Section):
         return self
 
 
+class SkillsConfig(_Section):
+    keyword_weight: float = Field(ge=0)
+    responsibility_weight: float = Field(ge=0)
+
+
 class PathsConfig(_Section):
     profile: Path
     profile_schema: Path
@@ -153,6 +158,7 @@ class Config(_Section):
     validation: ValidationConfig
     coverage: CoverageConfig
     selection: SelectionConfig
+    skills: SkillsConfig
     paths: PathsConfig
 
 

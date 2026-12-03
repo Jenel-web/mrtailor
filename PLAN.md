@@ -35,6 +35,7 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/pipeline/parse_jd.py` | `parse_jd(text, llm, cfg) -> ParsedJD` | prompt, response schema, one retry |
 | `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg, reserve=False) -> Selection` | scoring prompt, selection by score within limits |
 | `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> RewriteResult(rewrite, report, notes)` | prompt, README trimming use, privacy assertion, one regeneration of rejected bullets, bullet ids |
+| `app/pipeline/skills.py` | `tailor_skills(skills, jd, cfg)`, `score_skills(...)`, `drop_least_relevant(skills, jd, cfg)` | JD relevance of profile skills (weights in config), ordering, last-resort drop |
 | `app/pipeline/summary.py` | `write_summary(content, jd, profile, llm, cfg, measure_lines=None) -> SummaryResult(summary, report, notes)`; `check_summary(...)`; `page_facts(...)` | summary prompt built from the final page only, privacy assertion, page-only support check, banned words, measured 2-line limit, one regeneration |
 | `app/pipeline/validate.py` | `validate(rewrite, profile, cfg) -> ValidationReport` | number, tool, format and duplicate-verb checks |
 | `app/pipeline/render.py` | `render(content, cfg, preview=False, entry_spacing_pt=None) -> Rendered(html, pdf, fill, pages)`; `summary_lines(text, basics, cfg) -> int`; `fit(content, pool: FitPool, cfg) -> FitResult` | Jinja template, Playwright, height measurement, fit loop |
