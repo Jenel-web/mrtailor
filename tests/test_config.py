@@ -80,4 +80,7 @@ def test_missing_file(tmp_path):
         load_config(tmp_path / "nope.yaml")
 
 
-
+def test_missing_validation_section_names_the_section(tmp_path):
+    p = _write(tmp_path, lambda d: d.pop("validation"))
+    with pytest.raises(ConfigError, match="validation"):
+        load_config(p)

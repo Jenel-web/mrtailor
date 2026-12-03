@@ -3,11 +3,17 @@
 
 llm:
   api_key_env: GEMINI_API_KEY   # name of the env var; the key itself never goes in the repo
-  model_fast: gemini-2.5-flash-lite   # stages 1-2 (parse_jd, rank): cheap and fast
-  model_strong: gemini-2.5-flash      # stage 3 (rewrite): stronger
+  model_fast: gemini-3.5-flash-lite   # stages 1-2 (parse_jd, rank): cheap and fast
+  model_strong: gemini-3.5-flash      # stage 3 (rewrite): stronger
   temperature: 0.2
   timeout_seconds: 60
   max_retries: 1                # retries for bad JSON or schema failures
+  timeout_retries: 2            # retries (with backoff) on timeout, rate limit or server error
+  backoff_seconds: 2.0          # wait before retry n is backoff_seconds * n
+  stage_models:                 # which model each stage uses: fast or strong
+    parse_jd: fast
+    rank: fast
+    rewrite: strong
 
 page:
   width_in: 8.5                 # US Letter
@@ -41,6 +47,7 @@ content:
   max_bold_phrases_per_bullet: 2
   max_readme_tokens: 600        # per project README sent to the model
   chars_per_token: 4            # rough estimate used to count tokens
+  placeholder: "[ADD METRIC]"    # written where the facts have no number
 
 paths:
   profile: data/profile.json
@@ -49,3 +56,20 @@ paths:
   output_dir: output
   runs_dir: output/runs
   recorded_dir: tests/recorded
+
+validation:
+  # Capitalised or technical-looking words that never count as an unsourced tool.
+  ignore_terms: [API, APIs, REST, UI, UX, CI, CD, CI/CD, SQL, HTML, CSS, JSON, XML, US, QA, IT, JD, ID, README]
+  # Past-tense action verbs that do not end in "ed".
+  irregular_past_verbs: [built, led, ran, wrote, made, drove, grew, won, sent, taught, spoke, began, chose, found, held, kept, met, set, shipped, put, cut, took, gave, got, brought, thought, sold, spent]
+  # First words that are never an action verb.
+  non_verb_starts: [i, my, me, we, our, the, a, an, this, that, responsible, duties, tasked, helping, worked, working]
+  first_person_words: [i, me, my, mine, we, our, ours, us]
+  # A bullet needs one of these to show how the result was reached (the Z in XYZ).
+  method_words: [by, using, with, through, via, after, from, across]
+  filler_words: [passionate, results-driven, motivated, hardworking, dynamic, driven, detail-oriented, team player, self-starter]
+  # Words that claim a quantity without a digit; they need the same word in the cited facts.
+  quantity_words: [doubled, double, tripled, triple, halved, halving, twice, dozen, dozens, hundreds, thousands, millions]
+  # A word after one of these that is not in the allowed vocabulary is treated as a tool name.
+  tool_intro_words: [using, via, utilizing, leveraging]
+

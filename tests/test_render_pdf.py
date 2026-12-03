@@ -72,7 +72,8 @@ def test_pdf_bullets_are_filled_round_with_hanging_indent(result):
     left = CFG.page.margin_in * 72
     body = next(s for s in spans if s["text"].startswith("Raised test coverage"))
     dots = [
-        d for d in doc[0].get_drawings()
+        d
+        for d in doc[0].get_drawings()
         if d["fill"] is not None
         and d["items"]
         and all(item[0] == "c" for item in d["items"])  # curves only: a round dot

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -32,6 +32,9 @@ class LLMConfig(_Section):
     temperature: float = Field(ge=0, le=2)
     timeout_seconds: float = Field(gt=0)
     max_retries: int = Field(ge=0)
+    timeout_retries: int = Field(ge=0)
+    backoff_seconds: float = Field(ge=0)
+    stage_models: dict[str, Literal["fast", "strong"]]
 
 
 class PageConfig(_Section):
@@ -78,12 +81,24 @@ class ContentConfig(_Section):
     max_bold_phrases_per_bullet: int = Field(ge=0)
     max_readme_tokens: int = Field(ge=1)
     chars_per_token: float = Field(gt=0)
+    placeholder: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def _ranges(self) -> ContentConfig:
         if self.bullets_per_entry_min > self.bullets_per_entry_max:
             raise ValueError("bullets_per_entry_min must be <= bullets_per_entry_max")
         return self
+
+
+class ValidationConfig(_Section):
+    ignore_terms: tuple[str, ...]
+    irregular_past_verbs: tuple[str, ...]
+    non_verb_starts: tuple[str, ...]
+    first_person_words: tuple[str, ...]
+    method_words: tuple[str, ...]
+    filler_words: tuple[str, ...]
+    quantity_words: tuple[str, ...]
+    tool_intro_words: tuple[str, ...]
 
 
 class PathsConfig(_Section):
@@ -100,6 +115,7 @@ class Config(_Section):
     page: PageConfig
     fit: FitConfig
     content: ContentConfig
+    validation: ValidationConfig
     paths: PathsConfig
 
 

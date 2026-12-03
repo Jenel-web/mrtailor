@@ -9,7 +9,12 @@ CFG = load_config()
 POOL = make_pool()
 SMALL = {"edu": 0, "acme": 4, "helpdesk": 2, "taskboard": 3, "datawatch": 2}  # about 82%
 FULL = {  # every entry at the per-entry maximum: about 109%, two pages
-    "edu": 0, "acme": 4, "helpdesk": 4, "taskboard": 4, "datawatch": 4, "quizbot": 3,
+    "edu": 0,
+    "acme": 4,
+    "helpdesk": 4,
+    "taskboard": 4,
+    "datawatch": 4,
+    "quizbot": 3,
 }
 IN_RANGE = {"edu": 0, "acme": 4, "helpdesk": 4, "taskboard": 4, "datawatch": 4}  # 94% at 4pt
 

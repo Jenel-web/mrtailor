@@ -84,8 +84,14 @@ class Profile(_Strict):
     projects: list[Project] = []
 
 
-class ParsedJD(BaseModel):
-    pass
+class ParsedJD(_Strict):
+    role: str
+    company: str | None = None
+    seniority: str | None = None
+    required_skills: list[str]
+    preferred_skills: list[str]
+    keywords: list[str]
+    responsibilities: list[str]
 
 
 class Ranking(BaseModel):
@@ -96,20 +102,48 @@ class Selection(BaseModel):
     pass
 
 
-class Rewrite(BaseModel):
-    pass
+class Bullet(_Strict):
+    """One rewritten bullet. `id` is assigned by code, not by the model."""
+
+    id: str
+    entry_id: str
+    fact_ids: list[str]
+    text: str
+    bold_phrases: list[str] = []
 
 
-class Bullet(BaseModel):
-    pass
+class RewriteSummary(_Strict):
+    text: str
+    fact_ids: list[str]
 
 
-class Flag(BaseModel):
-    pass
+class Rewrite(_Strict):
+    bullets: list[Bullet]
+    summary: RewriteSummary | None = None
+    suggestions: list[str] = []  # things the model wanted to say but could not source
 
 
-class ValidationReport(BaseModel):
-    pass
+class Flag(_Strict):
+    code: Literal[
+        "NO_METRIC", "NOT_IN_SOURCE", "TOO_LONG", "BAD_FORMAT", "DUPLICATE_VERB", "WEAK_COVERAGE"
+    ]
+    severity: Literal["warning", "danger"]
+    bullet_id: str | None = None  # "summary" for the summary, None for run-level flags
+    message: str
+    items: list[str] = []  # the offending numbers, tools or words
+
+
+class Reject(_Strict):
+    """A bullet that cannot be trusted at all; the caller regenerates it."""
+
+    bullet_id: str
+    reason: Literal["uncited", "unknown_fact", "wrong_entry", "unknown_entry"]
+    message: str
+
+
+class ValidationReport(_Strict):
+    flags: list[Flag] = []
+    rejects: list[Reject] = []
 
 
 class ResumeBullet(_Strict):

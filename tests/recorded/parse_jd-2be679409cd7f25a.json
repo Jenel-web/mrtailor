@@ -1,0 +1,35 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "2be679409cd7f25a",
+  "response": {
+    "role": "Backend Engineer",
+    "company": "Orbit Labs",
+    "seniority": "mid-level",
+    "required_skills": [
+      "2+ years of Python",
+      "FastAPI or Flask",
+      "SQL (PostgreSQL)"
+    ],
+    "preferred_skills": [
+      "Docker",
+      "Kubernetes"
+    ],
+    "keywords": [
+      "Backend Engineer",
+      "REST APIs",
+      "Python",
+      "FastAPI",
+      "Flask",
+      "SQL",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes"
+    ],
+    "responsibilities": [
+      "Build and maintain the REST APIs behind our scheduling product",
+      "Design and build REST endpoints in Python",
+      "Write automated tests and review code",
+      "Work with the support team to fix customer-reported bugs"
+    ]
+  }
+}

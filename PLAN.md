@@ -31,7 +31,7 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/config.py` | `load_config(path=None) -> Config` (frozen, typed) | YAML parsing, defaults, path resolving |
 | `app/models.py` | Pydantic types only: `Profile`, `ParsedJD`, `Ranking`, `Bullet`, `Flag`, `ResumeContent`, `RunResult` | none (data only, no logic) |
 | `app/profile.py` | `load_profile(path, cfg=None) -> Profile`, `ProfileError(path, field)`, `strip_contact(profile) -> Profile`, `read_readme(project, cfg=None) -> str` | JSON Schema validation, README trimming |
-| `app/llm.py` | `LLMClient.generate_json(stage, prompt, schema) -> dict`; `RecordedLLM` for tests | Gemini SDK, retries, backoff, timeouts, recording and replay |
+| `app/llm.py` | `LLMClient(cfg, backend=None, sleep=...).generate_json(stage, prompt, schema) -> dict`; `RecordedLLM(recorded_dir)` replays and `RecordingLLM(inner, recorded_dir)` records, for tests; typed errors `LLMError`, `LLMNoKey`, `LLMUnavailable`, `LLMBadResponse`, `RecordingNotFound` (each carries `.prompt`) | Gemini SDK, retries, backoff, timeouts, recording and replay |
 | `app/pipeline/parse_jd.py` | `parse_jd(text, llm, cfg) -> ParsedJD` | prompt, response schema, one retry |
 | `app/pipeline/rank.py` | `rank(jd, profile, llm, cfg) -> Ranking`; `select(ranking, profile, cfg) -> Selection` | scoring prompt, selection by score within limits |
 | `app/pipeline/rewrite.py` | `rewrite(selection, jd, profile, llm, cfg) -> Rewrite` | prompt, README trimming use, privacy assertion |

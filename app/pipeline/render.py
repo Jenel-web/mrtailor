@@ -42,7 +42,6 @@ _MONTHS = [
     "Nov.",
     "Dec.",
 ]
-_PLACEHOLDER = "[ADD METRIC]"
 _RENDER_LOCK = threading.Lock()  # one Chromium render at a time
 _CSS_PX_PER_IN = 96  # CSS definition: 1in = 96px
 _FIT_KINDS = ("education", "experience", "projects")
@@ -85,7 +84,8 @@ def _bullet_html(bullet: ResumeBullet, cfg: Config, preview: bool) -> Markup:
     out.append(text[pos:])
     html = "".join(out)
     if preview:
-        html = html.replace(_PLACEHOLDER, f'<span class="placeholder">{_PLACEHOLDER}</span>')
+        ph = cfg.content.placeholder
+        html = html.replace(ph, f'<span class="placeholder">{ph}</span>')
     return Markup(html)
 
 
