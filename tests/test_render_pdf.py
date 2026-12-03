@@ -28,7 +28,7 @@ def _spans(pdf):
 def test_pdf_text_extractable_in_reading_order(result):
     doc, _ = _spans(result.pdf)
     text = doc[0].get_text()
-    order = ["Alex Rivera", "EDUCATION", "TECHNICAL SKILLS", "RELEVANT EXPERIENCE", "PROJECTS"]
+    order = ["Alex Rivera", "EDUCATION", "TECHNICAL SKILLS", "EXPERIENCE", "PROJECTS"]
     positions = [text.index(t) for t in order]
     assert positions == sorted(positions)
     assert "alex.rivera@example.com" in text

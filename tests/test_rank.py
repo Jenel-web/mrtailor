@@ -436,10 +436,20 @@ def test_entries_are_reverse_chronological_not_by_score():
     assert proj == ["datawatch", "taskboard"]  # in progress, then Jan-Apr 2024
 
 
-def test_empty_sections_are_omitted():
+def test_required_sections_survive_zero_scores():
+    """F1: relevance never removes Experience, Education or Projects (2 entries)."""
     low = {k: 0.0 for k in FACT_SCORES if not k.startswith("edu")}
     sel = select(make_ranking(fact_scores=low), PROFILE, CFG)
-    assert [s.kind for s in sel.sections] == ["education", "skills"]
+    kinds = by_kind(sel)
+    assert {"education", "skills", "experience", "projects"} == set(kinds)
+    assert len(kinds["projects"].entries) >= 2
+    assert any(len(e.fact_ids) >= 2 for e in kinds["experience"].entries)
+
+
+def test_sections_the_profile_does_not_have_are_omitted():
+    profile = PROFILE.model_copy(update={"experience": []})
+    sel = select(make_ranking(), profile, CFG)
+    assert "experience" not in [s.kind for s in sel.sections]
 
 
 def test_skills_omitted_when_the_profile_has_none():
@@ -463,7 +473,10 @@ def test_max_entries_per_section_comes_from_config():
     cfg = CFG.model_copy(
         update={
             "selection": CFG.selection.model_copy(
-                update={"max_entries": {"experience": 1, "projects": 1}}
+                update={
+                    "max_entries": {"experience": 1, "projects": 1},
+                    "min_entries": {"education": 1, "experience": 1, "projects": 1},
+                }
             )
         }
     )

@@ -384,9 +384,12 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
     entry_score = {i.id: i.score for i in ranking.entries}
     fact_score = {i.id: i.score for i in ranking.facts}
 
+    def ranked_facts(entry: Any, floor: float) -> list[str]:
+        ok = [f.id for f in entry.facts if fact_score.get(f.id, 0.0) >= floor]
+        return sorted(ok, key=lambda ident: -fact_score.get(ident, 0.0))  # ties keep profile order
+
     def best_facts(entry: Any) -> list[str]:
-        ok = [f.id for f in entry.facts if fact_score.get(f.id, 0.0) >= sel.min_fact_score]
-        return sorted(ok, key=lambda ident: -fact_score[ident])  # stable: ties keep profile order
+        return ranked_facts(entry, sel.min_fact_score)
 
     # experience and projects: filter, cap per section, then rank across sections
     kept: dict[str, list[tuple[float, Any, list[str]]]] = {}
@@ -399,7 +402,28 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
                 pool.append((score, e, facts))
         pool.sort(key=lambda row: -row[0])
         extra = sel.reserve_entries if reserve else 0
-        kept[section] = pool[: sel.max_entries.get(section, 0) + extra]
+        # Required sections: relevance orders and sizes entries, it never removes them. Too few
+        # entries pass the score cutoff -> take the best of the rest; the entries that must stay
+        # get enough facts for bullets_per_entry_min even if those facts score below the cutoff.
+        need = sel.min_entries.get(section, 0)
+        if len(pool) < need:
+            chosen = {e.id for _, e, _ in pool}
+            rest = sorted(
+                (
+                    (entry_score.get(e.id, 0.0), e)
+                    for e in entries
+                    if e.id not in chosen and e.facts
+                ),
+                key=lambda row: -row[0],
+            )
+            for score, e in rest[: need - len(pool)]:
+                pool.append((score, e, ranked_facts(e, 0.0)))
+            pool.sort(key=lambda row: -row[0])
+        floor_bullets = cfg.content.bullets_per_entry_min
+        for i, (score, e, facts) in enumerate(pool[:need]):
+            if len(facts) < floor_bullets:
+                pool[i] = (score, e, ranked_facts(e, 0.0)[:floor_bullets])
+        kept[section] = pool[: max(sel.max_entries.get(section, 0) + extra, need)]
 
     everyone = sorted((row for rows in kept.values() for row in rows), key=lambda row: -row[0])
     limit_by_id: dict[str, int] = {}

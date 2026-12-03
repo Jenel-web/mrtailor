@@ -65,6 +65,10 @@ selection:
   top_entries: 2                # the best entries (all sections together) get the most bullets
   lower_entry_bullets: 3        # bullets for the other entries
   education_max_bullets: 1      # education facts kept (education is never removed)
+  min_entries:                  # required sections: relevance never removes them (GUARDRAILS 3)
+    education: 1
+    experience: 1                # when the profile has experience; each also keeps bullets_per_entry_min bullets
+    projects: 2
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 paths:

@@ -117,11 +117,16 @@ class SelectionConfig(_Section):
     lower_entry_bullets: int = Field(ge=1)
     education_max_bullets: int = Field(ge=0)
     reserve_entries: int = Field(ge=0)
+    min_entries: dict[Literal["education", "experience", "projects"], int]
 
     @model_validator(mode="after")
     def _limits(self) -> SelectionConfig:
         if any(n < 0 for n in self.max_entries.values()):
             raise ValueError("max_entries values must be >= 0")
+        if any(n < 0 for n in self.min_entries.values()):
+            raise ValueError("min_entries values must be >= 0")
+        if set(self.min_entries) != {"education", "experience", "projects"}:
+            raise ValueError("min_entries needs education, experience and projects")
         return self
 
 

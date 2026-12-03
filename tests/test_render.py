@@ -35,7 +35,7 @@ def test_date_format():
 def test_html_structure(result):
     html = result.html
     assert "ALEX" not in html and "Alex Rivera" in html
-    for heading in ("EDUCATION", "TECHNICAL SKILLS", "RELEVANT EXPERIENCE", "PROJECTS"):
+    for heading in ("EDUCATION", "TECHNICAL SKILLS", "EXPERIENCE", "PROJECTS"):
         assert f"<h2>{heading}</h2>" in html
     assert "Jun. 2024 - Aug. 2024" in html
     assert "Sep. 2022 - Present" in html

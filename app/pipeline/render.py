@@ -101,7 +101,7 @@ def _html(content: ResumeContent, cfg: Config, preview: bool, entry_spacing_pt: 
         heading=lambda kind: re.sub(
             r"_",
             " ",
-            {"skills": "technical skills", "experience": "relevant experience"}.get(kind, kind),
+            {"skills": "technical skills"}.get(kind, kind),
         ).upper(),
     )
 
@@ -229,7 +229,8 @@ def _build(content: ResumeContent, pool: FitPool, state: _State) -> ResumeConten
     for section in content.sections:
         if section.kind in _FIT_KINDS:
             seen.add(section.kind)
-            sections.append(section.model_copy(update={"entries": per_kind[section.kind]}))
+            if per_kind[section.kind]:  # never print a heading with nothing under it
+                sections.append(section.model_copy(update={"entries": per_kind[section.kind]}))
         else:
             sections.append(section)
     for kind in _FIT_KINDS:
@@ -245,23 +246,43 @@ def _scores(pool: FitPool) -> tuple[dict[str, PoolEntry], dict[str, float]]:
     )
 
 
+def _protected(state: _State, pool: FitPool, cfg: Config) -> set[str]:
+    """Entries that must stay: per required section, the best `selection.min_entries` of them
+    (education entries are always protected)."""
+    entries, _ = _scores(pool)
+    keep: set[str] = set()
+    for kind, need in cfg.selection.min_entries.items():
+        ranked = sorted(
+            (e for e, _ in state if entries[e].section == kind),
+            key=lambda e: -entries[e].score,  # stable: ties keep pool order
+        )
+        keep.update(ranked if kind == "education" else ranked[:need])
+    return keep
+
+
 def _remove_step(state: _State, pool: FitPool, cfg: Config):
-    """Drop the lowest-ranked bullet; then drop the lowest-ranked entry if the entry that lost
-    it has fewer than the minimum bullets left. Education entries are never dropped."""
+    """Drop the lowest-ranked bullet, Projects first. A protected (required) entry never drops
+    and never goes below the minimum bullets; any other entry that falls below the minimum is
+    dropped whole. Returns None when nothing may be removed (the caller then warns)."""
     entries, bscore = _scores(pool)
-    cands = [(bscore[b], i, e, b) for i, (e, bs) in enumerate(state) for b in bs]
+    floor = cfg.content.bullets_per_entry_min
+    keep = _protected(state, pool, cfg)
+    cands = []
+    for i, (e, bs) in enumerate(state):
+        kind = entries[e].section
+        if e in keep and kind != "education" and len(bs) <= floor:
+            continue
+        for b in bs:
+            cands.append((0 if kind == "projects" else 1, bscore[b], -i, e, b))
     if not cands:
         return None
-    _, _, entry_id, bullet_id = min(cands, key=lambda c: (c[0], -c[1]))
+    _, _, _, entry_id, bullet_id = min(cands)
     changes = [FitChange(action="dropped", kind="bullet", id=bullet_id, entry_id=entry_id)]
     new = [(e, tuple(b for b in bs if b != bullet_id) if e == entry_id else bs) for e, bs in state]
     left = next(len(bs) for e, bs in new if e == entry_id)
-    if left < cfg.content.bullets_per_entry_min:
-        droppable = [e for e, _ in new if entries[e].section != "education"]
-        if droppable:
-            victim = min(droppable, key=lambda e: entries[e].score)
-            changes.append(FitChange(action="dropped", kind="entry", id=victim, entry_id=victim))
-            new = [(e, bs) for e, bs in new if e != victim]
+    if left < floor and entry_id not in keep:
+        changes.append(FitChange(action="dropped", kind="entry", id=entry_id, entry_id=entry_id))
+        new = [(e, bs) for e, bs in new if e != entry_id]
     return tuple(new), changes
 
 

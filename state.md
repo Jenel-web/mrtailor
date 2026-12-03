@@ -38,7 +38,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T19 | Error handling and timeouts (backend) | backend | T12 | TODO | | |
 | T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | TODO | | |
 | T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
-| F1 | Experience section always included (quality fix) | backend | none | TODO | | |
+| F1 | Experience section always included (quality fix) | backend | none | DONE | 2026-12-04 | claude-f1 |
 | F2 | Summary only says what the page supports | backend | F1 | TODO | | |
 | F3 | Natural bullet wording, no placeholder text, UNCONFIRMED_NUMBER | backend | F2 | TODO | | |
 | F4 | Tailor the Skills section | backend | F1 | TODO | | |
@@ -194,4 +194,19 @@ Notes for next agent: T10's `ReviewSession.from_run(run)` gets everything it nee
 4. Edge (cancel and empty): an empty file gives `The job description is empty` and creates no run folder. Cancel is used by the web layer (T12); it is covered by `test_cancel_stops_between_steps`.
 5. Edge (run folders): run the same command twice within a second from two terminals: two different folders (`...-2` suffix), none overwritten.
 6. Reset: delete `output/runs/*` (git-ignored). To re-record, delete the matching `tests/recorded/*-<hash>.json` files.
+
+## Quality-fix tickets (F1 to F8): notes
+
+### F1 — Experience section is always included
+Status: DONE (2026-12-04)
+Root cause (confirmed on the real runs in `output/runs/20261204-014136`, `-014523`, `-015555`): the fit loop's `_remove_step` dropped the lowest-scored non-education entry once an entry fell under 2 bullets, so `aws-ugph-qa` and `gdg-pup-ops` (both Experience) were dropped and the content ended with an empty Experience section. Second cause: `select()` omitted any entry scoring under `selection.min_entry_score` (and any fact under `min_fact_score`), so a JD that scores Experience low would empty it before the fit loop. Third: the heading printed "RELEVANT EXPERIENCE" (spec says "Experience").
+What changed: `config.yaml` + `SelectionConfig.min_entries` (education 1, experience 1, projects 2); `rank.select()` takes the best entries of a required section even below the score cutoff and pads their facts up to `bullets_per_entry_min`; `render._remove_step` now removes Projects bullets first, never drops a protected (required) entry and never takes one below the minimum bullets (`_protected`); `_build` never prints a heading with no entries; heading is "EXPERIENCE". Tests: new `tests/test_required_sections.py` (failing first: the fit test dropped Experience), `test_rank.py` (old `test_empty_sections_are_omitted` replaced: zero scores no longer remove required sections; max_entries test sets min_entries), render tests expect "EXPERIENCE".
+Assumptions to confirm: (a) if the required minimums cannot fit on one page the loop stops and returns the existing `OVER_FULL` warning rather than breaking a minimum; (b) "minimum bullets" for a required Projects entry is `bullets_per_entry_min` (2), same as Experience; (c) a required entry with fewer facts than the minimum includes all it has; (d) the fixture-JD recordings come from the fictional sample profile; `backend_samsung` has no recordings (pre-existing skip), so the every-JD test also runs all five JDs on a scripted model that scores Experience near 0.
+Notes for next agent: the old Decisions line "Fit order" (2026-12-03) is superseded by the F1 order above. `select(reserve=True)` also honors the minimums. Not run against the real profile by the agent (no access to live Gemini).
+
+#### Manual test notes (F1)
+1. Run your real profile against the QIMA JD: `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` (needs your key). Open the PDF: expect an EXPERIENCE section with at least 1 entry and 2 bullets, EDUCATION, and at least 2 projects; one page.
+2. Edge: use `fixtures/jds/backend_samsung.txt` and compare: Experience is still there, with different bullet counts.
+3. Edge: temporarily set `selection.min_entries.experience: 0` in `config.yaml` and rerun step 1: the old behavior can come back (Experience dropped when the page is tight). Restore the value to 1.
+4. Edge: a page too tight for the minimums gives `OVER_FULL` in the run warnings instead of a missing section. Reset: delete `output/runs/*`.
 
