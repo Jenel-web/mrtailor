@@ -44,7 +44,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | F4 | Tailor the Skills section | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f4 |
 | F5 | Coverage-based bullet selection and coverage report | backend | F1, F3 | DONE (live unverified) | claude-f5 | 2026-12-04 |
 | F6 | Same-month dates and JD-ordered tech line | backend | F1 | DONE (live unverified) | claude-f6 | 2026-12-04 |
-| F7 | Optional project `status` (paused never shows Present) | backend | F6 | TODO | | |
+| F7 | Optional project `status` (paused never shows Present) | backend | F6 | DONE (live unverified) | claude-f7 | 2026-12-04 |
 | F8 | Regression suite incl. QIMA JD | backend | F1-F7 | TODO | | |
 
 F1 to F8 are the quality-fix tickets (see `PLAN.md`, last section). The user asked for them to run before T10; do them in order, one at a time, waiting for the user between tickets. Protocol step 1 (lowest-numbered TODO) does not apply to them.
@@ -319,6 +319,43 @@ Edge cases: (a) a project whose tech is only `["HTML", "CSS"]` still shows both;
 Reset: delete `output/runs/*` (keep `.gitkeep`).
 Untested: live Gemini and your real profile; no end-to-end test of a trimmed tech line in the rendered HTML.
 
+### F7 - Optional project status
+Status: DONE (live unverified), 2026-12-04, tag claude-f7.
+
+Decisions (user answers): `in_progress` is kept as the legacy shorthand for `status: active` and `status` wins when both are set; `paused` and `complete` never print Present (start date only, or the end date when one is set); `complete` with no end prints the start only; `paused` and `complete` projects are not "current" (past-tense bullets required); a missing status behaves exactly as before; no schema error for contradictions (paused with end "present" just prints the start).
+
+What changed:
+- `specs/profile.schema.json`: optional project `status` enum (active, paused, complete); `in_progress` described as legacy.
+- `app/models.py` `Project`: `status`, `is_current`, `display_end`.
+- `_entry_header` uses `display_end`; `validate._Index.entry_current` uses `is_current` for projects.
+- Tests in test_profile, test_orchestrator, test_render, test_validate.
+`data/profile.json` was NOT edited.
+
+Notes for the next agent: end-date logic for projects lives in `Project.display_end`; the F6 same-month collapse still applies when a paused project has an end date. `status: active` with a past end date still counts as current for tense (same as old `in_progress` + end).
+
+#### Agent results (F7)
+- ticket-gatekeeper: brief with 10 ambiguities; the user decided in_progress, complete-without-end and tense.
+- truthfulness-auditor: PASS (no invented end date or Present; tense only stricter for paused/complete; one caveat, active + past end, recorded in Follow-ups).
+- privacy-and-config-auditor: PASS (no prompt change, data/ untouched).
+- layout-fit-verifier: PASS (one page, fonts, right-aligned dates; paused DataWatch prints "Sep. 2024"; the unmodified sample still prints "Sep. 2024 - Present"; fill 74-83% UNDER_FILLED as before).
+- ticket-reviewer: all criteria met; only blocker was these notes.
+
+#### Edits for you to make in `data/profile.json` (not done by me)
+- Each paused project: add `"status": "paused"`; remove `"in_progress": true` and `"end": "present"` if present (harmless, but confusing).
+- Each finished project: add `"status": "complete"`, and `"end": "YYYY-MM"` if you want a range (otherwise only the start date prints).
+- Each ongoing project: `"status": "active"` (optional; `in_progress` still works).
+- Allowed values are exactly active, paused, complete; anything else fails loading with an error naming `status`.
+- Re-check that a paused or complete project's facts read as past tense: present-tense bullets are now flagged.
+
+#### Manual test notes (F7)
+Scenario: before, a paused project with `in_progress: true` printed "Sep. 2024 - Present". Now with `"status": "paused"` it prints "Sep. 2024".
+1. Copy `fixtures/profile.sample.json` and `fixtures/projects/` to a scratch folder; in the copy set DataWatch `"status": "paused"`.
+2. `python -m app.cli run fixtures/jds/swintern_amadeus.txt --profile <copy>` (needs `GEMINI_API_KEY`, or add `--replay`) and open the PDF: DataWatch shows `Sep. 2024`, no Present, date right-aligned, one page.
+3. Remove `status`: it prints `Sep. 2024 - Present` again.
+Edge cases: (a) `"status": "stopped"`: the app refuses the profile with an error naming `status`; (b) `"status": "paused"` with `"end": "present"`: prints start only; (c) `"status": "complete"` with start and end in the same month: prints one date.
+Reset: delete `output/runs/*` (keep `.gitkeep`) and the scratch copy.
+Untested: live Gemini and your real profile; no test renders a full page for a paused project (dates are tested through `_dates` and `_entry_header`, and the layout agent rendered one by hand).
+
 ## Follow-ups (noticed outside the F tickets; not done)
 - `tests/test_layout.py` is empty.
 - The "Writing summary" step name is shown even when no summary slot exists.
@@ -330,3 +367,4 @@ Untested: live Gemini and your real profile; no end-to-end test of a trimmed tec
 - Fit loop: with the sample profile every fixture run ends UNDER_FILLED (74-83%); in one run an unused Experience entry (Help Desk) was not added while fill was 74.8%. Check whether the loop can add whole entries.
 - An entry can end with 1 bullet (QuizBot), below `content.bullets_per_entry_min`; F1 minimums only cover required sections.
 - Skills drop: dropped skills are not restored if the final fit leaves room (F4 interpretation).
+- `status: active` with a past end date is still treated as current for tense; consider rejecting or ignoring that combination.

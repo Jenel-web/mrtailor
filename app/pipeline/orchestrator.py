@@ -107,7 +107,7 @@ def _entry_header(
         id=entry.id,
         title=entry.name,
         start=entry.start,
-        end=entry.end or ("present" if entry.in_progress else None),
+        end=entry.display_end,
         subtitle=", ".join(order_tech(entry.tech, jd, cfg) if jd and cfg else entry.tech),
         repo_url=entry.repo_url,
     )

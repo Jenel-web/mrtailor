@@ -184,7 +184,9 @@ class _Index:
 
     def entry_current(self, entry_id: str) -> bool:
         e = self.entries[entry_id]
-        return getattr(e, "end", None) == "present" or bool(getattr(e, "in_progress", False))
+        if isinstance(getattr(e, "is_current", None), bool):  # projects: status decides
+            return e.is_current
+        return getattr(e, "end", None) == "present"
 
 
 def _flag(code: str, bullet_id: str | None, message: str, items: list[str] | None = None) -> Flag:

@@ -69,11 +69,27 @@ class Project(_Strict):
     repo_url: str | None = None
     start: str | None = None
     end: str | None = None
-    in_progress: bool = False
+    in_progress: bool = False  # legacy shorthand for status "active"; ignored when status is set
+    status: Literal["active", "paused", "complete"] | None = None
     tech: list[str]
     tags: list[str] = []
     readme_path: str | None = None  # absolute after load_profile resolves it
     facts: list[Fact]
+
+    @property
+    def is_current(self) -> bool:
+        """Still being worked on: present-tense bullets are allowed."""
+        if self.status is not None:
+            return self.status == "active"
+        return self.end == "present" or self.in_progress
+
+    @property
+    def display_end(self) -> str | None:
+        """The end of the date range as printed ("present" or YYYY-MM), or None for a start date
+        only. A paused or complete project never prints Present, whatever its end says."""
+        if self.status in ("paused", "complete"):
+            return None if self.end in (None, "present") else self.end
+        return self.end or ("present" if self.is_current else None)
 
 
 class Profile(_Strict):

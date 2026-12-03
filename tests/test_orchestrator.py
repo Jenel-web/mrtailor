@@ -374,3 +374,26 @@ def test_fast_option_moves_only_the_rewrite_stage_to_the_fast_model():
     assert fast.llm.stage_models["rewrite"] == "fast"
     assert fast.llm.stage_models["parse_jd"] == CFG.llm.stage_models["parse_jd"]
     assert CFG.llm.stage_models["rewrite"] == "strong"  # the original config is untouched
+
+
+def test_project_status_decides_what_the_date_range_ends_with():
+    from app.pipeline.orchestrator import _entry_header
+
+    base = PROFILE.projects[1].model_copy(update={"start": "2025-10", "in_progress": False})
+
+    def end(status, end=None, in_progress=False):
+        p = base.model_copy(update={"status": status, "end": end, "in_progress": in_progress})
+        return _entry_header("projects", p).end
+
+    assert end(None) is None  # no status, no end: as before
+    assert end(None, "present") == "present"
+    assert end(None, in_progress=True) == "present"
+    assert end("active") == "present"
+    assert end("active", "2026-01") == "2026-01"  # an end date always wins
+    assert end("paused") is None  # start date only
+    assert end("paused", "present") is None  # paused never prints Present
+    assert end("paused", in_progress=True) is None  # status beats the legacy flag
+    assert end("paused", "2026-01") == "2026-01"
+    assert end("complete") is None
+    assert end("complete", "present") is None
+    assert end("complete", "2026-01") == "2026-01"

@@ -130,3 +130,12 @@ def test_renders_are_serialized(monkeypatch):
     for t in threads:
         t.join()
     assert state["peak"] == 1
+
+
+def test_a_paused_project_never_prints_present_in_the_page():
+    from app.models import ResumeEntry
+
+    for end, shown in ((None, "Oct. 2025"), ("2026-01", "Oct. 2025 - Jan. 2026")):
+        entry = ResumeEntry(id="p", title="P", start="2025-10", end=end)
+        assert "Present" not in _dates(entry.start, entry.end)
+        assert _dates(entry.start, entry.end) == shown

@@ -444,3 +444,21 @@ def test_percentage_in_the_facts_is_fine():
 def test_documented_limits_unit_mismatch_and_lowercase_midsentence_tool(text):
     r = run(b(text))
     assert not [f for f in r.flags if f.code == "NOT_IN_SOURCE"]
+
+
+def test_only_active_projects_may_use_present_tense():
+    from app.pipeline.validate import validate as run_validate
+
+    text = "Build ticket guides that cut waits from 15 minutes to 1 minute by using FastAPI."
+    for status, tense_flag in (("active", False), ("paused", True), ("complete", True)):
+        projects = [
+            p.model_copy(update={"status": status, "end": None, "in_progress": True})
+            if p.id == "taskboard"
+            else p
+            for p in PROFILE.projects
+        ]
+        profile = PROFILE.model_copy(update={"projects": projects})
+        bullet = b(text.replace("Build", "Resolve"), "t1", "taskboard", ("taskboard-1",))
+        report = run_validate(Rewrite(bullets=[bullet], summary=None), profile, CFG)
+        past = [f for f in report.flags if f.code == "BAD_FORMAT" and "past-tense" in f.message]
+        assert bool(past) == tense_flag, status

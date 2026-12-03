@@ -92,7 +92,14 @@
           "repo_url": { "type": "string" },
           "start": { "$ref": "#/$defs/date" },
           "end": { "$ref": "#/$defs/endDate" },
-          "in_progress": { "type": "boolean" },
+          "in_progress": {
+            "type": "boolean",
+            "description": "Legacy shorthand for status: active. Ignored when status is set."
+          },
+          "status": {
+            "enum": ["active", "paused", "complete"],
+            "description": "Optional. paused and complete never print Present (start date, or the end date when one is set); active prints Present when there is no end date."
+          },
           "tech": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
           "tags": { "type": "array", "items": { "type": "string" } },
           "readme_path": {

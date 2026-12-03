@@ -177,3 +177,25 @@ def test_startup_ok_with_valid_profile(tmp_path):
     client = TestClient(create_app(cfg))
     assert client.get("/health").status_code == 200
     assert client.app.state.profile.basics.name
+
+
+# ---- F7: optional project status -----------------------------------------------------
+
+
+@pytest.mark.parametrize("status", ["active", "paused", "complete"])
+def test_project_status_is_accepted(tmp_path, raw, status):
+    shutil.copytree(SAMPLE.parent / "projects", tmp_path / "projects")
+    raw["projects"][0]["status"] = status
+    assert load_profile(_write(tmp_path, raw)).projects[0].status == status
+
+
+def test_project_status_is_optional(tmp_path, raw):
+    shutil.copytree(SAMPLE.parent / "projects", tmp_path / "projects")
+    assert load_profile(_write(tmp_path, raw)).projects[0].status is None
+
+
+def test_a_bad_project_status_names_the_field(tmp_path, raw):
+    raw["projects"][0]["status"] = "stopped"
+    with pytest.raises(ProfileError) as e:
+        load_profile(_write(tmp_path, raw))
+    assert "status" in str(e.value) or "status" in e.value.field
