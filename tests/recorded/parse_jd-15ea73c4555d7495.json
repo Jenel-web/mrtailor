@@ -47,10 +47,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Django scripting",
-          "Python automation",
-          "Object-oriented Python",
-          "Backend scripting"
+          "scripting",
+          "backend development",
+          "Django",
+          "Flask",
+          "object-oriented programming"
         ]
       },
       {
@@ -59,10 +60,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Django ORM",
           "Python web frameworks",
-          "Django views and models",
-          "MVC architecture"
+          "REST APIs",
+          "ORM",
+          "MVC architecture",
+          "backend services"
         ]
       },
       {
@@ -72,9 +74,10 @@
         "weight": 3,
         "related_concepts": [
           "ES6+",
-          "Async/await",
+          "TypeScript",
           "DOM manipulation",
-          "TypeScript"
+          "frontend scripting",
+          "async programming"
         ]
       },
       {
@@ -83,10 +86,11 @@
         "category": "frontend",
         "weight": 3,
         "related_concepts": [
-          "React hooks",
-          "Component-based architecture",
-          "State management",
-          "Virtual DOM"
+          "component lifecycle",
+          "state management",
+          "JSX",
+          "hooks",
+          "frontend development"
         ]
       },
       {
@@ -95,10 +99,11 @@
         "category": "mobile",
         "weight": 3,
         "related_concepts": [
-          "Mobile app development",
-          "Cross-platform apps",
-          "Mobile navigation",
-          "Native modules"
+          "mobile apps",
+          "cross-platform development",
+          "mobile UI components",
+          "iOS and Android development",
+          "Expo"
         ]
       },
       {
@@ -107,10 +112,11 @@
         "category": "frontend",
         "weight": 2,
         "related_concepts": [
-          "Semantic HTML",
-          "Web markup",
-          "Accessibility",
-          "DOM structure"
+          "semantic markup",
+          "web pages",
+          "DOM structure",
+          "accessibility",
+          "UI layout"
         ]
       },
       {
@@ -119,10 +125,11 @@
         "category": "frontend",
         "weight": 2,
         "related_concepts": [
+          "styling",
           "Flexbox",
-          "Responsive design",
-          "Styling web pages",
-          "CSS Grid"
+          "Grid",
+          "responsive design",
+          "Tailwind"
         ]
       },
       {
@@ -132,9 +139,10 @@
         "weight": 3,
         "related_concepts": [
           "HTTP methods",
-          "JSON payloads",
-          "API endpoints",
-          "Postman testing"
+          "JSON",
+          "endpoints",
+          "API integration",
+          "backend services"
         ]
       },
       {
@@ -143,10 +151,11 @@
         "category": "data",
         "weight": 2,
         "related_concepts": [
-          "Relational databases",
+          "relational databases",
           "SQL queries",
-          "Database schema",
-          "Table joins"
+          "database design",
+          "data persistence",
+          "pgAdmin"
         ]
       },
       {
@@ -155,58 +164,37 @@
         "category": "data",
         "weight": 2,
         "related_concepts": [
-          "Relational databases",
+          "relational databases",
           "SQL queries",
-          "Database management",
-          "Indexing"
+          "database management",
+          "phpMyAdmin",
+          "data storage"
         ]
       },
       {
         "text": "Familiarity with Git",
         "kind": "required",
-        "category": "tools",
+        "category": "software_engineering",
         "weight": 2,
         "related_concepts": [
-          "Version control",
-          "Branching and merging",
-          "Commit history",
-          "Merge conflict resolution"
+          "version control",
+          "branching",
+          "merging",
+          "commits",
+          "code management"
         ]
       },
       {
         "text": "Familiarity with GitHub",
         "kind": "required",
-        "category": "tools",
+        "category": "software_engineering",
         "weight": 2,
         "related_concepts": [
-          "Pull requests",
-          "Code review",
-          "Repositories",
-          "Issue tracking"
-        ]
-      },
-      {
-        "text": "Strong problem-solving skills",
-        "kind": "required",
-        "category": "communication",
-        "weight": 3,
-        "related_concepts": [
-          "Debugging",
-          "Algorithmic thinking",
-          "Troubleshooting",
-          "Analytical reasoning"
-        ]
-      },
-      {
-        "text": "Willingness to learn",
-        "kind": "required",
-        "category": "communication",
-        "weight": 2,
-        "related_concepts": [
-          "Adaptability",
-          "Curiosity",
-          "Fast learner",
-          "Growth mindset"
+          "pull requests",
+          "code review",
+          "repositories",
+          "CI/CD workflows",
+          "collaboration"
         ]
       }
     ]

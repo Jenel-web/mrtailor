@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "input_hash": "504c48468f87e2bd",
+  "input_hash": "7552967f9436b781",
   "response": {
     "bullets": [
       {
@@ -46,17 +46,17 @@
       {
         "entry_id": "datawatch",
         "fact_ids": [
-          "datawatch-2"
+          "datawatch-1"
         ],
-        "text": "Packaged the job in Docker so it runs on a schedule.",
+        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
         "bold_phrases": []
       },
       {
         "entry_id": "datawatch",
         "fact_ids": [
-          "datawatch-1"
+          "datawatch-2"
         ],
-        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
+        "text": "Packaged the job in Docker so it runs on a schedule.",
         "bold_phrases": []
       },
       {

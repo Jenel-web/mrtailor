@@ -94,6 +94,7 @@ class ContentConfig(_Section):
 
 class ValidationConfig(_Section):
     ignore_terms: tuple[str, ...]
+    technique_patterns: tuple[str, ...]
     irregular_past_verbs: tuple[str, ...]
     non_verb_starts: tuple[str, ...]
     first_person_words: tuple[str, ...]
@@ -125,7 +126,7 @@ class SelectionConfig(_Section):
     reserve_entries: int = Field(ge=0)
     repeat_skill_penalty: float = Field(ge=0)
     partial_match_weight: float = Field(ge=0, le=1)
-    metric_bonus: float = Field(ge=0)
+    impact_order: tuple[str, ...]
     token_match_weight: float = Field(ge=0, le=1)
     min_entries: dict[Literal["education", "experience", "projects"], int]
 
@@ -165,6 +166,7 @@ class Config(_Section):
     selection: SelectionConfig
     skills: SkillsConfig
     paths: PathsConfig
+    role_focus: dict[str, str]
 
 
 def _key(loc: tuple[Any, ...]) -> str:

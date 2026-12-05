@@ -1,0 +1,305 @@
+{
+  "basics": {
+    "name": "Alex Rivera",
+    "location": "Austin, TX",
+    "phone": "555-010-0142",
+    "email": "alex.rivera@example.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.example.com/in/alex-rivera-sample"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.example.com/alex-rivera-sample"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-state-u",
+      "institution": "Sample State University",
+      "location": "Austin, TX",
+      "degree": "B.S. in Information Technology",
+      "start": "2024-08",
+      "end": "2028-05",
+      "expected": true,
+      "coursework": [
+        "Data Structures",
+        "Databases"
+      ],
+      "facts": [
+        {
+          "id": "edu-state-u-1",
+          "did": "Completed coursework in data structures, algorithms and database design."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "Java",
+        "SQL",
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "C"
+      ]
+    },
+    {
+      "category": "Frameworks & Libraries",
+      "items": [
+        "Spring Boot",
+        "React",
+        "Next.js",
+        "FastAPI"
+      ]
+    },
+    {
+      "category": "Tools & Testing",
+      "items": [
+        "Git",
+        "Docker",
+        "Playwright",
+        "Postman",
+        "Pytest"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "devclub-ops",
+      "organization": "Sample Developer Club on Campus",
+      "location": "Austin, TX",
+      "role": "Operations Associate",
+      "start": "2024-11",
+      "end": "present",
+      "facts": [
+        {
+          "id": "devclub-ops-1",
+          "did": "Hosted a campus hackathon and its online opening ceremony.",
+          "result": "Reached 100+ attendees and 20+ teams."
+        },
+        {
+          "id": "devclub-ops-2",
+          "did": "Coordinated schedules and live platform segments for speakers and judges.",
+          "result": "Covered 8 speakers and judges across online and on-site tracks."
+        },
+        {
+          "id": "devclub-ops-3",
+          "did": "Planned program flow, logistics and scripts.",
+          "result": "Covered 2 events."
+        }
+      ]
+    },
+    {
+      "id": "cloud-user-group-qa",
+      "organization": "Sample Cloud User Group Hackathon",
+      "location": "Austin, TX",
+      "role": "Quality Assurance Tester",
+      "start": "2026-09",
+      "end": "2026-10",
+      "facts": [
+        {
+          "id": "cloud-user-group-qa-1",
+          "did": "Executed test cases from standardized runbooks for functional and regression testing of staging web applications.",
+          "result": "Ran 10+ test cases across 2 staging applications.",
+          "tech": [
+            "Postman"
+          ]
+        },
+        {
+          "id": "cloud-user-group-qa-2",
+          "did": "Ran security isolation, network throttling and input validation smoke tests before release.",
+          "result": "Found 3+ bugs before release."
+        },
+        {
+          "id": "cloud-user-group-qa-3",
+          "did": "Logged sign-off checklists and bug reports as GitHub issues so developers knew release readiness.",
+          "result": "Filed 10+ GitHub issues."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "start": "2026-11",
+      "end": "present",
+      "status": "active",
+      "tech": [
+        "HTML",
+        "Python",
+        "RAG",
+        "Ollama",
+        "Playwright",
+        "SQLite",
+        "FastAPI",
+        "Next.js",
+        "TypeScript"
+      ],
+      "tags": [
+        "ai",
+        "python",
+        "rag",
+        "testing"
+      ],
+      "facts": [
+        {
+          "id": "atlas-1",
+          "did": "Designed a local RAG pipeline with SQLite vector search and a local embedding model to match form questions to saved answers.",
+          "result": "Indexed 120+ profile chunks; top-1 retrieval 25/26 on test questions.",
+          "tech": [
+            "Python",
+            "SQLite",
+            "RAG",
+            "Ollama"
+          ]
+        },
+        {
+          "id": "atlas-2",
+          "did": "Enforced code-level guardrails and PII scrubbing around local LLMs, requiring factual grounding for names and numbers.",
+          "result": "15+ guardrails backed by 875 offline tests.",
+          "tech": [
+            "Python",
+            "Ollama"
+          ]
+        },
+        {
+          "id": "atlas-3",
+          "did": "Benchmarked two local embedding models on held-out questions and kept the faster, more accurate one.",
+          "result": "6/6 matched vs 4-5/6 for the alternative, which ran 2-3x slower.",
+          "tech": [
+            "Python",
+            "Ollama",
+            "RAG"
+          ]
+        },
+        {
+          "id": "atlas-4",
+          "did": "Filled personal fields with plain code and used saved legal answers verbatim, keeping both away from the model.",
+          "result": "7 ordered answer rules; a privacy test checks every prompt.",
+          "tech": [
+            "Python"
+          ]
+        },
+        {
+          "id": "atlas-5",
+          "did": "Designed a resume picker that chooses by content-matched evidence, not file names.",
+          "result": "Evaluated on 5 sample job posts.",
+          "tech": [
+            "Python",
+            "RAG"
+          ]
+        },
+        {
+          "id": "atlas-6",
+          "did": "Locked the local API to 127.0.0.1, checked the Host header against DNS rebinding and limited writes to the dashboard origin.",
+          "result": "3 independent API guards.",
+          "tech": [
+            "Python",
+            "FastAPI"
+          ]
+        },
+        {
+          "id": "atlas-7",
+          "did": "Delivered a Next.js and TypeScript dashboard from a written design system with shared tokens.",
+          "result": "25 shared components, no raw hex values.",
+          "tech": [
+            "Next.js",
+            "TypeScript"
+          ]
+        },
+        {
+          "id": "atlas-8",
+          "did": "Delivered a Python engine that parses complex browser forms with human-in-the-loop review.",
+          "result": "Engine spans 22 modules.",
+          "tech": [
+            "Python",
+            "Playwright"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proctorlite",
+      "name": "ProctorLite",
+      "start": "2026-10",
+      "end": "2026-10",
+      "tech": [
+        "TypeScript",
+        "React",
+        "Vite",
+        "Supabase",
+        "PostgreSQL",
+        "Playwright",
+        "pgTAP"
+      ],
+      "tags": [
+        "full-stack",
+        "real-time",
+        "security"
+      ],
+      "facts": [
+        {
+          "id": "proctorlite-1",
+          "did": "Delivered and deployed a Chrome extension and live proctor dashboard for online exams.",
+          "result": "Monitored 100+ concurrent students across 2 live exams, flagging 100+ violations.",
+          "tech": [
+            "TypeScript",
+            "React"
+          ]
+        },
+        {
+          "id": "proctorlite-2",
+          "did": "Secured violation logs with Row-Level Security and atomic database functions, blocking client tampering.",
+          "result": "Verified by 71 pgTAP assertions.",
+          "tech": [
+            "PostgreSQL",
+            "Supabase",
+            "pgTAP"
+          ]
+        },
+        {
+          "id": "proctorlite-3",
+          "did": "Automated reconciliation of exam exports against live telemetry.",
+          "result": "Cut proctor review time from 10 minutes to 20 seconds per exam."
+        },
+        {
+          "id": "proctorlite-4",
+          "did": "Load-tested a simulated class of 60 students and fixed the live-feed lag it exposed.",
+          "result": "Cut status catch-up under a 6,000-event burst from 12.8 s to about 1 s.",
+          "tech": [
+            "Supabase",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "id": "proctorlite-5",
+          "did": "Verified with unit tests and Playwright end-to-end suites covering the extension, dashboard and reports.",
+          "result": "52 unit tests and 4 end-to-end suites.",
+          "tech": [
+            "Playwright"
+          ]
+        },
+        {
+          "id": "proctorlite-6",
+          "did": "Protected student privacy: consent first, site domains only, never answers or keystrokes.",
+          "result": "Collects zero answer or keystroke content."
+        },
+        {
+          "id": "proctorlite-7",
+          "did": "Delivered a teacher report with ranked scores, a question heatmap and CSV export.",
+          "result": "Scored 60 simulated students in about 10 ms in the browser.",
+          "tech": [
+            "React",
+            "TypeScript"
+          ]
+        }
+      ]
+    }
+  ]
+}

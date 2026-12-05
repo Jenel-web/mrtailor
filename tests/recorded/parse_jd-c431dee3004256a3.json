@@ -2,7 +2,7 @@
   "stage": "parse_jd",
   "input_hash": "c431dee3004256a3",
   "response": {
-    "role": "AI and Machine Learning Back-Office Intern",
+    "role": "AI / Machine Learning Back-Office Intern",
     "company": "QIMA",
     "required_skills": [
       "Python",
@@ -10,11 +10,15 @@
       "machine learning",
       "NLP",
       "LLMs",
-      "English"
+      "business needs translation",
+      "technical communication",
+      "product mindset",
+      "fluent in English"
     ],
     "preferred_skills": [
       "AI agent development",
       "LLM APIs",
+      "agent frameworks",
       "LangGraph",
       "LangChain",
       "tool calling",
@@ -32,13 +36,13 @@
     ],
     "keywords": [
       "AI agents",
+      "LLM",
       "Python",
       "LangGraph",
       "LangChain",
       "RAG",
+      "tool calling",
       "machine learning",
-      "LLM",
-      "NLP",
       "supply chain",
       "quality control"
     ],
@@ -59,11 +63,10 @@
         "category": "education",
         "weight": 3,
         "related_concepts": [
-          "University degree",
-          "Higher education",
-          "Academic background",
-          "Degree in Computer Science",
-          "Degree in Data Science"
+          "university degree",
+          "academic background",
+          "formal education",
+          "college degree"
         ]
       },
       {
@@ -72,102 +75,58 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Software development",
-          "Coding",
-          "Scripting",
-          "Object-oriented programming",
-          "Software engineering"
+          "software development",
+          "coding",
+          "scripting",
+          "object-oriented programming"
         ]
       },
       {
-        "text": "Theoretical knowledge of machine learning",
+        "text": "Theoretical knowledge of machine learning, NLP and LLMs",
         "kind": "required",
         "category": "ML/LLM",
         "weight": 3,
         "related_concepts": [
-          "Predictive modeling",
-          "Statistical learning",
-          "Model training",
-          "Supervised learning",
-          "Neural networks"
+          "deep learning",
+          "statistical modeling",
+          "neural networks",
+          "artificial intelligence fundamentals"
         ]
       },
       {
-        "text": "Theoretical knowledge of NLP",
-        "kind": "required",
-        "category": "ML/LLM",
-        "weight": 3,
-        "related_concepts": [
-          "Text processing",
-          "Tokenization",
-          "Semantic search",
-          "Language modeling",
-          "Text classification"
-        ]
-      },
-      {
-        "text": "Theoretical knowledge of LLMs",
-        "kind": "required",
-        "category": "ML/LLM",
-        "weight": 3,
-        "related_concepts": [
-          "Generative AI",
-          "Foundation models",
-          "Transformers",
-          "Prompt tuning",
-          "In-context learning"
-        ]
-      },
-      {
-        "text": "Exposure to AI agent development",
+        "text": "Exposure to AI agent development, LLMs or machine learning",
         "kind": "preferred",
         "category": "ML/LLM",
         "weight": 2,
         "related_concepts": [
-          "Autonomous agents",
-          "Multi-agent systems",
-          "Task execution loops",
-          "Agentic workflows",
-          "Goal-directed agents"
+          "hands-on ML projects",
+          "practical LLM usage",
+          "hackathon participation",
+          "open source contributions"
         ]
       },
       {
-        "text": "LangGraph",
+        "text": "LLM APIs and agent frameworks (e.g., LangGraph, LangChain)",
         "kind": "preferred",
         "category": "ML/LLM",
         "weight": 2,
         "related_concepts": [
-          "Graph-based orchestration",
-          "Workflow state management",
-          "Agent graphs",
-          "Stateful LLM apps",
-          "Directed graphs"
-        ]
-      },
-      {
-        "text": "LangChain",
-        "kind": "preferred",
-        "category": "ML/LLM",
-        "weight": 2,
-        "related_concepts": [
-          "LLM application frameworks",
-          "Prompt templates",
-          "Document loaders",
-          "Chains",
-          "Vector stores"
-        ]
-      },
-      {
-        "text": "Tool calling",
-        "kind": "preferred",
-        "category": "ML/LLM",
-        "weight": 2,
-        "related_concepts": [
-          "Function calling",
+          "Orchestration frameworks",
           "API integration",
-          "External tool execution",
-          "JSON output generation",
-          "Action execution"
+          "LLM application development",
+          "workflow automation tools"
+        ]
+      },
+      {
+        "text": "tool calling",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "function calling",
+          "external APIs",
+          "agentic actions",
+          "plugin integration"
         ]
       },
       {
@@ -176,36 +135,33 @@
         "category": "ML/LLM",
         "weight": 2,
         "related_concepts": [
-          "Retrieval-augmented generation",
-          "Vector search",
-          "Document grounding",
-          "Knowledge retrieval",
-          "Semantic similarity search"
+          "retrieval-augmented generation",
+          "vector databases",
+          "semantic search",
+          "context grounding"
         ]
       },
       {
-        "text": "Context engineering",
+        "text": "context engineering",
         "kind": "preferred",
         "category": "ML/LLM",
         "weight": 2,
         "related_concepts": [
-          "Prompt engineering",
-          "Memory management",
-          "Context window optimization",
-          "Instruction tuning",
-          "System message design"
+          "prompt design",
+          "in-context learning",
+          "memory management",
+          "instruction tuning"
         ]
       },
       {
         "text": "ML libraries",
         "kind": "preferred",
         "category": "ML/LLM",
-        "weight": 1,
+        "weight": 2,
         "related_concepts": [
           "Scikit-learn",
           "PyTorch",
           "TensorFlow",
-          "XGBoost",
           "Pandas"
         ]
       },
@@ -213,26 +169,72 @@
         "text": "APIs",
         "kind": "preferred",
         "category": "backend",
-        "weight": 1,
+        "weight": 2,
         "related_concepts": [
           "RESTful services",
-          "Endpoints",
-          "HTTP requests",
-          "FastAPI",
-          "Flask"
+          "web services",
+          "endpoints",
+          "microservices"
         ]
       },
       {
-        "text": "Cloud platforms",
+        "text": "cloud platforms",
         "kind": "preferred",
         "category": "backend",
-        "weight": 1,
+        "weight": 2,
         "related_concepts": [
           "AWS",
           "GCP",
           "Azure",
-          "Cloud deployment",
-          "Serverless"
+          "cloud infrastructure"
+        ]
+      },
+      {
+        "text": "optimization or constraint programming",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "operations research",
+          "mathematical optimization",
+          "scheduling algorithms",
+          "linear programming"
+        ]
+      },
+      {
+        "text": "Ability to understand business needs and translate them into clear, structured technical solutions",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "requirements gathering",
+          "business analysis",
+          "system design",
+          "problem scoping"
+        ]
+      },
+      {
+        "text": "Ability to explain technical concepts, trade-offs and results clearly to non-technical stakeholders",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "stakeholder management",
+          "technical writing",
+          "presentation skills",
+          "simplifying complex ideas"
+        ]
+      },
+      {
+        "text": "Product mindset",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "user-centric design",
+          "business impact focus",
+          "success metrics definition",
+          "prioritization"
         ]
       },
       {
@@ -241,11 +243,10 @@
         "category": "communication",
         "weight": 3,
         "related_concepts": [
-          "Bilingual communication",
-          "Written proficiency",
-          "Verbal communication",
-          "Professional English",
-          "Clear articulation"
+          "bilingual communication",
+          "written correspondence",
+          "verbal proficiency",
+          "professional English"
         ]
       }
     ]

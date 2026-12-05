@@ -287,6 +287,14 @@ def _source_checks(
         flags_case = 0 if len(term) <= 3 else re.IGNORECASE
         if re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", padded, flags_case):
             bad.append(term)
+    # Lowercase technique words (G4 audit): each needs the same word in the cited facts, entry tech or
+    # skills, so a role-focus word cannot dress up a fact that does not show it.
+    support = " ".join([fact_text, *allowed_terms, *entry_words]).lower()
+    for pattern in cfg.validation.technique_patterns:
+        rx = re.compile(rf"(?<![a-z0-9]){pattern}", re.IGNORECASE)
+        used = rx.search(_strip_placeholder(text, ph))
+        if used and not rx.search(support):
+            bad.append(used.group(0).strip().lower())
     bad = sorted(dict.fromkeys(bad), key=str.lower)
     if bad:
         flags.append(

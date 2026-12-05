@@ -79,13 +79,23 @@ def pick_order(
     scores: dict[str, float],
     covered: set[int] | None = None,
     shown: set[str] | None = None,
+    impact: dict[str, str] | None = None,
 ) -> list[str]:
     """Candidate fact ids (with their entry id) in greedy order, best pick first.
 
     `covered` and `shown` carry the state of earlier picks (requirement indexes already covered
-    and tech already shown) and are updated in place. Ties go to the fact the model scored higher,
-    then to profile order. Every candidate is returned; a fact that adds nothing simply comes later."""
+    and tech already shown) and are updated in place.
+
+    Relevance comes first (G4). A pick is ranked by, in order: the requirement weight it newly
+    covers; the total weight of the requirements it covers at all; less a small penalty for tech
+    already shown (it only separates equally relevant facts, never lets a less relevant fact
+    win); its impact class (`selection.impact_order`:
+    scale, outcome, reliability), which is what orders an entry with no direct match; whether it
+    has a real number (a tie-break only); the model's relevance score; and last profile order.
+    Every candidate is returned; a fact that adds nothing simply comes later."""
     sel = cfg.selection
+    impact = impact or {}
+    rank_of = {name: n for n, name in enumerate(sel.impact_order)}
     covered = covered if covered is not None else set()
     shown = shown if shown is not None else set()
     left = list(candidates)
@@ -93,21 +103,27 @@ def pick_order(
     while left:
         best_at, best_key = 0, None
         for at, (_, fact) in enumerate(left):
-            gain = 0.0
+            gain = total = 0.0
             for index, how in covers.get(fact.id, {}).items():
-                if index in covered:
-                    continue
                 share = {
                     "model": 1.0,
                     "partial": sel.partial_match_weight,
                     "text": sel.token_match_weight,
                 }[how]
-                gain += _weight(coverage.items[index], cfg) * share
-            repeats = len({t.casefold() for t in fact.tech} & shown)
-            gain -= sel.repeat_skill_penalty * repeats
-            if has_real_metric(fact):
-                gain += sel.metric_bonus
-            key = (gain, scores.get(fact.id, 0.0))
+                weight = _weight(coverage.items[index], cfg) * share
+                total += weight
+                if index not in covered:
+                    gain += weight
+            repeats = len({t.casefold() for t in fact.tech} & shown) if total > 0 else 0
+            first = -rank_of.get(impact.get(fact.id, "other"), len(rank_of))
+            key = (
+                round(gain, 6),
+                round(total, 6),
+                -repeats * sel.repeat_skill_penalty,
+                first,
+                has_real_metric(fact),
+                scores.get(fact.id, 0.0),
+            )
             if best_key is None or key > best_key:  # strict: earlier profile order wins ties
                 best_at, best_key = at, key
         _, fact = left.pop(best_at)

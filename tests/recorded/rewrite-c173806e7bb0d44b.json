@@ -1,8 +1,32 @@
 {
   "stage": "rewrite",
-  "input_hash": "c5efb2a8e897f2ca",
+  "input_hash": "c173806e7bb0d44b",
   "response": {
     "bullets": [
+      {
+        "entry_id": "edu-state-u",
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "text": "Completed a capstone building a course scheduling tool in a team of four.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
+        "bold_phrases": []
+      },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
@@ -62,25 +86,17 @@
       {
         "entry_id": "quizbot",
         "fact_ids": [
-          "quizbot-1"
-        ],
-        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "quizbot",
-        "fact_ids": [
           "quizbot-2"
         ],
         "text": "Added unit tests for the scoring logic.",
         "bold_phrases": []
       },
       {
-        "entry_id": "edu-state-u",
+        "entry_id": "quizbot",
         "fact_ids": [
-          "edu-state-u-1"
+          "quizbot-1"
         ],
-        "text": "Completed a capstone building a course scheduling tool in a team of four.",
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       }
     ],

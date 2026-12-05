@@ -138,6 +138,13 @@ projects) in the order the reader of this job should see them. Give a one-line r
 Education may move down but must stay in the list. Add summary only if include_summary is true.
 include_summary: true only if a 2 to 3 line summary can be written from real facts and fits the job.
 
+WHAT THIS KIND OF JOB VALUES MOST ({role_type}): {focus}
+When the job is about one field, facts that do that kind of work outrank facts about side concerns
+(access control, header checks, packet caps, UI component counts), even when those have bigger
+numbers. If a whole entry has nothing in the job's field, its best facts are the ones that impress
+any reader: real scale (users or volume), then a measurable outcome (time saved, errors prevented),
+then security or reliability.
+
 Judge by MEANING, not by words. A fact can show a requirement without using its words: "code-level
 guardrails and PII scrubbing around local LLMs" shows LLM guardrails and applied LLM work; "benchmarked
 two embedding models on held-out questions" shows evaluation and machine learning method; "scores
@@ -431,7 +438,9 @@ def rank(jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config) -> Ranking
     """Score every entry and fact against the JD. Contact details never reach the prompt."""
     safe = strip_contact(profile)
     prompt = (
-        _PROMPT.replace("{jd}", _jd_json(jd))
+        _PROMPT.replace("{role_type}", jd.role_type)
+        .replace("{focus}", cfg.role_focus.get(jd.role_type, cfg.role_focus["other"]))
+        .replace("{jd}", _jd_json(jd))
         .replace(
             "{requirements}",
             json.dumps(
@@ -490,8 +499,15 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
     sel = cfg.selection
     entry_score = {i.id: i.score for i in ranking.entries}
     fact_score = {i.id: i.score for i in ranking.facts}
+    impact = {i.id: i.impact for i in ranking.facts}
+
+    covers = fact_covers(profile, ranking.coverage, cfg)
 
     def ranked_facts(entry: Any, floor: float) -> list[str]:
+        # An entry none of whose facts matches the job, and whose facts the model all scored below
+        # the cutoff, is judged on impact (G4) instead: every fact stays a candidate.
+        if not any(covers.get(f.id) or fact_score.get(f.id, 0.0) >= floor for f in entry.facts):
+            floor = 0.0
         ok = [f.id for f in entry.facts if fact_score.get(f.id, 0.0) >= floor]
         return sorted(ok, key=lambda ident: -fact_score.get(ident, 0.0))  # ties keep profile order
 
@@ -539,14 +555,15 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
     # The first entry to be picked is the best match and gets the top-entry bullet allowance.
     # The reserve entries are ordered after the base ones, so the starting selection is always a
     # subset of the reserve one.
-    covers = fact_covers(profile, ranking.coverage, cfg)
     fact_by_id = {f.id: f for _, e in _entries(profile) for f in e.facts}
     covered: set[int] = set()
     shown: set[str] = set()
 
     def greedy(rows: list[tuple[float, Any, str, list[str]]]) -> list[tuple[float, Any, str]]:
         candidates = [(e.id, fact_by_id[fid]) for _, e, _, facts in rows for fid in facts]
-        order = pick_order(candidates, ranking.coverage, covers, cfg, fact_score, covered, shown)
+        order = pick_order(
+            candidates, ranking.coverage, covers, cfg, fact_score, covered, shown, impact
+        )
         at = {fid: n for n, fid in enumerate(order)}
         ordered = [
             (score, e, section, sorted(facts, key=lambda fid: at[fid]))

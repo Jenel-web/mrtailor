@@ -74,6 +74,19 @@ HARD RULES
   the job description.
 - If you want to say something you cannot source from the facts, put it in "suggestions" instead.
 
+LEAD WITH WHAT THE JOB CARES ABOUT
+- This job ({role_type}) values most: {focus}
+- Describe each fact from the angle that matters to this job, using the natural words of that field,
+  but only where they truthfully describe the cited facts. Example for an AI role: a fact about
+  code-level guardrails around local LLMs becomes "Enforced guardrails around local LLMs ...", not
+  "Wrote rules". Never say a fact involves AI, an LLM, a model, retrieval or any other technique
+  unless the fact (or its tech list) says so.
+- Put the part of the fact that matches the job first, then the number, then the method. Leave out
+  details the reader of this job does not care about.
+- If an entry has little to do with the job's field, lead with its strongest real outcome: users or
+  scale first, then time saved or errors prevented, then security or reliability. The facts give
+  the numbers; never add one.
+
 BULLET FORMAT
 - Say what was achieved, the result if the facts give a real one, and how it was done. This order
   is a guide for the content, not wording: never write the phrases {banned_phrases}.
@@ -171,6 +184,8 @@ def _build_prompt(
         .replace("{verb_max}", str(cfg.validation.verb_max_uses))
         .replace("{max_chars}", str(c.max_bullet_chars))
         .replace("{max_bold}", str(c.max_bold_phrases_per_bullet))
+        .replace("{role_type}", jd.role_type)
+        .replace("{focus}", cfg.role_focus.get(jd.role_type, cfg.role_focus["other"]))
         .replace("{retry_note}", retry_note)
         .replace("{jd}", _jd_json(jd))
         .replace("{entries}", _entries_json(plan, cfg, only))

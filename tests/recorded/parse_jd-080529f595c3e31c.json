@@ -33,12 +33,12 @@
       "PowerShell",
       "DataBricks",
       "Azure",
-      "agile",
+      "Agile",
       "DevOps",
       "API"
     ],
     "responsibilities": [
-      "Develop and gain proficiency with agile and DevOps principles, test-driven development, and continuous integration",
+      "Develop and gain proficiency with agile and DevOps principles",
       "Develop modern software architectures and API-driven development",
       "Experiment with emerging technologies",
       "Work together in a small team with a common purpose"
@@ -53,20 +53,8 @@
         "related_concepts": [
           "university degree",
           "college diploma",
-          "BS degree",
-          "equivalent formal education"
-        ]
-      },
-      {
-        "text": "School required or voluntary internship",
-        "kind": "required",
-        "category": "experience",
-        "weight": 2,
-        "related_concepts": [
-          "co-op placement",
-          "student internship",
-          "practicum",
-          "work term"
+          "academic degree",
+          "BS degree"
         ]
       },
       {
@@ -75,10 +63,10 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Spring framework",
+          "Spring Framework",
           "JVM",
-          "Enterprise Java",
-          "Kotlin"
+          "Object-oriented programming",
+          "enterprise Java"
         ]
       },
       {
@@ -99,10 +87,10 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Spring framework",
           "microservices",
+          "Java enterprise",
           "REST APIs",
-          "Java backend"
+          "Spring framework"
         ]
       },
       {
@@ -111,8 +99,8 @@
         "category": "frontend",
         "weight": 3,
         "related_concepts": [
-          "React",
           "JavaScript",
+          "TypeScript",
           "frontend development",
           "UI components"
         ]
@@ -123,10 +111,10 @@
         "category": "QA",
         "weight": 3,
         "related_concepts": [
-          "test suites",
-          "QA automation",
           "unit tests",
-          "test scripts"
+          "integration tests",
+          "automated test scripts",
+          "CI pipelines"
         ]
       },
       {
@@ -136,9 +124,9 @@
         "weight": 2,
         "related_concepts": [
           "shell scripting",
-          "Linux shell",
           "command line",
-          "sh"
+          "Linux utilities",
+          "terminal"
         ]
       },
       {
@@ -147,10 +135,10 @@
         "category": "backend",
         "weight": 2,
         "related_concepts": [
-          "shell scripting",
-          "Windows automation",
-          "scripting",
-          "command line"
+          "Windows scripting",
+          "automation scripts",
+          "shell automation",
+          "command-line interface"
         ]
       },
       {
@@ -160,8 +148,8 @@
         "weight": 2,
         "related_concepts": [
           "Apache Spark",
+          "cloud data processing",
           "Azure cloud",
-          "data pipelines",
           "big data analytics"
         ]
       },
@@ -169,12 +157,12 @@
         "text": "Good verbal and written communication",
         "kind": "required",
         "category": "communication",
-        "weight": 2,
+        "weight": 3,
         "related_concepts": [
-          "interpersonal skills",
-          "technical writing",
-          "presentation skills",
-          "clear articulation"
+          "clear articulation",
+          "documentation",
+          "team collaboration",
+          "technical writing"
         ]
       }
     ]

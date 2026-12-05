@@ -1,0 +1,296 @@
+{
+  "stage": "rank",
+  "input_hash": "b90ce49e8ece5383",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.5,
+        "reason": "Relevant computer science education and capstone team project."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.9,
+        "reason": "Direct software engineering internship experience with backend and Python."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "IT support work, loosely related to technical environments but not software development."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.85,
+        "reason": "Full-stack project using React, Flask, and database design."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.6,
+        "reason": "Python scripting and data processing project."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.5,
+        "reason": "Python command-line project with database persistence and testing."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.5,
+        "reason": "Team capstone building a course scheduling tool.",
+        "impact": "scale"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.95,
+        "reason": "Built REST endpoints and worked with PostgreSQL.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.85,
+        "reason": "Wrote automated tests for APIs, showing correctness.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.6,
+        "reason": "Fixed bugs reported by support.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Resolved tickets for students and staff.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.25,
+        "reason": "Wrote step-by-step guides.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.9,
+        "reason": "Built a kanban web app with React and user accounts.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.8,
+        "reason": "Designed relational database schema.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.6,
+        "reason": "Wrote Python data processing job.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.5,
+        "reason": "Packaged job in Docker.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.5,
+        "reason": "Created Python flashcard quiz tracking scores.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.5,
+        "reason": "Added unit tests for logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a quick overview of software engineering internship and full-stack project experience."
+      },
+      {
+        "section": "skills",
+        "reason": "Highlights relevant technical skills like Python, React, and PostgreSQL upfront."
+      },
+      {
+        "section": "experience",
+        "reason": "Showcases professional internship background and backend responsibilities."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates hands-on full-stack development with React and databases."
+      },
+      {
+        "section": "education",
+        "reason": "Provides academic background and computer science degree details."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Computer Science student with internship experience in Python, FastAPI, and PostgreSQL, alongside full-stack project work in React and databases.",
+    "coverage": [
+      {
+        "requirement": "Basic knowledge of Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Demonstrated through Python usage in backend endpoints and data processing scripts.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Directly used backend technologies with Python/FastAPI."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Wrote a Python job for data downloading."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 3,
+            "reason": "Created a Python command-line application."
+          }
+        ]
+      },
+      {
+        "requirement": "Basic knowledge of Django",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No direct mention of Django in the profile facts, only FastAPI and Flask.",
+        "evidence": []
+      },
+      {
+        "requirement": "Understanding of JavaScript",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Demonstrated through building a React web application which requires JavaScript.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 2,
+            "reason": "Built a React web app requiring JavaScript."
+          }
+        ]
+      },
+      {
+        "requirement": "Understanding of React.js",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Demonstrated by building a kanban web application using React.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 3,
+            "reason": "Built a kanban web app with React."
+          }
+        ]
+      },
+      {
+        "requirement": "Understanding of React Native",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No experience with React Native found in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "Familiarity with HTML",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Implied through frontend web development with React.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 2,
+            "reason": "Built a web app using React."
+          }
+        ]
+      },
+      {
+        "requirement": "Familiarity with CSS",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Implied through frontend web app development.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 2,
+            "reason": "Built a web app UI using React."
+          }
+        ]
+      },
+      {
+        "requirement": "Familiarity with REST APIs",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "acme-intern-2"
+        ],
+        "reason": "Direct experience building REST endpoints and order APIs.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built REST endpoints for an inventory service."
+          },
+          {
+            "fact_id": "acme-intern-2",
+            "score": 2,
+            "reason": "Wrote automated tests for the order API."
+          }
+        ]
+      },
+      {
+        "requirement": "Basic understanding of PostgreSQL",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Directly used PostgreSQL in internship backend development.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Used PostgreSQL in backend inventory service."
+          }
+        ]
+      },
+      {
+        "requirement": "Basic understanding of MySQL",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Profile mentions SQLite and PostgreSQL, but not MySQL.",
+        "evidence": []
+      },
+      {
+        "requirement": "Familiarity with Git",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Listed under skills, though not explicitly detailed in specific fact descriptions.",
+        "evidence": []
+      },
+      {
+        "requirement": "Familiarity with GitHub",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Version control is listed as Git, but GitHub is not specifically cited.",
+        "evidence": []
+      }
+    ]
+  }
+}

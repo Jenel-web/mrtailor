@@ -1,0 +1,235 @@
+{
+  "stage": "rank",
+  "input_hash": "5a5f7e3121535324",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.4,
+        "reason": "Provides basic computer science education and foundational databases coursework."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.95,
+        "reason": "Directly matches backend responsibilities with Python, FastAPI, and PostgreSQL."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "Provides minor support experience but unrelated to backend engineering."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.85,
+        "reason": "Demonstrates Flask backend development and SQLite database schema design."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.8,
+        "reason": "Shows Python backend data processing and Docker containerization."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.7,
+        "reason": "Includes Python scripting and unit testing, though less aligned than web projects."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.4,
+        "reason": "Shows teamwork and building a scheduling tool.",
+        "impact": "other"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 1.0,
+        "reason": "Directly builds REST endpoints using FastAPI and PostgreSQL with strong outcome metrics.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.95,
+        "reason": "Directly fulfills the requirement for writing automated tests with measurable improvements.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.9,
+        "reason": "Matches the exact responsibility of fixing customer bugs.",
+        "impact": "outcome"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Shows general IT support volume but not software engineering.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.25,
+        "reason": "Writing guides is loosely related to documentation.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.85,
+        "reason": "Builds a Flask web app used by multiple classmates.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.8,
+        "reason": "Designs a database schema relevant to SQL requirements.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.8,
+        "reason": "Utilizes Python for backend jobs and data processing.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.85,
+        "reason": "Demonstrates Docker containerization matching preferred skills.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.7,
+        "reason": "Uses Python and SQLite storage with scale indicators.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.75,
+        "reason": "Adds unit tests showing commitment to code reliability.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a concise overview of backend engineering experience matching the role."
+      },
+      {
+        "section": "skills",
+        "reason": "Highlights required programming languages and frameworks immediately."
+      },
+      {
+        "section": "experience",
+        "reason": "Shows relevant professional backend internship work and achievements."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates practical application of Python, Flask, and Docker in personal projects."
+      },
+      {
+        "section": "education",
+        "reason": "Provides formal computer science background at the end of the profile."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "The candidate has strong internship and project experience in Python, FastAPI, and PostgreSQL that directly fits the mid-level backend role.",
+    "coverage": [
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "The candidate has multiple facts explicitly using Python for backend development and data jobs.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Directly uses Python within the FastAPI framework for backend endpoints."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Wrote a Python job for data processing."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 3,
+            "reason": "Created a Python command-line application."
+          }
+        ]
+      },
+      {
+        "requirement": "FastAPI or Flask",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-1"
+        ],
+        "reason": "Experience is demonstrated via both FastAPI and Flask in professional and project work.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built REST endpoints using FastAPI."
+          },
+          {
+            "fact_id": "taskboard-1",
+            "score": 3,
+            "reason": "Built a web app using Flask."
+          }
+        ]
+      },
+      {
+        "requirement": "SQL (PostgreSQL)",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-2",
+          "quizbot-1"
+        ],
+        "reason": "Demonstrates database usage including PostgreSQL and SQLite schemas.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Used PostgreSQL for inventory service endpoints."
+          },
+          {
+            "fact_id": "taskboard-2",
+            "score": 2,
+            "reason": "Designed SQLite schemas, demonstrating relational database design principles."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 2,
+            "reason": "Stored data using SQLite."
+          }
+        ]
+      },
+      {
+        "requirement": "Docker",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-2"
+        ],
+        "reason": "Directly demonstrates containerization of jobs using Docker.",
+        "evidence": [
+          {
+            "fact_id": "datawatch-2",
+            "score": 3,
+            "reason": "Packaged a Python job in Docker."
+          }
+        ]
+      },
+      {
+        "requirement": "Kubernetes",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of Kubernetes usage is present in the profile facts.",
+        "evidence": []
+      }
+    ]
+  }
+}

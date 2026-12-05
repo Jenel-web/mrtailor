@@ -19,7 +19,7 @@ JD_AI = ParsedJD.model_validate(
                 "kind": "required",
                 "category": "ML/LLM",
                 "weight": 3,
-                "related_concepts": ["output validation", "PII scrubbing", "grounding"],
+                "related_concepts": ["output validation", "PII scrubbing", "grounding", "quokka-audit"],
             },
             {
                 "text": "Evaluation",
@@ -48,7 +48,7 @@ def test_the_prompt_gives_requirements_with_concepts_and_asks_for_meaning():
     assert "Judge by MEANING" in p
     assert '"weight": 3' in p
     assert "evidence" in p and "impact" in p
-    assert p.count("output validation") == 1  # listed once, not again in the JOB json
+    assert p.count("quokka-audit") == 1  # listed once, not again in the JOB json
 
 
 def test_score_two_or_three_covers_and_one_does_not():

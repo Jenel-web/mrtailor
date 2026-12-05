@@ -434,7 +434,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 | G1 | Bold prints as real bold, never asterisks | DONE (live unverified) | 2026-12-05 |
 | G2 | Parse the JD by meaning | DONE | 2026-12-05 |
 | G3 | Judge facts against concepts | DONE | 2026-12-05 |
-| G4 | Relevance-first selection with role emphasis | TODO | |
+| G4 | Relevance-first selection with role emphasis | DONE | 2026-12-05 |
 | G5 | JD-named language first | TODO | |
 | G6 | One clear sentence, honest verb | TODO | |
 | G7 | Regression fixtures for three job types | TODO | |
@@ -475,4 +475,18 @@ Scenario: before, `coverage.json` said a requirement was covered or not. Now it 
 1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json --fast` (needs key). Open `output/runs/<newest>/ranking.json` and `coverage.json`: each requirement has `evidence` with `fact_id`, `score`, `reason`; each fact in ranking has an `impact`.
 2. Check with the QIMA profile that JobPilot's guardrails/evaluation facts get score 2-3 for the LLM requirements (judged by meaning, not wording).
 3. Edge: a JD your profile does not touch: evidence lists are empty, WEAK_COVERAGE appears, the page still builds. Edge: run twice: scores may differ slightly (live model).
+Reset: delete `output/runs/*`.
+
+### G4 - Relevance-first selection with role emphasis
+Status: DONE (rank recorded LIVE on the fictional sample profile; one live full run on the fictional AI profile), 2026-12-05.
+What changed: `pick_order` ranks a fact by newly covered requirement weight, then the total weight it covers, then a small repeat-tech penalty (never lets a less relevant fact win), then its impact class (`selection.impact_order`: scale, outcome, reliability), then a real number (tie-break only; `selection.metric_bonus` is removed), then the model's score. An entry none of whose facts matches the job, and whose facts the model scored below the cutoff, now keeps all its facts as candidates so impact decides (before, the score cutoff could hide its best fact). `role_focus` (config) gives each role type an emphasis text that goes into the rank prompt and the rewrite prompt ("LEAD WITH WHAT THE JOB CARES ABOUT", outcome-first rule for entries with little to do with the job). New fictional fixture `fixtures/profile.ai.json` (an LLM project with guardrail, evaluation, RAG, API-guard and dashboard facts; a non-AI proctoring project; QA and operations experience; Java listed before Python). Tests: `tests/test_selection_g4.py` (14).
+Audit finding fixed: the truthfulness-auditor found that the AI role focus pushes the model toward lowercase words (guardrails, embeddings, evaluation, machine learning) that the validator did not check. Added `validation.technique_patterns` (33 regexes in config) and a check in `validate._source_checks`: such a word in a bullet or summary must also appear in the cited facts, entry tech, skills or entry words, else `NOT_IN_SOURCE` (danger). A re-audit confirmed the reported leak is closed; its extra suggestions (synonyms, spelling variants, "models", "evals", "inference", "agents") were added and tested.
+Agents: truthfulness-auditor FAIL -> fixed -> re-run PASS (open class below). privacy-and-config-auditor PASS. layout-fit-verifier not run: no template, render or page-config change. ticket-gatekeeper not run.
+Known limits: the technique check is a closed list; an AI/ML word that is neither listed nor capitalised can still be added to a fact that does not show it (the prompt forbids it, the validator cannot catch every synonym). Skills and entry names count as support, a loose boundary. Selection quality depends on the model's evidence scores.
+Live result on the QIMA JD (fictional AI profile, fast model): Atlas shows the RAG pipeline, the LLM guardrails and the embedding-model benchmark; the API-guard and dashboard facts are not on the page. The non-AI project shows tests, security, scale and a load-test fix. Wording problems remain for G6 (for example "Optimized ... by load-testing", "Indexed ... by designing"). Fill 82.7% (UNDER_FILLED, small fictional profile).
+#### Manual test notes (G4)
+Scenario: before, the QIMA resume showed API guards, answer rules and profile chunks. Now the LLM project shows guardrails, retrieval and evaluation first.
+1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.ai.json --fast` (needs key). Open the PDF: the Atlas bullets are retrieval, guardrails, benchmark; no dashboard or API-guard bullet.
+2. Same command on your own profile (`python -m app.cli run fixtures/jds/aiml_qima.txt --fast`): check JobPilot's guardrails and benchmark facts are in, and CheatNoNo shows users, time saved and tests rather than its weakest bullets.
+3. Edge: `fixtures/jds/backend_samsung.txt` (software engineering): different facts win; the emphasis follows `role_focus.software_engineering`. Edge: temporarily edit a fact in a copy of the profile so a non-AI fact says "guardrails"; it should only appear in a bullet citing that fact.
 Reset: delete `output/runs/*`.

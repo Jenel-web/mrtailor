@@ -71,10 +71,11 @@ selection:
     education: 1
     experience: 1                # when the profile has experience; each also keeps bullets_per_entry_min bullets
     projects: 2
-  # F5: the greedy pick order. Coverage uses the coverage: weights above, so one newly covered
-  # requirement always outweighs the metric bonus.
+  # F5/G4: the greedy pick order. Coverage uses the coverage: weights above.
   repeat_skill_penalty: 0.5     # per tech item a fact repeats from facts already picked
-  metric_bonus: 0.25            # a fact with a real number (not a bracketed [15]) gets this
+  # G4: relevance first. A real number only breaks ties. A fact with no direct match is ordered by the
+  # kind of result it shows, in this order.
+  impact_order: [scale, outcome, reliability, other]
   token_match_weight: 0.5       # share of a requirement's weight when only the fact text matches it
   partial_match_weight: 0.7     # share of a requirement's weight when the model scores a fact 2 of 3 (3 gets all of it)
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
@@ -97,6 +98,43 @@ paths:
 validation:
   # Capitalised or technical-looking words that never count as an unsourced tool.
   ignore_terms: [API, APIs, REST, UI, UX, CI, CD, CI/CD, SQL, HTML, CSS, JSON, XML, US, QA, IT, JD, ID, README]
+  # G4 audit: lowercase technique words (regexes, matched from a word start, case-insensitive) that a
+  # bullet or summary may use only if the cited facts, entry tech or skills use the same word. The
+  # AI role focus pushes the model toward exactly these words, so they must be sourced.
+  technique_patterns:
+    - 'guard[\s-]*rail\w*'
+    - 'safe[\s-]*guard\w*'
+    - 'moderation'
+    - 'retriev\w*'
+    - 'embedding\w*'
+    - 'machine[\s-]*learning'
+    - 'deep[\s-]*learning'
+    - 'neural'
+    - 'prompt(s|ing|ed)?\b'
+    - 'evaluat\w*'
+    - 'benchmark\w*'
+    - 'ground(ing|ed)\b'
+    - 'fine[\s-]*tun\w*'
+    - 'hallucinat\w*'
+    - 'vector'
+    - 'language[\s-]*model\w*'
+    - 'generative'
+    - 'pii\b'
+    - 'scrub\w*'
+    - 'classif\w*'
+    - 'anomal\w*'
+    - 'nlp\b'
+    - 'llm\w*'
+    - 'rag\b'
+    - 'ai\b'
+    - 'evals?\b'
+    - 'semantic'
+    - 'inference'
+    - 'agent\w*'
+    - 'transformer\w*'
+    - 'natural[\s-]*language'
+    - 'rerank\w*'
+    - 'models?\b'
   # Past-tense action verbs that do not end in "ed".
   irregular_past_verbs: [built, led, ran, wrote, made, drove, grew, won, sent, taught, spoke, began, chose, found, held, kept, met, set, shipped, put, cut, took, gave, got, brought, thought, sold, spent]
   # First words that are never an action verb.
@@ -120,3 +158,11 @@ validation:
   banned_verbs: [executed, utilized, leveraged, utilised, leveraging, utilizing, "responsible for"]
   verb_max_uses: 2              # the same opening verb may start this many bullets on the whole page
 
+# G4: what each kind of job values most. Given to the rank and rewrite prompts to decide what to
+# emphasise. Keys are the role types parse_jd can return.
+role_focus:
+  ai_ml: "applied AI work: how models and LLMs are controlled and measured (guardrails, output validation, grounding, PII handling, evaluation, benchmarking, held-out tests), retrieval and RAG, embeddings, prompt design, local models, and machine learning method. Prefer these over infrastructure, access control or UI facts."
+  software_engineering: "software engineering fundamentals: design and architecture, APIs and services, databases, correctness and automated testing, performance and reliability, secure coding, and delivery in a team."
+  qa: "testing and quality: test design and execution, regression and end-to-end tests, finding bugs and reporting them clearly, release readiness, test automation, load and reliability testing, and attention to detail."
+  data: "data work: pipelines, SQL and data modelling, analysis, metrics and reporting, data quality, and the scale of data handled."
+  other: "the strongest real outcomes: scale (users or volume), impact on users, time saved or errors prevented, and reliability."

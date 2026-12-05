@@ -18,11 +18,10 @@
     ],
     "keywords": [
       "Backend Engineer",
-      "Python",
       "REST APIs",
+      "Python",
       "FastAPI",
       "Flask",
-      "SQL",
       "PostgreSQL",
       "Docker",
       "Kubernetes"
@@ -40,10 +39,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Python development",
-          "Python scripting",
-          "software engineering",
-          "backend programming"
+          "Django",
+          "FastAPI",
+          "Flask",
+          "software development",
+          "scripting"
         ]
       },
       {
@@ -52,10 +52,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "API development",
+          "Flask",
+          "Django",
+          "REST APIs",
           "web frameworks",
-          "RESTful services",
-          "Python web frameworks"
+          "Python web development"
         ]
       },
       {
@@ -64,10 +65,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "lightweight web frameworks",
-          "API development",
-          "Python web development",
-          "REST APIs"
+          "FastAPI",
+          "Django",
+          "REST APIs",
+          "web frameworks",
+          "Python web development"
         ]
       },
       {
@@ -76,9 +78,10 @@
         "category": "data",
         "weight": 3,
         "related_concepts": [
+          "PostgreSQL",
+          "MySQL",
+          "database queries",
           "relational databases",
-          "query optimization",
-          "database management",
           "data modeling"
         ]
       },
@@ -88,10 +91,11 @@
         "category": "data",
         "weight": 3,
         "related_concepts": [
+          "SQL",
+          "MySQL",
           "relational databases",
-          "postgres",
-          "database administration",
-          "SQL databases"
+          "database management",
+          "pgAdmin"
         ]
       },
       {
@@ -101,9 +105,10 @@
         "weight": 1,
         "related_concepts": [
           "containerization",
-          "containers",
-          "Dockerfiles",
-          "container deployment"
+          "Kubernetes",
+          "Docker Compose",
+          "microservices",
+          "deployment"
         ]
       },
       {
@@ -113,9 +118,10 @@
         "weight": 1,
         "related_concepts": [
           "container orchestration",
-          "K8s",
+          "Docker",
+          "Helm",
           "cluster management",
-          "cloud infrastructure"
+          "deployments"
         ]
       }
     ]

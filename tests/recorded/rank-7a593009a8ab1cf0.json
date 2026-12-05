@@ -1,0 +1,312 @@
+{
+  "stage": "rank",
+  "input_hash": "7a593009a8ab1cf0",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.6,
+        "reason": "Provides a formal computer science degree and foundational coursework."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.5,
+        "reason": "Shows practical software engineering fundamentals and backend development with Python."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "Demonstrates general technical support and communication, but lacks advanced ML or software engineering depth."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.4,
+        "reason": "Shows full-stack project building and basic product mindset, though without applied AI."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.5,
+        "reason": "Involves Python scripting and data handling using Pandas."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.5,
+        "reason": "Shows Python programming, database tracking, and scoring logic."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.4,
+        "reason": "Collaborative project experience, but not directly related to AI or ML.",
+        "impact": "scale"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.6,
+        "reason": "Demonstrates API development and translation of business needs into technical solutions.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.5,
+        "reason": "Shows software engineering testing fundamentals and reliability practices.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.3,
+        "reason": "Routine bug fixing with limited direct relevance to the AI role.",
+        "impact": "other"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Shows customer-facing communication and ticket resolution volume.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.3,
+        "reason": "Demonstrates technical documentation and communication for non-technical users.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.4,
+        "reason": "Shows full-stack web application development and user adoption.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.3,
+        "reason": "Database schema design for a web application.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.5,
+        "reason": "Uses Python and Pandas for data processing and anomaly detection.",
+        "impact": "reliability"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.4,
+        "reason": "Containerizes a background job using Docker for scheduled execution.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.5,
+        "reason": "Implements scoring logic and data persistence in Python.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.4,
+        "reason": "Adds unit tests for code correctness and scoring logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a concise overview highlighting the candidate's Python and software engineering background."
+      },
+      {
+        "section": "skills",
+        "reason": "Directly highlights technical skills such as Python and frameworks like FastAPI and Flask."
+      },
+      {
+        "section": "experience",
+        "reason": "Shows professional software engineering experience, backend APIs, and testing."
+      },
+      {
+        "section": "projects",
+        "reason": "Highlights relevant Python scripting, data processing, and application development projects."
+      },
+      {
+        "section": "education",
+        "reason": "Provides academic background and computer science degree information."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "The candidate has a solid foundation in Python and backend development through internships and projects, which aligns well with an entry-level technical role.",
+    "coverage": [
+      {
+        "requirement": "Bachelor's, Master's or Engineering degree",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "reason": "The candidate has completed a Bachelor of Science in Computer Science.",
+        "evidence": [
+          {
+            "fact_id": "edu-state-u-1",
+            "score": 1,
+            "reason": "Shows completion of a university-level capstone project."
+          }
+        ]
+      },
+      {
+        "requirement": "Solid programming skills (Python preferred)",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "The candidate demonstrates Python coding in multiple projects and internships.",
+        "evidence": [
+          {
+            "fact_id": "datawatch-1",
+            "score": 2,
+            "reason": "Shows Python scripting for data processing."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 2,
+            "reason": "Demonstrates Python logic implementation and data persistence."
+          }
+        ]
+      },
+      {
+        "requirement": "Theoretical knowledge of machine learning, NLP and LLMs",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "The profile contains no evidence of ML, NLP, or LLM coursework or projects.",
+        "evidence": []
+      },
+      {
+        "requirement": "Exposure to AI agent development, LLMs or machine learning",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of AI or LLM work in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "LLM APIs and agent frameworks (e.g., LangGraph, LangChain)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of agent frameworks or LLM APIs.",
+        "evidence": []
+      },
+      {
+        "requirement": "tool calling",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of tool or function calling.",
+        "evidence": []
+      },
+      {
+        "requirement": "RAG",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of retrieval-augmented generation or vector databases.",
+        "evidence": []
+      },
+      {
+        "requirement": "context engineering",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No mention of prompt design or context engineering.",
+        "evidence": []
+      },
+      {
+        "requirement": "ML libraries",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Uses Pandas for data handling, but no core ML libraries like PyTorch or Scikit-learn.",
+        "evidence": []
+      },
+      {
+        "requirement": "APIs",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built REST endpoints during the software engineering internship.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Directly built REST endpoints for an internal service."
+          }
+        ]
+      },
+      {
+        "requirement": "cloud platforms",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Uses Docker for containerization but does not mention cloud platforms like AWS or GCP.",
+        "evidence": []
+      },
+      {
+        "requirement": "optimization or constraint programming",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of optimization or operations research methods.",
+        "evidence": []
+      },
+      {
+        "requirement": "Ability to understand business needs and translate them into clear, structured technical solutions",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Translated inventory lookup needs into an efficient REST service.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 2,
+            "reason": "Built endpoints that directly solved a business inventory bottleneck."
+          }
+        ]
+      },
+      {
+        "requirement": "Ability to explain technical concepts, trade-offs and results clearly to non-technical stakeholders",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "reason": "Wrote step-by-step guides for non-technical users.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-2",
+            "score": 2,
+            "reason": "Created simple guides to help users troubleshoot technical issues."
+          }
+        ]
+      },
+      {
+        "requirement": "Product mindset",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Built an application used by classmates during a semester.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 2,
+            "reason": "Created a usable web app adopted by real users in an academic setting."
+          }
+        ]
+      },
+      {
+        "requirement": "Fluent in English (spoken and written)",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "reason": "Demonstrated through technical writing and support ticket documentation.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-2",
+            "score": 1,
+            "reason": "Writing step-by-step guides implies strong written communication skills."
+          }
+        ]
+      }
+    ]
+  }
+}

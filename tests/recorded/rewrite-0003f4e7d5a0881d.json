@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "input_hash": "b429ba80f98dd667",
+  "input_hash": "0003f4e7d5a0881d",
   "response": {
     "bullets": [
       {
@@ -9,14 +9,6 @@
           "campus-it-1"
         ],
         "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-2"
-        ],
-        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
         "bold_phrases": []
       },
       {
@@ -78,17 +70,17 @@
       {
         "entry_id": "quizbot",
         "fact_ids": [
-          "quizbot-1"
+          "quizbot-2"
         ],
-        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
+        "text": "Added unit tests for the scoring logic.",
         "bold_phrases": []
       },
       {
         "entry_id": "quizbot",
         "fact_ids": [
-          "quizbot-2"
+          "quizbot-1"
         ],
-        "text": "Added unit tests for the scoring logic.",
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       },
       {

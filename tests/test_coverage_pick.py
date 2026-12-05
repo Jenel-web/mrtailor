@@ -104,19 +104,16 @@ def test_a_repeated_skill_is_penalised():
     assert pick_order(facts, cov, covers, CFG, {}) == ["a", "c", "b"]
 
 
-def test_a_real_metric_gets_a_small_bonus_but_a_bracketed_number_does_not():
+def test_a_real_metric_breaks_ties_but_a_bracketed_number_does_not():
     assert has_real_metric(fact("a", result="Cut time by 40%."))
     assert not has_real_metric(fact("a", result="Cut time by [15] minutes."))
     assert not has_real_metric(fact("a"))
     cov = one_req([])
     facts = [("e", fact("a")), ("e", fact("b", result="Served 25 users.")), ("e", fact("c"))]
-    assert pick_order(facts, cov, {}, CFG, {}) == ["b", "a", "c"]
-    assert (
-        CFG.selection.metric_bonus < CFG.coverage.preferred_weight
-    )  # coverage always outweighs it
+    assert pick_order(facts, cov, {}, CFG, {}) == ["b", "a", "c"]  # a number breaks the tie
 
 
-def test_coverage_outweighs_the_metric_bonus():
+def test_relevance_outweighs_a_real_number():
     cov = one_req(["a"])
     covers = {"a": {0: "model"}}
     facts = [("e", fact("b", result="Served 25 users.")), ("e", fact("a"))]

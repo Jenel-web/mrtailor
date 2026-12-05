@@ -1,137 +1,137 @@
 {
   "stage": "rank",
-  "input_hash": "d7373c1741ff4def",
+  "input_hash": "3620358aad523ab8",
   "response": {
     "entries": [
       {
         "id": "edu-state-u",
-        "score": 0.8,
-        "reason": "Provides the required Bachelor's degree in Computer Science."
+        "score": 0.85,
+        "reason": "Provides a Bachelor's degree in Computer Science, aligning well with education requirements."
       },
       {
         "id": "acme-intern",
-        "score": 0.9,
-        "reason": "Directly provides relevant internship experience, Python development, and testing."
+        "score": 0.95,
+        "reason": "Directly demonstrates Python backend development, REST API design, and automated testing."
       },
       {
         "id": "campus-it",
         "score": 0.4,
-        "reason": "Shows communication and support experience, though less technical."
+        "reason": "Provides general IT support and communication experience, though lower technical relevance."
       },
       {
         "id": "taskboard",
         "score": 0.8,
-        "reason": "Demonstrates React JS and full-stack development relevant to the role."
+        "reason": "Shows full-stack React and backend development experience."
       },
       {
         "id": "datawatch",
-        "score": 0.7,
-        "reason": "Shows Python scripting and scheduled task automation."
+        "score": 0.75,
+        "reason": "Demonstrates Python scripting and data handling."
       },
       {
         "id": "quizbot",
-        "score": 0.6,
-        "reason": "Demonstrates Python scripting and unit testing."
+        "score": 0.7,
+        "reason": "Shows Python application development and testing practices."
       }
     ],
     "facts": [
       {
         "id": "edu-state-u-1",
         "score": 0.6,
-        "reason": "Shows teamwork and software engineering project work.",
-        "impact": "scale"
+        "reason": "Team collaboration project building a course scheduling tool.",
+        "impact": "outcome"
       },
       {
         "id": "acme-intern-1",
-        "score": 0.9,
-        "reason": "Directly demonstrates Python backend API development.",
+        "score": 0.95,
+        "reason": "Built REST endpoints using Python/FastAPI for an internal service.",
         "impact": "outcome"
       },
       {
         "id": "acme-intern-2",
         "score": 0.9,
-        "reason": "Shows automated testing experience and quality improvement.",
+        "reason": "Wrote automated tests and raised test coverage significantly.",
         "impact": "reliability"
       },
       {
         "id": "acme-intern-3",
         "score": 0.5,
-        "reason": "Shows bug fixing and maintenance tasks.",
+        "reason": "Fixed bugs reported by support team.",
         "impact": "reliability"
       },
       {
         "id": "campus-it-1",
         "score": 0.4,
-        "reason": "Demonstrates communication with students and staff.",
+        "reason": "Handled weekly tickets demonstrating verbal and written communication.",
         "impact": "scale"
       },
       {
         "id": "campus-it-2",
         "score": 0.4,
-        "reason": "Shows technical writing and guide creation.",
+        "reason": "Wrote step-by-step documentation guides.",
         "impact": "other"
       },
       {
         "id": "taskboard-1",
-        "score": 0.9,
-        "reason": "Demonstrates React JS frontend development and user usage.",
+        "score": 0.85,
+        "reason": "Built a React web app used by classmates.",
         "impact": "scale"
       },
       {
         "id": "taskboard-2",
         "score": 0.7,
-        "reason": "Shows database schema design.",
+        "reason": "Designed database schema for application.",
         "impact": "other"
       },
       {
         "id": "datawatch-1",
-        "score": 0.8,
-        "reason": "Demonstrates Python scripting and data processing.",
+        "score": 0.75,
+        "reason": "Wrote a Python job to download and process data.",
         "impact": "other"
       },
       {
         "id": "datawatch-2",
         "score": 0.6,
-        "reason": "Shows containerization and scheduled job automation.",
+        "reason": "Packaged job in Docker to run on schedule.",
         "impact": "reliability"
       },
       {
         "id": "quizbot-1",
         "score": 0.7,
-        "reason": "Shows Python programming and data persistence.",
+        "reason": "Created a Python command-line quiz application.",
         "impact": "scale"
       },
       {
         "id": "quizbot-2",
         "score": 0.8,
-        "reason": "Demonstrates unit testing for application logic.",
+        "reason": "Added unit tests for scoring logic.",
         "impact": "reliability"
       }
     ],
     "section_order": [
       {
         "section": "summary",
-        "reason": "Provides a strong overview of Python and React experience aligning with the role."
+        "reason": "Provides a quick overview of the candidate's Python and development background."
       },
       {
         "section": "skills",
-        "reason": "Highlights technical capabilities upfront for quick recruiter evaluation."
+        "reason": "Highlights relevant technical proficiencies immediately to the recruiter."
       },
       {
         "section": "experience",
-        "reason": "Shows relevant software engineering internship and practical work history."
+        "reason": "Demonstrates professional software engineering experience and API development."
       },
       {
         "section": "projects",
-        "reason": "Demonstrates hands-on application development using required technologies like React and Python."
+        "reason": "Showcases practical application of React, Python, and testing skills."
       },
       {
         "section": "education",
-        "reason": "Provides formal degree and academic background."
+        "reason": "Confirms formal academic background in Computer Science."
       }
     ],
     "include_summary": true,
-    "summary_reason": "Candidate has solid Python and React experience from internships and projects that directly match the role requirements.",
+    "summary_reason": "Candidate has solid foundational experience in Python, API development, and testing from internships and projects, aligning well with the software engineer role.",
     "coverage": [
       {
         "requirement": "Bachelor's Degree or equivalent",
@@ -144,22 +144,7 @@
           {
             "fact_id": "edu-state-u-1",
             "score": 2,
-            "reason": "Indicates completion of undergraduate education culminating in a capstone."
-          }
-        ]
-      },
-      {
-        "requirement": "School required or voluntary internship",
-        "covered": true,
-        "fact_ids": [
-          "acme-intern-1"
-        ],
-        "reason": "Candidate completed a software engineering internship.",
-        "evidence": [
-          {
-            "fact_id": "acme-intern-1",
-            "score": 3,
-            "reason": "Directly demonstrates experience gained during a software engineering intern role."
+            "reason": "Shows participation in a capstone project as part of a Computer Science degree program."
           }
         ]
       },
@@ -167,7 +152,7 @@
         "requirement": "Java",
         "covered": false,
         "fact_ids": [],
-        "reason": "No Java experience is listed in the profile facts.",
+        "reason": "No evidence of Java experience in the profile.",
         "evidence": []
       },
       {
@@ -178,22 +163,22 @@
           "datawatch-1",
           "quizbot-1"
         ],
-        "reason": "Multiple projects and internship tasks utilize Python.",
+        "reason": "Candidate has multiple Python development facts.",
         "evidence": [
           {
             "fact_id": "acme-intern-1",
             "score": 3,
-            "reason": "Built endpoints using FastAPI which is Python-based."
+            "reason": "Used Python and FastAPI to build REST endpoints."
           },
           {
             "fact_id": "datawatch-1",
             "score": 3,
-            "reason": "Explicitly wrote a Python data job."
+            "reason": "Wrote a Python job for data processing."
           },
           {
             "fact_id": "quizbot-1",
             "score": 3,
-            "reason": "Created a command-line application in Python."
+            "reason": "Created a Python command-line quiz application."
           }
         ]
       },
@@ -201,7 +186,7 @@
         "requirement": "Spring Boot",
         "covered": false,
         "fact_ids": [],
-        "reason": "No Spring Boot experience is present in the profile.",
+        "reason": "No Spring Boot experience listed.",
         "evidence": []
       },
       {
@@ -210,12 +195,12 @@
         "fact_ids": [
           "taskboard-1"
         ],
-        "reason": "Candidate built a web application using React.",
+        "reason": "Built a React web app.",
         "evidence": [
           {
             "fact_id": "taskboard-1",
             "score": 3,
-            "reason": "Directly mentions building a web app with React."
+            "reason": "Built a kanban web app using React."
           }
         ]
       },
@@ -226,17 +211,17 @@
           "acme-intern-2",
           "quizbot-2"
         ],
-        "reason": "Candidate wrote automated tests and unit tests.",
+        "reason": "Wrote automated tests and unit tests.",
         "evidence": [
           {
             "fact_id": "acme-intern-2",
             "score": 3,
-            "reason": "Directly mentions writing automated tests for the order API."
+            "reason": "Wrote automated tests for order API and raised test coverage."
           },
           {
             "fact_id": "quizbot-2",
             "score": 3,
-            "reason": "Mentions adding unit tests for scoring logic."
+            "reason": "Added unit tests for scoring logic."
           }
         ]
       },
@@ -244,21 +229,21 @@
         "requirement": "Bash",
         "covered": false,
         "fact_ids": [],
-        "reason": "No explicit Bash or shell scripting experience is mentioned.",
+        "reason": "Bash is not explicitly mentioned.",
         "evidence": []
       },
       {
         "requirement": "PowerShell",
         "covered": false,
         "fact_ids": [],
-        "reason": "No PowerShell experience is present in the profile.",
+        "reason": "PowerShell is not mentioned.",
         "evidence": []
       },
       {
         "requirement": "DataBricks on Azure",
         "covered": false,
         "fact_ids": [],
-        "reason": "No DataBricks or Azure experience is listed.",
+        "reason": "No experience with DataBricks or Azure.",
         "evidence": []
       },
       {
@@ -268,17 +253,17 @@
           "campus-it-1",
           "campus-it-2"
         ],
-        "reason": "Help desk support and guide writing demonstrate communication skills.",
+        "reason": "Demonstrated through support tickets and step-by-step guides.",
         "evidence": [
           {
             "fact_id": "campus-it-1",
             "score": 2,
-            "reason": "Resolving walk-in and phone tickets shows verbal communication."
+            "reason": "Resolved tickets for students and staff, showing verbal communication."
           },
           {
             "fact_id": "campus-it-2",
             "score": 2,
-            "reason": "Writing step-by-step guides demonstrates written communication."
+            "reason": "Wrote step-by-step guides, showing written communication."
           }
         ]
       }

@@ -1,0 +1,334 @@
+{
+  "stage": "rank",
+  "input_hash": "36e6112bf3f71122",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.4,
+        "reason": "Shows a relevant B.S. in Computer Science background."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.7,
+        "reason": "Relevant software engineering internship involving backend API development and testing."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "Provides basic IT support experience, loosely related to customer issues."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.5,
+        "reason": "Full-stack project demonstrating database schema design and web app development."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.4,
+        "reason": "Backend data processing project using Python and Docker."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.3,
+        "reason": "Personal project demonstrating command-line tool design and basic unit testing."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.4,
+        "reason": "Team project for a course scheduling tool.",
+        "impact": "scale"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.7,
+        "reason": "Built REST endpoints for an inventory service.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.6,
+        "reason": "Wrote automated tests raising test coverage.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.5,
+        "reason": "Fixed bugs reported by the support team.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Resolved tickets for students and staff.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.2,
+        "reason": "Wrote guides for common Wi-Fi and account problems.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.5,
+        "reason": "Built a kanban web app used by classmates.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.5,
+        "reason": "Designed the database schema for boards and cards.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.4,
+        "reason": "Wrote a Python job that downloads public transit data.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.4,
+        "reason": "Packaged the job in Docker for scheduled runs.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.3,
+        "reason": "Created a flashcard quiz tracking scores.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.4,
+        "reason": "Added unit tests for scoring logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "skills",
+        "reason": "Highlights relevant technical skills first."
+      },
+      {
+        "section": "experience",
+        "reason": "Shows professional software engineering background."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates practical development projects."
+      },
+      {
+        "section": "education",
+        "reason": "Provides academic background at the end."
+      }
+    ],
+    "include_summary": false,
+    "summary_reason": "Candidate lacks sufficient professional alignment for a Senior Service Lead summary.",
+    "coverage": [
+      {
+        "requirement": "Java programming language",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Java experience present in profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "Spring Boot framework",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Spring Boot experience present in profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "RESTful API design principles",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Directly built REST endpoints.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Directly built REST endpoints for an inventory service."
+          }
+        ]
+      },
+      {
+        "requirement": "MongoDB or other NoSQL databases",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-2"
+        ],
+        "reason": "Designed database schema.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-2",
+            "score": 1,
+            "reason": "Designed SQLite schema, loosely related to database persistence."
+          }
+        ]
+      },
+      {
+        "requirement": "Git version control and branching strategies",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Git is listed as a skill.",
+        "evidence": []
+      },
+      {
+        "requirement": "Unit testing frameworks (JUnit, Mockito)",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-2",
+          "quizbot-2"
+        ],
+        "reason": "Wrote automated tests and unit tests using Pytest.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-2",
+            "score": 2,
+            "reason": "Wrote automated tests using Pytest."
+          },
+          {
+            "fact_id": "quizbot-2",
+            "score": 2,
+            "reason": "Added unit tests for scoring logic."
+          }
+        ]
+      },
+      {
+        "requirement": "Integration testing (Testcontainers)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No integration testing or Testcontainers experience found.",
+        "evidence": []
+      },
+      {
+        "requirement": "Microservices architecture and distributed systems concepts",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No microservices or distributed systems experience shown.",
+        "evidence": []
+      },
+      {
+        "requirement": "SOLID principles, Object-Oriented Design, and GRASP patterns",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No specific mentions of SOLID or architectural patterns.",
+        "evidence": []
+      },
+      {
+        "requirement": "Event-driven architecture using Apache Kafka",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Apache Kafka experience present.",
+        "evidence": []
+      },
+      {
+        "requirement": "Customer-facing roles or stakeholder management",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "reason": "Handled support tickets for users.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-1",
+            "score": 2,
+            "reason": "Resolved tickets for students and staff."
+          }
+        ]
+      },
+      {
+        "requirement": "Incident management and problem resolution",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-3",
+          "campus-it-1"
+        ],
+        "reason": "Fixed bugs and resolved support tickets.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-3",
+            "score": 2,
+            "reason": "Fixed bugs reported by support team."
+          },
+          {
+            "fact_id": "campus-it-1",
+            "score": 1,
+            "reason": "Resolved tickets, related to troubleshooting."
+          }
+        ]
+      },
+      {
+        "requirement": "Kubernetes and container orchestration",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-2"
+        ],
+        "reason": "Packaged applications in Docker.",
+        "evidence": [
+          {
+            "fact_id": "datawatch-2",
+            "score": 1,
+            "reason": "Packaged job in Docker, loosely related to containerization."
+          }
+        ]
+      },
+      {
+        "requirement": "CI/CD pipelines using GitHub Actions",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No CI/CD pipeline or GitHub Actions experience listed.",
+        "evidence": []
+      },
+      {
+        "requirement": "AWS services (EKS, S3)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No AWS experience present.",
+        "evidence": []
+      },
+      {
+        "requirement": "OpenSearch or other search technologies",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No search technologies present.",
+        "evidence": []
+      },
+      {
+        "requirement": "Logging and observability tools (Kibana, Grafana)",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No observability tools present.",
+        "evidence": []
+      },
+      {
+        "requirement": "Infrastructure-as-Code concepts",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Infrastructure-as-Code experience present.",
+        "evidence": []
+      },
+      {
+        "requirement": "ArgoCD for GitOps deployments",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No ArgoCD or GitOps experience present.",
+        "evidence": []
+      },
+      {
+        "requirement": "Previous service lead or team lead experience",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No leadership experience present.",
+        "evidence": []
+      }
+    ]
+  }
+}

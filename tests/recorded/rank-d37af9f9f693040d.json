@@ -1,0 +1,223 @@
+{
+  "stage": "rank",
+  "input_hash": "d37af9f9f693040d",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.9,
+        "reason": "Directly matches the educational requirement with a B.S. in Computer Science."
+      },
+      {
+        "id": "acme-intern",
+        "score": 1.0,
+        "reason": "Highly relevant software engineering internship involving backend development and APIs."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.5,
+        "reason": "Demonstrates communication and support skills, relevant for team collaboration."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.8,
+        "reason": "Strong full-stack project showing application building and database design."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.7,
+        "reason": "Shows practical Python scripting and data processing capabilities."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.7,
+        "reason": "Demonstrates programming, testing, and application logic."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.8,
+        "reason": "Shows teamwork and software development experience.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 1.0,
+        "reason": "Direct evidence of building efficient APIs and services.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 1.0,
+        "reason": "Shows commitment to automated testing and code quality.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.7,
+        "reason": "Demonstrates maintenance and support of applications.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.5,
+        "reason": "Highlights communication and customer-facing support.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.5,
+        "reason": "Shows written communication through guides and documentation.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.8,
+        "reason": "Builds and deploys a web application used by peers.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.8,
+        "reason": "Demonstrates database schema design fundamentals.",
+        "impact": "reliability"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.7,
+        "reason": "Shows data processing and logic implementation.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.7,
+        "reason": "Demonstrates deployment and scheduling tools.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.7,
+        "reason": "Shows command-line programming and data storage.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.8,
+        "reason": "Highlights automated testing for business logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a quick overview of qualifications aligned with the internship."
+      },
+      {
+        "section": "education",
+        "reason": "Meets the essential degree requirement for the role."
+      },
+      {
+        "section": "experience",
+        "reason": "Highlights direct professional software engineering background."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates hands-on coding and application building ability."
+      },
+      {
+        "section": "skills",
+        "reason": "Summarizes technical proficiencies in languages and tools."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Computer Science student with internship experience in backend development, API creation, and automated testing, well-equipped for a software developer intern role.",
+    "coverage": [
+      {
+        "requirement": "BS in Computer Science/Mathematics/Physics/Data Science",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "reason": "The profile lists a B.S. in Computer Science.",
+        "evidence": [
+          {
+            "fact_id": "edu-state-u-1",
+            "score": 3,
+            "reason": "Indicates completion of CS studies via capstone team project."
+          }
+        ]
+      },
+      {
+        "requirement": "Good programming skills",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-1"
+        ],
+        "reason": "Multiple entries demonstrate robust programming and application building skills.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built production REST endpoints using FastAPI and PostgreSQL."
+          },
+          {
+            "fact_id": "taskboard-1",
+            "score": 3,
+            "reason": "Developed a full-stack web application with React and Flask."
+          }
+        ]
+      },
+      {
+        "requirement": "critical thinking skills",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-2",
+          "quizbot-2"
+        ],
+        "reason": "Demonstrates problem-solving through database schema design and unit testing logic.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-2",
+            "score": 2,
+            "reason": "Designed the SQLite schema showing structural problem solving."
+          },
+          {
+            "fact_id": "quizbot-2",
+            "score": 2,
+            "reason": "Added unit tests for scoring logic, reflecting analytical reasoning."
+          }
+        ]
+      },
+      {
+        "requirement": "Good communication skills",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1",
+          "campus-it-2"
+        ],
+        "reason": "Help desk experience directly provides evidence of oral and written communication.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-1",
+            "score": 2,
+            "reason": "Resolved tickets for students and staff, showing oral communication."
+          },
+          {
+            "fact_id": "campus-it-2",
+            "score": 2,
+            "reason": "Wrote step-by-step guides showing written communication."
+          }
+        ]
+      },
+      {
+        "requirement": "Willing to complete a 500 hour internship",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No explicit mention of a 500-hour commitment in the profile facts.",
+        "evidence": []
+      }
+    ]
+  }
+}
