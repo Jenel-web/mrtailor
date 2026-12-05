@@ -43,7 +43,7 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel, store=None) -> RunResult`; `StageError(stage, cause, jd_text, run_dir)`, `PipelineCancelled(before)`, `STEP_NAMES` | stage order, state passing, run log writes, building the fit pool from the rewrite |
 | `app/runs.py` | `RunStore(runs_dir).create() -> run_id` / `.save(name, obj)` / `.load(run_id) -> RunResult` | folder layout `output/runs/<YYYYmmdd-HHMMSS>/` (suffix `-2`, `-3` on collision) |
 | `app/cli.py` | `python -m app.cli run <jd.txt> [--profile PATH] [--replay \| --record]` | argument parsing, printing |
-| `app/review/session.py` | `ReviewSession.from_run(run)`; `.accept/.edit/.swap/.remove/.undo(id)`; `.state()`; `.preview()`; `.export(confirm)` | decision history, re-fit after each action, export naming |
+| `app/review/session.py` | `ReviewSession.from_run(run, profile=None, cfg=None)`; `.accept(id)/.edit(id, text)/.swap(id, alternative_id)/.remove(id)` each return `ActionResult`; `.alternatives(id)`; `.undo()` (no id, walks back one action); `.state()`; `.preview()`; `.decisions`; `.export(confirm)` (T11) | decision history, re-fit after each action, export naming |
 | `app/web/` | FastAPI routers and Jinja templates only | HTTP details |
 
 Each module owns its tests in `tests/`, mirroring the module name.

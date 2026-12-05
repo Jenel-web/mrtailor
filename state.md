@@ -26,7 +26,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T07 | `rank` stage and code-based selection | backend | T02, T06 | DONE | 2026-12-03 | claude-t07 |
 | T08 | `rewrite` stage and privacy check | backend | T02, T05, T06, T07 | DONE (live unverified) | 2026-12-04 | claude-t08 |
 | T09 | Pipeline orchestrator, run log, 5 fixture JDs | backend | T04, T05, T07, T08 | DONE (live unverified) | 2026-12-04 | claude-t09 |
-| T10 | Review session: actions, undo, re-fit | backend | T04, T09 | TODO | | |
+| T10 | Review session: actions, undo, re-fit | backend | T04, T09 | DONE | 2026-12-05 | claude-t10 |
 | T11 | Export, confirmation data, `_DRAFT`, decisions log | backend | T10 | TODO | | |
 | T12 | Web API: start run, progress, cancel, review and preview endpoints | backend | T10, T11 | TODO | | |
 | T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01 | TODO | | |
@@ -401,6 +401,30 @@ Untested: live Gemini, and your real profile's fill.
 - `status: active` with a past end date is still treated as current for tense; consider rejecting or ignoring that combination.
 - Some tests leave run folders holding only `jd.txt` in the real `output/runs` (two appeared during the F8 checks); find which test does not use a tmp runs dir.
 - `assert_clean` takes `run.fill` and `run.pages` from the run object; only the page count is cross-checked against the PDF. A direct PDF fill measurement would be stronger.
+
+### T10 - Review session: actions, undo, re-fit
+Status: DONE (2026-12-05), tag claude-t10. No live Gemini needed (session makes no model call).
+
+Decisions (user answers): swap alternatives = same-entry pool bullets not on the page (already rewritten and validated) plus the entry's unused facts as plain fact text (`<fact-id>-raw`, did then result); signature `from_run(run, profile=None, cfg=None)` (loads config and profile when omitted) and `undo()` takes no id; after each action the summary is re-checked with `check_summary` against the new page and dropped (with a message) if unsupported, undo brings it back.
+
+What changed: `app/review/session.py` (`ReviewSession`: `accept/edit/swap/remove` return `ActionResult`, `alternatives(id)`, `undo()`, `state()`, `preview()`, `decisions`, `overflows`; `ReviewError`); review models at the end of `app/models.py` (`ReviewState`, `ReviewBullet`, `Alternative`, `ActionResult`, `Decision`, ...); PLAN.md module map; `tests/test_review.py` (35 tests, real Chromium, scripted run).
+How it works: edits go into the fit pool and the page together, then `fit()` runs (also for accept). Removed or swapped-out bullets leave the pool so fit cannot bring them back; an entry left with no bullets leaves the page (not education). `state()` re-validates every pool bullet each call, so a number or tool typed by hand gets NOT_IN_SOURCE. Edits containing the placeholder text are refused (`ReviewError`). Undo restores a full snapshot (pool, page, fill, warnings, statuses, summary); the decisions list only grows (an undo is logged with `undone` = the decision it reversed). UNCOVERED warning is recomputed after each action. "accepted" count = bullets the user handled (accepted, edited or swapped in).
+Notes for next agent (T11): export must refuse while `overflows`; `_DRAFT` when any `UNCONFIRMED_NUMBER` flag exists in `state()` (bullet flags are in `state().sections`, not `run.rewrite.report`); `session.decisions` is in memory only, T11 writes `decisions.json`. `from_run` does not read the run folder's PDF; `preview()` renders on demand. The fit loop may add bullets back after a remove if the page drops under 95%; this is reported in `ActionResult.messages`.
+Known limits: a lowercase month or unknown lowercase tool typed by hand can pass the validator (existing validator limit); a raw fact swapped in is not reworded, so it often carries BAD_FORMAT/NO_METRIC flags; swaps stay inside one entry; undo does not roll back the diff text of a swapped-in raw bullet (harmless).
+
+#### Agent results (T10)
+- ticket-gatekeeper: STOP with 4 questions; the user answered swap source, signature and summary behavior.
+- truthfulness-auditor: one FAIL (an edit could write `[ADD METRIC]`), fixed (edit refuses it, raw facts with it are not offered) and tested; everything else PASS (numbers, tools, swap sources, summary drop, flags kept).
+- layout-fit-verifier: not run, no template, render, fit or config page change. privacy-and-config-auditor: not run, no prompt, LLM or config change.
+
+#### Manual test notes (T10)
+Scenario: before, a finished run was a PDF you could not adjust. Now code can open the run, remove a bullet, edit one, swap in another, undo, and the page is re-fitted each time.
+1. Make a run: `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.sample.json --replay`; note the run id in `output/runs/`.
+2. `python -W ignore -c "from app.config import load_config; from app.profile import load_profile; from app.runs import RunStore; from app.review import ReviewSession; c=load_config(); p=load_profile('fixtures/profile.sample.json',c); r=RunStore(c.paths.runs_dir).load('<RUN_ID>'); s=ReviewSession.from_run(r,p,c); b=s.state().sections[0].entries[0].bullets[0]; print(b.text, b.flags); print(s.edit(b.id,'Served 9876 customers daily.')); print(s.state().sections[0].entries[0].bullets[0].flags); s.undo(); print(s.state().counts, len(s.decisions))"`. Expect the edit's bullet flagged NOT_IN_SOURCE (danger), then after undo the original text and 2 decisions.
+Edge cases: (a) `s.edit(id,'Built [ADD METRIC] x.')` raises ReviewError; (b) paste a 40x repeated sentence as an edit: the result lists what fit dropped and the page stays 1; (c) `s.alternatives(id)` lists same-entry bullets or raw facts, nothing else.
+Reset: delete `output/runs/*` (keep `.gitkeep`).
+Untested by hand: the review screen (T15+), real Gemini output going through the session, your real profile.
+
 
 ## G-series (user request 2026-12-05): ledger
 Same rules as the F tickets: one at a time, tests and a commit per ticket. Details in `PLAN.md` (last section).

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class _Strict(BaseModel):
@@ -100,6 +100,20 @@ class Profile(_Strict):
     projects: list[Project] = []
 
 
+ROLE_TYPES = ("ai_ml", "software_engineering", "qa", "data", "other")
+
+
+class Requirement(_Strict):
+    """One thing the job asks for, with the concepts a recruiter would accept as evidence of it.
+    `related_concepts` are for matching and ranking only; they are never resume text."""
+
+    text: str
+    kind: Literal["required", "preferred"]
+    category: str = "general"  # for example ML/LLM, backend, QA, communication
+    weight: int = Field(default=2, ge=1, le=3)
+    related_concepts: list[str] = []
+
+
 class ParsedJD(_Strict):
     role: str
     company: str | None = None
@@ -108,6 +122,16 @@ class ParsedJD(_Strict):
     preferred_skills: list[str]
     keywords: list[str]
     responsibilities: list[str]
+    role_type: Literal["ai_ml", "software_engineering", "qa", "data", "other"] = "other"
+    requirements: list[Requirement] = []
+
+    def for_writing(self) -> dict:
+        """The JD as the writing stages may see it: no related concepts, which are matching
+        hints only and must never turn into resume words."""
+        data = self.model_dump(exclude_none=True)
+        for r in data.get("requirements", []):
+            r.pop("related_concepts", None)
+        return data
 
 
 class ScoreItem(_Strict):
