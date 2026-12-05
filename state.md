@@ -407,10 +407,23 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 
 | # | Ticket | Status | Date |
 |---|---|---|---|
-| G1 | Bold prints as real bold, never asterisks | TODO | |
+| G1 | Bold prints as real bold, never asterisks | DONE (live unverified) | 2026-12-05 |
 | G2 | Parse the JD by meaning | TODO | |
 | G3 | Judge facts against concepts | TODO | |
 | G4 | Relevance-first selection with role emphasis | TODO | |
 | G5 | JD-named language first | TODO | |
 | G6 | One clear sentence, honest verb | TODO | |
 | G7 | Regression fixtures for three job types | TODO | |
+
+### G1 - Bold prints as real bold, never asterisks
+Status: DONE (live unverified), 2026-12-05.
+Cause: the rewrite prompt's example bullet had `**...**` inside the text; Gemini copied it, the renderer printed it.
+What changed: `models.plain_text()` (shared by validator and renderer); `rewrite._plain()` turns `**x**` into a bold phrase; the prompt example is plain and says text has no markup; `render._bullet_html` strips and bolds starred text; `validate()` reads text as printed (audit finding: `**1**0` is 10). Tests: `tests/test_no_asterisks.py` (9, includes the PDF text check); `test_wording` updated; rewrite recordings rebuilt with `python -W ignore -m tests.make_recordings`.
+Agents: layout-fit-verifier PASS (1 page, fonts, no `*` in PDF text; fill 77.7% with the existing UNDER_FILLED warning, small sample profile). truthfulness-auditor PASS on the model path; one gap (validator vs renderer disagree on split numbers) fixed and tested. privacy-and-config-auditor not run: no prompt data, LLM client, config or profile change (only the style example text). ticket-gatekeeper not run: the brief is in PLAN.md.
+Known limits: single `*` is never stripped; `session.edit` does not strip `**` itself but the validator and renderer both read it as printed.
+#### Manual test notes (G1)
+Scenario: before, a bullet read `Hosted ... for **100+ attendees** and ...` in the PDF. Now the numbers are bold with no asterisks.
+1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json` (needs your key) or on your own profile; open the PDF and look for `*`: none. Search the PDF text (Ctrl+F `*`).
+2. Edge: edit a bullet to contain `**5 teams**` through the review session; it prints bold, no asterisks. Edge: a starred number not in your facts gets NOT_IN_SOURCE.
+Reset: delete `output/runs/*`.
+Not verified by hand: live Gemini output (recordings are scripted).

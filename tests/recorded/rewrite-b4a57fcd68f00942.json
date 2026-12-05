@@ -1,14 +1,22 @@
 {
   "stage": "rewrite",
-  "input_hash": "5a20375bf9f349fb",
+  "input_hash": "b4a57fcd68f00942",
   "response": {
     "bullets": [
       {
-        "entry_id": "acme-intern",
+        "entry_id": "campus-it",
         "fact_ids": [
-          "acme-intern-1"
+          "campus-it-1"
         ],
-        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
+        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
         "bold_phrases": []
       },
       {
@@ -17,6 +25,14 @@
           "acme-intern-2"
         ],
         "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "acme-intern",
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
         "bold_phrases": []
       },
       {

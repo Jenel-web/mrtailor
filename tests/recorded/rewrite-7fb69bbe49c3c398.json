@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "input_hash": "c23118b39a278d07",
+  "input_hash": "7fb69bbe49c3c398",
   "response": {
     "bullets": [
       {
@@ -22,17 +22,17 @@
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-2"
+          "acme-intern-1"
         ],
-        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
+        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
         "bold_phrases": []
       },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-1"
+          "acme-intern-2"
         ],
-        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
@@ -46,17 +46,17 @@
       {
         "entry_id": "datawatch",
         "fact_ids": [
-          "datawatch-2"
+          "datawatch-1"
         ],
-        "text": "Packaged the job in Docker so it runs on a schedule.",
+        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
         "bold_phrases": []
       },
       {
         "entry_id": "datawatch",
         "fact_ids": [
-          "datawatch-1"
+          "datawatch-2"
         ],
-        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
+        "text": "Packaged the job in Docker so it runs on a schedule.",
         "bold_phrases": []
       },
       {
@@ -78,17 +78,17 @@
       {
         "entry_id": "quizbot",
         "fact_ids": [
-          "quizbot-1"
+          "quizbot-2"
         ],
-        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
+        "text": "Added unit tests for the scoring logic.",
         "bold_phrases": []
       },
       {
         "entry_id": "quizbot",
         "fact_ids": [
-          "quizbot-2"
+          "quizbot-1"
         ],
-        "text": "Added unit tests for the scoring logic.",
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       },
       {

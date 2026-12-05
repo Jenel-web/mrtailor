@@ -200,6 +200,12 @@ class RewriteSummary(_Strict):
     fact_ids: list[str]
 
 
+def plain_text(text: str) -> str:
+    """Resume text as it prints: markdown bold markers removed. The validator and the renderer
+    both read text through this, so they always see the same words and numbers."""
+    return text.replace("**", "")
+
+
 class Rewrite(_Strict):
     bullets: list[Bullet]
     summary: RewriteSummary | None = None

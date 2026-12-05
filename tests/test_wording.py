@@ -179,7 +179,8 @@ def test_the_prompt_teaches_the_target_style_and_forbids_placeholders_and_bad_ph
     llm = LLMClient(CFG, backend=backend, sleep=lambda s: None)
     rewrite(sel(), parsed_jd(), PROFILE, llm, CFG)
     p = backend.prompts[0]
-    assert "Monitored **100+ concurrent students** across 2 live exams" in p
+    assert "Monitored 100+ concurrent students across 2 live exams" in p
+    assert "*" not in p.split("JOB:")[0]  # G1: the example never teaches asterisks
     assert 'never write the phrases "as measured by", "by doing"' in p
     assert "WITHOUT a metric clause" in p
     assert "Never write a\n  placeholder such as [ADD METRIC]" in p

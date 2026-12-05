@@ -23,6 +23,7 @@ from app.models import (
     ResumeContent,
     ResumeEntry,
     ResumeSection,
+    plain_text,
 )
 
 __all__ = ["fit", "render", "summary_lines"]
@@ -75,11 +76,13 @@ _BRACKET_NUMBER = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
 
 def _bullet_html(bullet: ResumeBullet, cfg: Config, preview: bool) -> Markup:
     """Escape the text, bold up to N listed phrases (first occurrence), mark placeholders."""
-    text = str(escape(bullet.text))
+    # Never print markdown asterisks: **x** in the text means "bold x".
+    starred = [m.strip() for m in re.findall(r"\*\*(.+?)\*\*", bullet.text)]
+    text = str(escape(plain_text(bullet.text)))
     marks: list[tuple[int, int]] = []
     limit = cfg.content.max_bold_phrases_per_bullet
-    for phrase in bullet.bold_phrases[:limit]:
-        needle = str(escape(phrase))
+    for phrase in [*bullet.bold_phrases, *starred][:limit]:
+        needle = str(escape(phrase.replace("**", "")))
         idx = text.find(needle) if needle else -1
         if idx >= 0 and not any(a < idx + len(needle) and idx < b for a, b in marks):
             marks.append((idx, idx + len(needle)))

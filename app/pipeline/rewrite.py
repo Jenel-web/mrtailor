@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
 
 from app.config import Config
@@ -76,8 +77,8 @@ HARD RULES
 BULLET FORMAT
 - Say what was achieved, the result if the facts give a real one, and how it was done. This order
   is a guide for the content, not wording: never write the phrases {banned_phrases}.
-  Style to aim for: "Monitored **100+ concurrent students** across 2 live exams by delivering a
-  Chrome extension and live proctor dashboard."
+  Style to aim for: "Monitored 100+ concurrent students across 2 live exams by delivering a
+  Chrome extension and live proctor dashboard." (its bold_phrases would be ["100+ concurrent students"])
 - Start with a past-tense action verb (present tense only for a role that is still current) that
   matches what was really done: built, delivered, designed, secured, automated, benchmarked. Never
   start with any of: {banned_verbs}. No first person (I, my, we).
@@ -85,7 +86,8 @@ BULLET FORMAT
 - No two bullets of the same entry start with the same verb. Across the whole resume, use any one
   opening verb at most {verb_max} times; vary your verbs.
 - bold_phrases: at most {max_bold}. Copy them exactly from the bullet text. Only numbers and key
-  nouns, never a whole sentence.
+  nouns, never a whole sentence. The bullet "text" is plain text: never put asterisks, markdown or
+  any other markup in it.
 - Write at most as many bullets for an entry as it has facts listed (fewer if you combine facts).
 
 The summary is written later, from the finished page. Do not write one.
@@ -175,6 +177,17 @@ def _build_prompt(
     )
 
 
+_BOLD_MARKUP = re.compile(r"\*\*(.+?)\*\*")
+
+
+def _plain(text: str, bold: list[str]) -> tuple[str, list[str]]:
+    """Models sometimes write **bold** markdown into the text. Keep the words, drop the asterisks
+    and treat what was starred as a bold phrase (the renderer does the bolding)."""
+    found = [m.strip() for m in _BOLD_MARKUP.findall(text)]
+    clean = _BOLD_MARKUP.sub(lambda m: m.group(1), text).replace("**", "").strip()
+    return clean, [b for b in [*bold, *found] if b and b in clean]
+
+
 class _Draft:
     """Raw bullets from the model, before ids are assigned."""
 
@@ -185,13 +198,14 @@ class _Draft:
 def _drafts(data: dict[str, Any], cfg: Config) -> list[_Draft]:
     out = []
     for raw in data["bullets"]:
-        bold = [str(b).strip() for b in raw.get("bold_phrases", []) if str(b).strip()]
+        bold = [str(b).replace("**", "").strip() for b in raw.get("bold_phrases", [])]
+        text, bold = _plain(str(raw["text"]), [b for b in bold if b])
         out.append(
             _Draft(
                 str(raw["entry_id"]),
                 [str(f) for f in raw.get("fact_ids", [])],
-                str(raw["text"]).strip(),
-                bold[: cfg.content.max_bold_phrases_per_bullet],
+                text,
+                list(dict.fromkeys(bold))[: cfg.content.max_bold_phrases_per_bullet],
             )
         )
     return out

@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 
 from app.config import Config
-from app.models import Bullet, Flag, Profile, Reject, Rewrite, ValidationReport
+from app.models import Bullet, Flag, Profile, Reject, Rewrite, ValidationReport, plain_text
 
 __all__ = ["check_verbs", "validate"]
 
@@ -436,6 +436,17 @@ def check_verbs(bullets: list[tuple[str, str]], cfg: Config) -> list[Flag]:
 def validate(rewrite: Rewrite, profile: Profile, cfg: Config) -> ValidationReport:
     """Check every bullet and the summary. Returns flags (kept and shown to the user) and
     rejects (the caller regenerates those bullets)."""
+    # Check the text the way it prints: `**1**0` is the number 10, never 1 and 0 (G1 audit).
+    rewrite = rewrite.model_copy(
+        update={
+            "bullets": [b.model_copy(update={"text": plain_text(b.text)}) for b in rewrite.bullets],
+            "summary": (
+                rewrite.summary.model_copy(update={"text": plain_text(rewrite.summary.text)})
+                if rewrite.summary
+                else None
+            ),
+        }
+    )
     idx = _Index(profile)
     ph = cfg.content.placeholder
     flags: list[Flag] = []
