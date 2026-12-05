@@ -1,0 +1,302 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "6206585632bffedf",
+  "response": {
+    "role": "Backend Engineer (Service Lead)",
+    "company": "Samsung",
+    "seniority": "Experienced",
+    "required_skills": [
+      "Java",
+      "Spring Boot",
+      "Spring Data",
+      "RESTful API",
+      "MongoDB",
+      "NoSQL databases",
+      "Git",
+      "JUnit",
+      "Mockito",
+      "Testcontainers",
+      "microservices architecture",
+      "distributed systems concepts",
+      "SOLID principles",
+      "Object-Oriented Design",
+      "GRASP patterns",
+      "Apache Kafka",
+      "messaging systems",
+      "problem-solving",
+      "debugging",
+      "communication",
+      "interpersonal skills",
+      "customer-facing roles",
+      "stakeholder management",
+      "prioritize and manage multiple competing demands",
+      "organizational and time management skills",
+      "incident management",
+      "problem resolution"
+    ],
+    "preferred_skills": [
+      "Kubernetes",
+      "container orchestration",
+      "CI/CD pipelines",
+      "GitHub Actions",
+      "AWS services",
+      "EKS",
+      "S3",
+      "OpenSearch",
+      "search technologies",
+      "logging and observability tools",
+      "Kibana",
+      "Grafana",
+      "Infrastructure-as-Code concepts",
+      "ArgoCD",
+      "GitOps deployments",
+      "Full-stack experience",
+      "service lead or team lead experience"
+    ],
+    "keywords": [
+      "Backend Engineer",
+      "Service Lead",
+      "Java 21",
+      "Spring Boot",
+      "RESTful APIs",
+      "Microservices",
+      "MongoDB",
+      "JUnit",
+      "Mockito",
+      "Testcontainers",
+      "Apache Kafka",
+      "Kubernetes",
+      "AWS",
+      "OpenSearch",
+      "CI/CD"
+    ],
+    "responsibilities": [
+      "Design, develop, and maintain complex RESTful APIs",
+      "Write clean, maintainable, and well-documented code",
+      "Implement and maintain microservices architecture",
+      "Write comprehensive unit and integration tests",
+      "Work with MongoDB for data persistence",
+      "Use Git for version control",
+      "Lead code reviews",
+      "Implement and optimize event-driven architecture using Apache Kafka",
+      "Debug and resolve complex production issues independently",
+      "Mentor junior engineers and provide technical guidance",
+      "Serve as the primary point of contact for customer issues and escalations",
+      "Manage and prioritize customer-reported issues",
+      "Develop and maintain service schedules and delivery timelines",
+      "Identify, assess, and mitigate project risks proactively",
+      "Lead incident response and post-incident reviews"
+    ],
+    "role_type": "software_engineering",
+    "requirements": [
+      {
+        "text": "Java programming language",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Object-Oriented Programming",
+          "JVM",
+          "Spring framework",
+          "Concurrency",
+          "Enterprise Java"
+        ]
+      },
+      {
+        "text": "Spring Boot framework",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Spring Data",
+          "Dependency Injection",
+          "Microservices",
+          "REST APIs",
+          "Spring Cloud"
+        ]
+      },
+      {
+        "text": "RESTful API design principles",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "HTTP methods",
+          "API architecture",
+          "Endpoints",
+          "JSON payloads",
+          "Swagger documentation"
+        ]
+      },
+      {
+        "text": "MongoDB or other NoSQL databases",
+        "kind": "required",
+        "category": "data",
+        "weight": 3,
+        "related_concepts": [
+          "Document store",
+          "Data modeling",
+          "Aggregation pipeline",
+          "NoSQL",
+          "Data persistence"
+        ]
+      },
+      {
+        "text": "Git version control and branching strategies",
+        "kind": "required",
+        "category": "software_engineering",
+        "weight": 3,
+        "related_concepts": [
+          "GitHub",
+          "Merge requests",
+          "Git workflows",
+          "Version control",
+          "Code repositories"
+        ]
+      },
+      {
+        "text": "Unit testing frameworks (JUnit, Mockito)",
+        "kind": "required",
+        "category": "QA",
+        "weight": 3,
+        "related_concepts": [
+          "Test-driven development",
+          "Mock objects",
+          "Test suites",
+          "Code coverage",
+          "Automated testing"
+        ]
+      },
+      {
+        "text": "Integration testing (Testcontainers)",
+        "kind": "required",
+        "category": "QA",
+        "weight": 3,
+        "related_concepts": [
+          "End-to-end tests",
+          "Docker containers",
+          "Database integration tests",
+          "System testing",
+          "Automated testing"
+        ]
+      },
+      {
+        "text": "Microservices architecture",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Distributed systems",
+          "Service discovery",
+          "API Gateway",
+          "Decoupled services",
+          "Scalability"
+        ]
+      },
+      {
+        "text": "SOLID principles, Object-Oriented Design, and GRASP patterns",
+        "kind": "required",
+        "category": "software_engineering",
+        "weight": 3,
+        "related_concepts": [
+          "Design patterns",
+          "Code maintainability",
+          "Clean code",
+          "Software architecture",
+          "Refactoring"
+        ]
+      },
+      {
+        "text": "Apache Kafka or similar messaging systems",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Event-driven architecture",
+          "Message queues",
+          "Pub/sub",
+          "Asynchronous communication",
+          "Stream processing"
+        ]
+      },
+      {
+        "text": "Customer-facing roles or stakeholder management",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "Client relations",
+          "Expectation management",
+          "Cross-functional collaboration",
+          "Business alignment",
+          "Account management"
+        ]
+      },
+      {
+        "text": "Incident management and problem resolution",
+        "kind": "required",
+        "category": "QA",
+        "weight": 2,
+        "related_concepts": [
+          "Post-incident reviews",
+          "Debugging",
+          "Root cause analysis",
+          "Production support",
+          "SLA management"
+        ]
+      },
+      {
+        "text": "Kubernetes and container orchestration",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "Docker",
+          "Containerization",
+          "Cluster management",
+          "EKS",
+          "Deployment automation"
+        ]
+      },
+      {
+        "text": "CI/CD pipelines using GitHub Actions",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "Automation",
+          "Continuous delivery",
+          "Build pipelines",
+          "Deployment workflows",
+          "GitOps"
+        ]
+      },
+      {
+        "text": "AWS services (EKS, S3)",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "Cloud infrastructure",
+          "Cloud computing",
+          "Object storage",
+          "Cloud architecture",
+          "Amazon Web Services"
+        ]
+      },
+      {
+        "text": "Logging and observability tools (Kibana, Grafana)",
+        "kind": "preferred",
+        "category": "QA",
+        "weight": 1,
+        "related_concepts": [
+          "Monitoring",
+          "Metrics",
+          "Alerting",
+          "Log aggregation",
+          "Application performance monitoring"
+        ]
+      }
+    ]
+  }
+}

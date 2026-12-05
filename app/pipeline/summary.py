@@ -287,7 +287,7 @@ def write_summary(
             _PROMPT.replace("{max_lines}", str(cfg.content.max_summary_lines))
             .replace("{max_chars}", str(cfg.content.max_summary_chars))
             .replace("{retry_note}", retry_note)
-            .replace("{jd}", json.dumps(jd.model_dump(exclude_none=True), indent=1))
+            .replace("{jd}", json.dumps(jd.for_writing(), indent=1))
             .replace("{page}", page)
         )
         assert_no_contact(prompt, profile, _STAGE)

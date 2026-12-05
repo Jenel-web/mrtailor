@@ -1,22 +1,22 @@
 {
   "stage": "rewrite",
-  "input_hash": "7fb69bbe49c3c398",
+  "input_hash": "eaac343f69116e73",
   "response": {
     "bullets": [
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-1"
-        ],
-        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
-        "bold_phrases": []
-      },
       {
         "entry_id": "campus-it",
         "fact_ids": [
           "campus-it-2"
         ],
         "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
         "bold_phrases": []
       },
       {

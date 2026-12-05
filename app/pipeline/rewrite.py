@@ -102,7 +102,7 @@ ENTRIES:
 
 
 def _jd_json(jd: ParsedJD) -> str:
-    return json.dumps(jd.model_dump(exclude_none=True), indent=1, ensure_ascii=False)
+    return json.dumps(jd.for_writing(), indent=1, ensure_ascii=False)
 
 
 def _plan(selection: Selection, profile: Profile) -> list[tuple[str, Any, list[Fact]]]:

@@ -1,0 +1,277 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "c431dee3004256a3",
+  "response": {
+    "role": "AI / Machine Learning Back-Office Intern",
+    "company": "QIMA",
+    "required_skills": [
+      "Python",
+      "software engineering fundamentals",
+      "theoretical knowledge of machine learning",
+      "NLP",
+      "LLMs",
+      "translating business needs into technical solutions",
+      "explaining technical concepts to non-technical stakeholders",
+      "product mindset",
+      "Fluent in English"
+    ],
+    "preferred_skills": [
+      "AI agent development",
+      "machine learning projects",
+      "LLM APIs",
+      "agent frameworks",
+      "LangGraph",
+      "LangChain",
+      "tool calling",
+      "RAG",
+      "context engineering",
+      "ML libraries",
+      "APIs",
+      "cloud platforms",
+      "optimization",
+      "constraint programming",
+      "consumer goods, supply chain, quality control or operations interest"
+    ],
+    "keywords": [
+      "AI agent architecture",
+      "Context Engineering",
+      "Prompt Design",
+      "Evaluation and Monitoring",
+      "Machine Learning Models",
+      "LangGraph",
+      "LangChain",
+      "RAG",
+      "tool calling",
+      "Python"
+    ],
+    "responsibilities": [
+      "Business Discovery and Problem Framing",
+      "AI Agent Architecture and Deployment",
+      "Context Engineering and Prompt Design",
+      "Evaluation and Monitoring",
+      "Machine Learning Models",
+      "Process Improvement",
+      "Change Management and Adoption"
+    ],
+    "role_type": "ai_ml",
+    "requirements": [
+      {
+        "text": "Bachelor's, Master's or Engineering degree",
+        "kind": "required",
+        "category": "education",
+        "weight": 3,
+        "related_concepts": [
+          "university degree",
+          "academic background",
+          "formal education",
+          "student status"
+        ]
+      },
+      {
+        "text": "Solid programming skills",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "software development",
+          "coding ability",
+          "scripting",
+          "computer science fundamentals"
+        ]
+      },
+      {
+        "text": "Python preferred",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "scripting in Python",
+          "Python development",
+          "PyData stack",
+          "software engineering in Python"
+        ]
+      },
+      {
+        "text": "software engineering fundamentals",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "clean code",
+          "version control",
+          "testing",
+          "design patterns",
+          "algorithms"
+        ]
+      },
+      {
+        "text": "Theoretical knowledge of machine learning",
+        "kind": "required",
+        "category": "ML/LLM",
+        "weight": 3,
+        "related_concepts": [
+          "supervised learning",
+          "model training",
+          "statistical modeling",
+          "neural networks"
+        ]
+      },
+      {
+        "text": "NLP",
+        "kind": "required",
+        "category": "ML/LLM",
+        "weight": 3,
+        "related_concepts": [
+          "text processing",
+          "tokenization",
+          "embeddings",
+          "transformers"
+        ]
+      },
+      {
+        "text": "LLMs",
+        "kind": "required",
+        "category": "ML/LLM",
+        "weight": 3,
+        "related_concepts": [
+          "foundation models",
+          "GPT",
+          "generative AI",
+          "prompting"
+        ]
+      },
+      {
+        "text": "Ability to understand business needs",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "requirements gathering",
+          "stakeholder management",
+          "problem framing",
+          "business analysis"
+        ]
+      },
+      {
+        "text": "Ability to explain technical concepts",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "technical communication",
+          "documentation",
+          "presenting results",
+          "cross-functional collaboration"
+        ]
+      },
+      {
+        "text": "Product mindset",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "user feedback",
+          "success metrics",
+          "prioritization",
+          "business impact"
+        ]
+      },
+      {
+        "text": "Fluent in English",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "written communication",
+          "spoken English",
+          "bilingual",
+          "professional English"
+        ]
+      },
+      {
+        "text": "AI agent development",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "autonomous agents",
+          "multi-step workflows",
+          "agentic loops",
+          "orchestration"
+        ]
+      },
+      {
+        "text": "LangGraph",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "LangChain",
+          "stateful agents",
+          "graph-based orchestration",
+          "workflow automation"
+        ]
+      },
+      {
+        "text": "tool calling",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "function calling",
+          "API integration",
+          "plugin use",
+          "external tool execution"
+        ]
+      },
+      {
+        "text": "RAG",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "retrieval-augmented generation",
+          "vector search",
+          "knowledge bases",
+          "document grounding"
+        ]
+      },
+      {
+        "text": "context engineering",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 2,
+        "related_concepts": [
+          "prompt engineering",
+          "memory management",
+          "instruction tuning",
+          "few-shot prompting"
+        ]
+      },
+      {
+        "text": "ML libraries",
+        "kind": "preferred",
+        "category": "ML/LLM",
+        "weight": 1,
+        "related_concepts": [
+          "scikit-learn",
+          "PyTorch",
+          "TensorFlow",
+          "Pandas"
+        ]
+      },
+      {
+        "text": "cloud platforms",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "AWS",
+          "GCP",
+          "Azure",
+          "cloud deployment"
+        ]
+      }
+    ]
+  }
+}

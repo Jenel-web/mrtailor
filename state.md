@@ -432,7 +432,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 | # | Ticket | Status | Date |
 |---|---|---|---|
 | G1 | Bold prints as real bold, never asterisks | DONE (live unverified) | 2026-12-05 |
-| G2 | Parse the JD by meaning | TODO | |
+| G2 | Parse the JD by meaning | DONE | 2026-12-05 |
 | G3 | Judge facts against concepts | TODO | |
 | G4 | Relevance-first selection with role emphasis | TODO | |
 | G5 | JD-named language first | TODO | |
@@ -451,3 +451,15 @@ Scenario: before, a bullet read `Hosted ... for **100+ attendees** and ...` in t
 2. Edge: edit a bullet to contain `**5 teams**` through the review session; it prints bold, no asterisks. Edge: a starred number not in your facts gets NOT_IN_SOURCE.
 Reset: delete `output/runs/*`.
 Not verified by hand: live Gemini output (recordings are scripted).
+
+### G2 - Parse the JD by meaning
+Status: DONE (live verified for parse_jd on the fictional profile fixtures), 2026-12-05.
+What changed: `ParsedJD.role_type` (ai_ml, software_engineering, qa, data, other) and `requirements[]` (`Requirement`: text, kind, category, weight 1-3, related_concepts) with defaults so old data loads; `parse_jd` prompt/schema ask for atomic requirements (one concept each) and concepts by meaning, with the guardrails/evaluation/anomaly-detection examples; `_clean()` repairs weights, blanks, duplicates; `ParsedJD.for_writing()` drops related concepts and the rewrite and summary prompts use it (concepts never reach writing stages). Tests: `tests/test_parse_jd_meaning.py` (6). parse_jd and rank recordings re-recorded LIVE (fast model, fictional sample profile only, user approved); rewrite/summary recordings rebuilt hand-written with `python -W ignore -m tests.make_recordings`.
+Agents: truthfulness-auditor PASS (no path from related_concepts to resume text; gaps below). privacy-and-config-auditor PASS (no personal data in code, tests or recordings). layout-fit-verifier not run: no template/render/config page change. ticket-gatekeeper not run (brief in PLAN.md).
+Gaps / limits: (1) a lowercase concept word the model might write that is not in the facts is not caught by the validator (existing validator limit, not a G2 regression); (2) no test asserts the summary prompt text itself (the shared `for_writing()` is tested; the rewrite prompt is tested); (3) the fast model's concepts for "LLMs" are generic (foundation models, GPT, prompting) and do not name guardrails or evaluation; G3's rank prompt judges facts by meaning, so JobPilot's guardrails fact is judged against "LLMs" directly. Switching `llm.stage_models.parse_jd` to `strong` would give richer concepts at the cost of the strong model's quota/503s. `tests/test_review.py` (T10 work in progress) fails to import `ActionResult` from `app.models`; not part of G2 and left alone.
+#### Manual test notes (G2)
+Scenario: before, `parsed_jd.json` for the QIMA JD held long sentences as "skills". Now it holds 16 one-concept requirements, a role type `ai_ml`, weights, categories and related concepts.
+1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json --fast` (needs key); open `output/runs/<newest>/parsed_jd.json`: `role_type` is `ai_ml`, `requirements` each have `weight` and `related_concepts`.
+2. Edge: paste a QA/testing JD: `role_type` should be `qa`. Edge: a JD with no tech: requirements about communication, `role_type` other.
+3. Check the PDF: no related concept appears on it unless your facts say it.
+Reset: delete `output/runs/*`.

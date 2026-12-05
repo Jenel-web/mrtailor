@@ -1,0 +1,217 @@
+{
+  "stage": "rank",
+  "input_hash": "040ba7b57a30eab6",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.8,
+        "reason": "Provides the required Bachelor degree in Computer Science."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.85,
+        "reason": "Relevant software engineering internship experience with backend and API work."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.4,
+        "reason": "Provides general IT support background, loosely relevant to communication."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.75,
+        "reason": "Shows React and full-stack project experience."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.7,
+        "reason": "Demonstrates Python backend development and scheduled job execution."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.65,
+        "reason": "Shows Python scripting and unit testing."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.8,
+        "reason": "Team collaboration on a capstone project."
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.9,
+        "reason": "Built REST endpoints demonstrating API-driven development."
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.85,
+        "reason": "Wrote automated tests supporting testing and automation requirements."
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.4,
+        "reason": "Bug fixing for invoice exports is loosely relevant."
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Ticket resolution shows basic communication skills."
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.3,
+        "reason": "Writing guides relates to documentation and communication."
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.85,
+        "reason": "Uses React for frontend development."
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.6,
+        "reason": "Database schema design relates to data tasks."
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.9,
+        "reason": "Python development for data processing."
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.5,
+        "reason": "Containerization using Docker relates to DevOps principles."
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.7,
+        "reason": "Python command-line scripting."
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.8,
+        "reason": "Unit testing aligns with testing and automation requirements."
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Highlights qualifications for the software engineer role immediately."
+      },
+      {
+        "section": "skills",
+        "reason": "Displays core technical stack matching the job requirements."
+      },
+      {
+        "section": "experience",
+        "reason": "Demonstrates practical industry and internship experience."
+      },
+      {
+        "section": "projects",
+        "reason": "Shows hands-on personal projects using React and Python."
+      },
+      {
+        "section": "education",
+        "reason": "Provides academic degree background."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Candidate has a degree in Computer Science, internship experience in Python and APIs, and personal projects in React.",
+    "coverage": [
+      {
+        "requirement": "Java",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Java experience present in the profile."
+      },
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Python is used in datawatch and quizbot facts."
+      },
+      {
+        "requirement": "Spring Boot",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Spring Boot is not listed in the profile."
+      },
+      {
+        "requirement": "React JS",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "React is used in the taskboard project."
+      },
+      {
+        "requirement": "Testing and Automation",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-2",
+          "quizbot-2"
+        ],
+        "reason": "Automated tests and unit testing are documented."
+      },
+      {
+        "requirement": "Bash",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Bash is not mentioned in the profile."
+      },
+      {
+        "requirement": "PowerShell",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "PowerShell is not mentioned in the profile."
+      },
+      {
+        "requirement": "DataBricks on Azure",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "DataBricks on Azure is not present in the profile."
+      },
+      {
+        "requirement": "agile and DevOps principles",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Agile and DevOps principles are not explicitly covered."
+      },
+      {
+        "requirement": "test-driven development",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "TDD methodology is not explicitly mentioned."
+      },
+      {
+        "requirement": "continuous integration",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Continuous integration pipelines are not mentioned."
+      },
+      {
+        "requirement": "API-driven development",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built REST endpoints for an inventory service."
+      },
+      {
+        "requirement": "scripting languages",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Python scripting is demonstrated."
+      }
+    ]
+  }
+}

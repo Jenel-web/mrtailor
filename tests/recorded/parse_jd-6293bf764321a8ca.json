@@ -1,0 +1,123 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "6293bf764321a8ca",
+  "response": {
+    "role": "Backend Engineer",
+    "company": "Orbit Labs",
+    "seniority": "mid-level",
+    "required_skills": [
+      "Python",
+      "FastAPI",
+      "Flask",
+      "SQL",
+      "PostgreSQL"
+    ],
+    "preferred_skills": [
+      "Docker",
+      "Kubernetes"
+    ],
+    "keywords": [
+      "Backend Engineer",
+      "Python",
+      "REST APIs",
+      "FastAPI",
+      "Flask",
+      "SQL",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes"
+    ],
+    "responsibilities": [
+      "Design and build REST endpoints in Python",
+      "Write automated tests and review code",
+      "Work with the support team to fix customer-reported bugs"
+    ],
+    "role_type": "software_engineering",
+    "requirements": [
+      {
+        "text": "2+ years of Python",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Python development",
+          "Python scripting",
+          "software engineering",
+          "backend programming"
+        ]
+      },
+      {
+        "text": "FastAPI",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "API development",
+          "web frameworks",
+          "RESTful services",
+          "Python web frameworks"
+        ]
+      },
+      {
+        "text": "Flask",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "lightweight web frameworks",
+          "API development",
+          "Python web development",
+          "REST APIs"
+        ]
+      },
+      {
+        "text": "Strong SQL skills",
+        "kind": "required",
+        "category": "data",
+        "weight": 3,
+        "related_concepts": [
+          "relational databases",
+          "query optimization",
+          "database management",
+          "data modeling"
+        ]
+      },
+      {
+        "text": "PostgreSQL",
+        "kind": "required",
+        "category": "data",
+        "weight": 3,
+        "related_concepts": [
+          "relational databases",
+          "postgres",
+          "database administration",
+          "SQL databases"
+        ]
+      },
+      {
+        "text": "Docker",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "containerization",
+          "containers",
+          "Dockerfiles",
+          "container deployment"
+        ]
+      },
+      {
+        "text": "Kubernetes",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "container orchestration",
+          "K8s",
+          "cluster management",
+          "cloud infrastructure"
+        ]
+      }
+    ]
+  }
+}

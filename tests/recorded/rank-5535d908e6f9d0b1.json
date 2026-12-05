@@ -1,0 +1,155 @@
+{
+  "stage": "rank",
+  "input_hash": "5535d908e6f9d0b1",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.85,
+        "reason": "Provides a B.S. in Computer Science matching education requirements."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.95,
+        "reason": "Highly relevant software engineering internship involving backend development and testing."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.55,
+        "reason": "Demonstrates communication skills and customer service via IT support."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.8,
+        "reason": "Full-stack project showing strong programming and application design skills."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.75,
+        "reason": "Python automation project aligning well with software development tasks."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.7,
+        "reason": "Command-line tool project showing Python and testing proficiency."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.85,
+        "reason": "Capstone project demonstrates teamwork and critical thinking."
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.95,
+        "reason": "Directly demonstrates software development and API creation skills."
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.9,
+        "reason": "Shows testing and quality assurance capabilities."
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.8,
+        "reason": "Troubleshooting and bug fixing demonstrate critical thinking."
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.6,
+        "reason": "Directly demonstrates communication and interpersonal skills."
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.55,
+        "reason": "Shows written communication through technical documentation."
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.85,
+        "reason": "Demonstrates full-stack development and programming skills."
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.8,
+        "reason": "Database schema design shows analytical and technical capabilities."
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.75,
+        "reason": "Python data processing script highlights programming competency."
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.7,
+        "reason": "Deployment and scheduling show operational software skills."
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.7,
+        "reason": "Application logic implementation demonstrates core programming skills."
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.75,
+        "reason": "Writing unit tests relates directly to testing requirements."
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a strong opening overview of programming and technical background."
+      },
+      {
+        "section": "skills",
+        "reason": "Highlights technical capabilities upfront for the recruiter."
+      },
+      {
+        "section": "experience",
+        "reason": "Showcases professional software engineering experience first."
+      },
+      {
+        "section": "projects",
+        "reason": "Displays additional practical application development skills."
+      },
+      {
+        "section": "education",
+        "reason": "Provides foundational academic background in computer science."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "The candidate has clear programming experience and a CS background that can be effectively summarized in three lines for an intern role.",
+    "coverage": [
+      {
+        "requirement": "programming skills",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-1",
+          "datawatch-1"
+        ],
+        "reason": "Candidate has multiple facts demonstrating solid programming abilities in Python and web technologies."
+      },
+      {
+        "requirement": "critical thinking skills",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1",
+          "acme-intern-3",
+          "taskboard-2"
+        ],
+        "reason": "Candidate demonstrates troubleshooting, system design, and collaborative problem-solving."
+      },
+      {
+        "requirement": "communication skills",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1",
+          "campus-it-2"
+        ],
+        "reason": "Candidate shows direct experience handling support tickets and writing documentation for users."
+      }
+    ]
+  }
+}

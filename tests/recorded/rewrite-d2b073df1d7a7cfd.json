@@ -1,16 +1,8 @@
 {
   "stage": "rewrite",
-  "input_hash": "4760c64a044984e9",
+  "input_hash": "d2b073df1d7a7cfd",
   "response": {
     "bullets": [
-      {
-        "entry_id": "edu-state-u",
-        "fact_ids": [
-          "edu-state-u-1"
-        ],
-        "text": "Completed a capstone building a course scheduling tool in a team of four.",
-        "bold_phrases": []
-      },
       {
         "entry_id": "campus-it",
         "fact_ids": [
@@ -30,17 +22,17 @@
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-1"
+          "acme-intern-2"
         ],
-        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-2"
+          "acme-intern-1"
         ],
-        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
+        "text": "Built REST endpoints for an internal inventory service, cut manual stock lookups from 15 minutes to under 1 minute.",
         "bold_phrases": []
       },
       {
@@ -54,25 +46,17 @@
       {
         "entry_id": "datawatch",
         "fact_ids": [
-          "datawatch-1"
-        ],
-        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "datawatch",
-        "fact_ids": [
           "datawatch-2"
         ],
         "text": "Packaged the job in Docker so it runs on a schedule.",
         "bold_phrases": []
       },
       {
-        "entry_id": "taskboard",
+        "entry_id": "datawatch",
         "fact_ids": [
-          "taskboard-2"
+          "datawatch-1"
         ],
-        "text": "Designed the SQLite schema for boards, lists and cards.",
+        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
         "bold_phrases": []
       },
       {
@@ -84,11 +68,11 @@
         "bold_phrases": []
       },
       {
-        "entry_id": "quizbot",
+        "entry_id": "taskboard",
         "fact_ids": [
-          "quizbot-2"
+          "taskboard-2"
         ],
-        "text": "Added unit tests for the scoring logic.",
+        "text": "Designed the SQLite schema for boards, lists and cards.",
         "bold_phrases": []
       },
       {
@@ -97,6 +81,22 @@
           "quizbot-1"
         ],
         "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "quizbot",
+        "fact_ids": [
+          "quizbot-2"
+        ],
+        "text": "Added unit tests for the scoring logic.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "edu-state-u",
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "text": "Completed a capstone building a course scheduling tool in a team of four.",
         "bold_phrases": []
       }
     ],

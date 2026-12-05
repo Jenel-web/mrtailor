@@ -1,0 +1,99 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "09085730cc7ef9c8",
+  "response": {
+    "role": "Software Developer Intern",
+    "company": "Amadeus",
+    "seniority": "Intern",
+    "required_skills": [
+      "programming skills",
+      "critical thinking skills",
+      "communication skills"
+    ],
+    "preferred_skills": [],
+    "keywords": [
+      "Software Developer",
+      "airline software",
+      "Navitaire",
+      "product backlog",
+      "coding",
+      "testing"
+    ],
+    "responsibilities": [
+      "Develop, maintain and support efficient, reliable and maintainable airline software applications",
+      "Build expertise on relevant technologies and follow coding and implementation standards",
+      "Build and provide functional expertise on assigned Navitaire airline system or sub-system",
+      "Analyze product backlog items",
+      "Propose solution, code and automate testing of optimized solutions",
+      "Conduct peer reviews"
+    ],
+    "role_type": "software_engineering",
+    "requirements": [
+      {
+        "text": "BS in Computer Science/Mathematics/Physics/Data Science",
+        "kind": "required",
+        "category": "education",
+        "weight": 3,
+        "related_concepts": [
+          "Bachelor degree",
+          "Computer Science degree",
+          "STEM degree",
+          "higher education",
+          "academic degree"
+        ]
+      },
+      {
+        "text": "Good programming skills",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "coding ability",
+          "software development",
+          "scripting",
+          "algorithm implementation",
+          "software engineering"
+        ]
+      },
+      {
+        "text": "critical thinking skills",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "problem solving",
+          "analytical reasoning",
+          "troubleshooting",
+          "logical deduction",
+          "root cause analysis"
+        ]
+      },
+      {
+        "text": "Good communication skills",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "verbal communication",
+          "written communication",
+          "collaboration",
+          "teamwork",
+          "stakeholder engagement"
+        ]
+      },
+      {
+        "text": "Willing to complete a 500 hour internship",
+        "kind": "required",
+        "category": "education",
+        "weight": 3,
+        "related_concepts": [
+          "internship availability",
+          "time commitment",
+          "availability to work",
+          "program duration",
+          "intern schedule"
+        ]
+      }
+    ]
+  }
+}

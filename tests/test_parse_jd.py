@@ -36,6 +36,16 @@ REPLY = {
     "preferred_skills": [],
     "keywords": ["Python"],
     "responsibilities": ["Build APIs"],
+    "role_type": "software_engineering",
+    "requirements": [
+        {
+            "text": "Python",
+            "kind": "required",
+            "category": "backend",
+            "weight": 3,
+            "related_concepts": ["FastAPI", "scripting"],
+        }
+    ],
 }
 
 

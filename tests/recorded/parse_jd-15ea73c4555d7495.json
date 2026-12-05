@@ -1,0 +1,189 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "15ea73c4555d7495",
+  "response": {
+    "role": "Software Engineer Intern",
+    "company": "AstroKarma",
+    "seniority": "Intern",
+    "required_skills": [
+      "Python",
+      "Django",
+      "JavaScript",
+      "React.js",
+      "React Native",
+      "HTML",
+      "CSS",
+      "REST APIs",
+      "PostgreSQL",
+      "MySQL",
+      "Git",
+      "GitHub"
+    ],
+    "preferred_skills": [],
+    "keywords": [
+      "Django",
+      "React",
+      "React Native",
+      "REST APIs",
+      "PostgreSQL",
+      "MySQL",
+      "Python",
+      "JavaScript",
+      "Git"
+    ],
+    "responsibilities": [
+      "Develop and maintain web applications using Django and React",
+      "Build and enhance mobile applications using React Native",
+      "Work on REST APIs, backend services and database integrations",
+      "Write clean, reusable and maintainable code",
+      "Debug issues, optimise application performance and collaborate with the engineering team"
+    ],
+    "role_type": "software_engineering",
+    "requirements": [
+      {
+        "text": "Basic knowledge of Python",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Django scripting",
+          "Python scripts",
+          "Backend logic",
+          "Object-oriented programming"
+        ]
+      },
+      {
+        "text": "Django",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Django framework",
+          "Python web development",
+          "Django ORM",
+          "Web backend"
+        ]
+      },
+      {
+        "text": "Understanding of JavaScript",
+        "kind": "required",
+        "category": "frontend",
+        "weight": 3,
+        "related_concepts": [
+          "ES6",
+          "DOM manipulation",
+          "TypeScript",
+          "Frontend scripting"
+        ]
+      },
+      {
+        "text": "React.js",
+        "kind": "required",
+        "category": "frontend",
+        "weight": 3,
+        "related_concepts": [
+          "React hooks",
+          "JSX",
+          "Frontend components",
+          "State management"
+        ]
+      },
+      {
+        "text": "React Native",
+        "kind": "required",
+        "category": "mobile",
+        "weight": 3,
+        "related_concepts": [
+          "Mobile app development",
+          "Cross-platform mobile",
+          "iOS and Android apps",
+          "React Native components"
+        ]
+      },
+      {
+        "text": "HTML",
+        "kind": "required",
+        "category": "frontend",
+        "weight": 2,
+        "related_concepts": [
+          "Semantic HTML",
+          "Web markup",
+          "DOM structure",
+          "HTML5"
+        ]
+      },
+      {
+        "text": "CSS",
+        "kind": "required",
+        "category": "frontend",
+        "weight": 2,
+        "related_concepts": [
+          "CSS3",
+          "Styling",
+          "Responsive design",
+          "Flexbox"
+        ]
+      },
+      {
+        "text": "REST APIs",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "API integration",
+          "HTTP methods",
+          "JSON endpoints",
+          "Web services"
+        ]
+      },
+      {
+        "text": "PostgreSQL",
+        "kind": "required",
+        "category": "data",
+        "weight": 2,
+        "related_concepts": [
+          "Relational databases",
+          "SQL queries",
+          "Database management",
+          "Postgres"
+        ]
+      },
+      {
+        "text": "MySQL",
+        "kind": "required",
+        "category": "data",
+        "weight": 2,
+        "related_concepts": [
+          "Relational databases",
+          "SQL queries",
+          "Database management",
+          "MySQL workbench"
+        ]
+      },
+      {
+        "text": "Git",
+        "kind": "required",
+        "category": "tools",
+        "weight": 2,
+        "related_concepts": [
+          "Version control",
+          "Source control",
+          "Branching and merging",
+          "Git CLI"
+        ]
+      },
+      {
+        "text": "GitHub",
+        "kind": "required",
+        "category": "tools",
+        "weight": 2,
+        "related_concepts": [
+          "Git repositories",
+          "Pull requests",
+          "Code collaboration",
+          "Git remote"
+        ]
+      }
+    ]
+  }
+}

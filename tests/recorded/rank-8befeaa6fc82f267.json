@@ -1,0 +1,290 @@
+{
+  "stage": "rank",
+  "input_hash": "8befeaa6fc82f267",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.85,
+        "reason": "Directly provides the required Computer Science degree and academic background."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.8,
+        "reason": "Demonstrates solid backend software engineering fundamentals and Python usage."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.4,
+        "reason": "Provides general IT support experience but has limited relevance to ML and AI."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.7,
+        "reason": "Shows software development lifecycle and full-stack project building."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.75,
+        "reason": "Uses Python and Pandas, aligning with ML libraries and scripting requirements."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.6,
+        "reason": "Demonstrates Python programming and unit testing."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.7,
+        "reason": "Shows teamwork and building a tool to solve an organizational need."
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.8,
+        "reason": "Builds REST APIs, demonstrating backend engineering and problem-solving."
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.8,
+        "reason": "Directly demonstrates software engineering fundamentals like automated testing."
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.5,
+        "reason": "Shows bug fixing and interaction with support teams."
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.4,
+        "reason": "Involves handling tickets and customer-facing support."
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.5,
+        "reason": "Shows the ability to explain technical concepts in writing to end users."
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.6,
+        "reason": "Builds a complete web application with user accounts and UI."
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.6,
+        "reason": "Demonstrates database schema design fundamentals."
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.8,
+        "reason": "Uses Python and Pandas for data handling tasks."
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.6,
+        "reason": "Uses Docker, showing cloud platform and deployment familiarity."
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.6,
+        "reason": "Demonstrates Python coding and logic implementation."
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.8,
+        "reason": "Applies unit testing and clean code practices."
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a quick overview of the candidate's alignment with the AI back-office intern role."
+      },
+      {
+        "section": "skills",
+        "reason": "Highlights technical competencies like Python and frameworks right at the top."
+      },
+      {
+        "section": "experience",
+        "reason": "Demonstrates professional software engineering background and API development."
+      },
+      {
+        "section": "projects",
+        "reason": "Showcases practical Python and data-processing projects."
+      },
+      {
+        "section": "education",
+        "reason": "Details the required Computer Science degree."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "The candidate has a solid foundation in Python, software engineering practices, and data handling, making a short professional summary beneficial for framing them as a strong fit for the AI/ML Back-Office Intern position.",
+    "coverage": [
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "The profile explicitly mentions Python usage in projects and skill sections."
+      },
+      {
+        "requirement": "software engineering fundamentals",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-2",
+          "quizbot-2"
+        ],
+        "reason": "Demonstrated through writing automated tests and raising test coverage."
+      },
+      {
+        "requirement": "theoretical knowledge of machine learning",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No explicit mention of machine learning theory in the profile facts."
+      },
+      {
+        "requirement": "NLP",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No NLP projects or experience are listed."
+      },
+      {
+        "requirement": "LLMs",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No LLM experience or coursework is present in the profile."
+      },
+      {
+        "requirement": "translating business needs into technical solutions",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built internal inventory service endpoints to cut manual lookup time."
+      },
+      {
+        "requirement": "explaining technical concepts to non-technical stakeholders",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "reason": "Wrote step-by-step guides for common technical problems for students and staff."
+      },
+      {
+        "requirement": "product mindset",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Created a kanban web app actively used by classmates during a semester."
+      },
+      {
+        "requirement": "Fluent in English",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Fluency in English is not explicitly stated as a fact."
+      },
+      {
+        "requirement": "AI agent development",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No AI agent development experience is provided."
+      },
+      {
+        "requirement": "machine learning projects",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No machine learning projects are mentioned."
+      },
+      {
+        "requirement": "LLM APIs",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No LLM API integration is listed."
+      },
+      {
+        "requirement": "agent frameworks",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No agent frameworks are present."
+      },
+      {
+        "requirement": "LangGraph",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "LangGraph is not mentioned in the profile."
+      },
+      {
+        "requirement": "LangChain",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "LangChain is not mentioned in the profile."
+      },
+      {
+        "requirement": "tool calling",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No tool calling implementation is shown."
+      },
+      {
+        "requirement": "RAG",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "RAG is not mentioned."
+      },
+      {
+        "requirement": "context engineering",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Context engineering is not present."
+      },
+      {
+        "requirement": "ML libraries",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-1"
+        ],
+        "reason": "Used Pandas for data tasks, which is part of the ML/data stack."
+      },
+      {
+        "requirement": "APIs",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built REST endpoints for an internal inventory service."
+      },
+      {
+        "requirement": "cloud platforms",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-2"
+        ],
+        "reason": "Packaged jobs using Docker for scheduled execution."
+      },
+      {
+        "requirement": "optimization",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No optimization or constraint programming tasks are documented."
+      },
+      {
+        "requirement": "constraint programming",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No constraint programming background is included."
+      },
+      {
+        "requirement": "consumer goods, supply chain, quality control or operations interest",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Built an internal inventory service that managed stock lookups and operational efficiency."
+      }
+    ]
+  }
+}
