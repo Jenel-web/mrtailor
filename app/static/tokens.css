@@ -1,0 +1,60 @@
+/* Design tokens. Source of truth: specs/DESIGN.md. Hex values must match it exactly
+   (tests/test_ui_tokens.py compares them). The UI is sans-serif only; the serif is for the PDF. */
+:root {
+  /* Colors */
+  --bg-canvas: #FFFFFF;
+  --bg-subtle: #F4F7F5;
+  --border-default: #D5DED8;
+  --border-control: #7C8C83;
+  --text-default: #26302B;
+  --text-muted: #5A6A61;
+  --accent: #4A7560;
+  --accent-hover: #3F6650;
+  --accent-text: #3F6650;
+  --accent-subtle: #E3EDE6;
+  --success-fg: #2F6B47;
+  --success-bg: #E1EFE5;
+  --warning-bg: #FFF8B8;
+  --warning-tint: #FFFBD6;
+  --warning-fg: #6B5300;
+  --warning-icon: #8A7200;
+  --danger-accent: #D9544D;
+  --danger-fg: #B03A34;
+  --danger-bg: #FBE4E2;
+  --danger-tint: #FDEEED;
+  --diff-add-line: #E4F4E8;
+  --diff-add-word: #BFE3C9;
+  --diff-del-line: #FBE4E2;
+
+  /* Typography (UI only) */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Spacing scale */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  /* Shape and sizes */
+  --radius: 6px;
+  --radius-chip: 999px;
+  --btn-h-row: 28px;
+  --btn-h: 32px;
+  --btn-h-export: 40px;
+  --target-min: 24px;
+  --topbar-h: 48px;
+  --hints-h: 32px;
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+  --meter-h: 8px;
+  --column-max: 720px;
+
+  /* Not in DESIGN.md: shadow values taken from the approved mockup (specs/mockups/mockup.css) */
+  --shadow-soft: 0 1px 3px rgba(38, 48, 43, 0.12), 0 8px 24px rgba(38, 48, 43, 0.12);
+  --scrim: rgba(38, 48, 43, 0.4);
+}

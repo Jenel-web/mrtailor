@@ -23,10 +23,12 @@ LAYERS = {
     "app.pipeline.orchestrator": 4,
     "app.review": 4,
     "app.review.session": 4,
+    "app.review.export": 3,  # pure helpers; the session imports them
     "app.cli": 5,
     "app.web": 5,
     "app.web.routes_run": 5,
     "app.web.routes_review": 5,
+    "app.web.routes_ui": 5,
     "app.main": 6,
 }
 PACKAGE_INITS = {"app", "app.pipeline"}  # empty packages, exempt

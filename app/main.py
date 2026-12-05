@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.config import Config, load_config
 from app.profile import ProfileError, load_profile
-from app.web import routes_review, routes_run
+from app.web import routes_review, routes_run, routes_ui
 
 
 def create_app(cfg: Config | None = None, check_profile: bool = True) -> FastAPI:
@@ -24,6 +26,8 @@ def create_app(cfg: Config | None = None, check_profile: bool = True) -> FastAPI
             raise SystemExit(1) from None
     app.include_router(routes_run.router)
     app.include_router(routes_review.router)
+    app.include_router(routes_ui.router)
+    app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
 
     @app.get("/health")
     def health() -> dict[str, str]:

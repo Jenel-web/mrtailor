@@ -1,0 +1,35 @@
+{# Reusable UI components. Import with: {% from "_components.html" import chip, button, field, meter %} #}
+
+{% macro chip(kind, icon, text, tag="span") -%}
+<{{ tag }} class="chip {{ kind }}"><span aria-hidden="true">{{ icon }}</span> {{ text }}</{{ tag }}>
+{%- endmacro %}
+
+{% macro button(label, kind="", size="", disabled=false, state="", aria_label="") -%}
+<button type="button" class="btn {{ kind }} {{ size }} {{ state }}"{% if disabled %} disabled{% endif %}{% if aria_label %} aria-label="{{ aria_label }}"{% endif %}>{{ label }}</button>
+{%- endmacro %}
+
+{# kind: textarea or text. Pass error to show the error state. #}
+{% macro field(id, label, kind="text", helper="", error="", value="", disabled=false, extra_class="") -%}
+<div>
+  <label class="field-label" for="{{ id }}">{{ label }}</label>
+  {% if kind == "textarea" -%}
+  <textarea id="{{ id }}" class="field-control {{ extra_class }}"{% if error %} aria-invalid="true" aria-describedby="{{ id }}-msg"{% elif helper %} aria-describedby="{{ id }}-msg"{% endif %}{% if disabled %} disabled{% endif %}>{{ value }}</textarea>
+  {%- else -%}
+  <input id="{{ id }}" type="text" class="field-control {{ extra_class }}" value="{{ value }}"{% if error %} aria-invalid="true" aria-describedby="{{ id }}-msg"{% elif helper %} aria-describedby="{{ id }}-msg"{% endif %}{% if disabled %} disabled{% endif %}>
+  {%- endif %}
+  {% if error %}<div class="field-error" id="{{ id }}-msg"><span aria-hidden="true">⊘</span> {{ error }}</div>
+  {% elif helper %}<div class="helper" id="{{ id }}-msg">{{ helper }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Page fit: below 85 neutral "Room for more"; 85 to 100 "Fits on one page"; over 100 "Overflows". #}
+{% macro meter(pct) -%}
+{% set state = "over" if pct > 100 else ("room" if pct < 85 else "ok") %}
+<div class="fit">
+  <span>Page fit <strong>{{ pct }}%</strong></span>
+  <div class="meter {{ state if state != 'ok' else '' }}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ [pct, 100]|min }}" aria-label="Page fit {{ pct }}%"><i style="width:{{ [pct, 100]|min }}%"></i></div>
+  {% if state == "over" %}{{ chip("danger", "⊘", "Overflows") }}
+  {% elif state == "room" %}{{ chip("neutral", "○", "Room for more") }}
+  {% else %}{{ chip("success", "✔", "Fits on one page") }}{% endif %}
+</div>
+{%- endmacro %}

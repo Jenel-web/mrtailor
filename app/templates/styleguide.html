@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% from "_components.html" import chip, button, field, meter %}
+{% block title %}Styleguide · Mr. Tailor{% endblock %}
+{% block topbar %}
+  <span class="muted">Styleguide</span><span class="grow"></span>
+  {{ button("Re-run") }}{{ button("↶ Undo") }}{{ button("Export PDF", "primary", "lg") }}
+{% endblock %}
+{% block body %}
+<main class="column">
+  <h1>Styleguide</h1>
+  <p class="muted">Every token and component of the UI, with all states. Light mode only. The serif font is only for the PDF.</p>
+
+  <section class="sg-section" aria-labelledby="sg-colors">
+    <h2 id="sg-colors">Colors</h2>
+    <div class="sg-grid">
+      {% for name in ["bg-canvas","bg-subtle","border-default","border-control","text-default","text-muted","accent","accent-hover","accent-subtle","success-fg","success-bg","warning-bg","warning-tint","warning-fg","warning-icon","danger-accent","danger-fg","danger-bg","danger-tint","diff-add-line","diff-add-word","diff-del-line"] %}
+      <div><span class="sg-label">--{{ name }}</span><div class="sg-swatch" style="background:var(--{{ name }})"></div></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-type">
+    <h2 id="sg-type">Type, spacing and shape</h2>
+    <div class="card stack">
+      <div class="caption">Caption, chips, hints 12/16 500</div>
+      <div>Body, bullet text, inputs 14/20 400 · tabular figures 0123456789</div>
+      <div style="font:400 16px/24px var(--font-ui)">JD textarea 16/24 400</div>
+      <h3>Entry header in list 14/20 600</h3>
+      <h2>Pane title 16/24 600</h2>
+      <h1>Screen title 20/28 600</h1>
+      <div>Keyboard hint: <kbd>J</kbd> <kbd>K</kbd> <kbd>Ctrl+Enter</kbd></div>
+      <div class="row wrap">
+        {% for n in [2,4,8,12,16,24,32,48] %}<span class="caption muted">{{ n }}px</span><span style="display:inline-block;height:8px;width:{{ n }}px;background:var(--accent)"></span>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-buttons">
+    <h2 id="sg-buttons">Button</h2>
+    <div class="card stack">
+      <div><span class="sg-label">Primary (40 px Export, 32 px default, 28 px row action)</span>
+        <div class="row wrap">{{ button("Export PDF", "primary", "lg") }}{{ button("Tailor resume", "primary") }}{{ button("Save", "primary", "sm") }}</div></div>
+      <div><span class="sg-label">States: hover, active, focus, disabled</span>
+        <div class="row wrap">
+          {{ button("Hover", "primary", state="is-hover") }}{{ button("Active", "primary", state="is-active") }}{{ button("Focus", "primary", state="is-focus") }}{{ button("Disabled", "primary", disabled=true) }}
+        </div></div>
+      <div><span class="sg-label">Secondary</span>
+        <div class="row wrap">
+          {{ button("Default") }}{{ button("Hover", state="is-hover") }}{{ button("Active", state="is-active") }}{{ button("Focus", state="is-focus") }}{{ button("Disabled", disabled=true) }}{{ button("Edit", size="sm") }}
+        </div></div>
+      <div><span class="sg-label">Danger ghost</span>
+        <div class="row wrap">
+          {{ button("Remove", "danger-ghost", "sm") }}{{ button("Hover", "danger-ghost", "sm", state="is-hover") }}{{ button("Active", "danger-ghost", "sm", state="is-active") }}{{ button("Focus", "danger-ghost", "sm", state="is-focus") }}{{ button("Disabled", "danger-ghost", "sm", disabled=true) }}
+        </div></div>
+      <div><span class="sg-label">Icon (accessible label, 28 px)</span>
+        <div class="row wrap">
+          {{ button("↶", "icon", aria_label="Undo") }}{{ button("↶", "icon", state="is-hover", aria_label="Undo (hover)") }}{{ button("↶", "icon", state="is-focus", aria_label="Undo (focus)") }}{{ button("↶", "icon", disabled=true, aria_label="Undo (disabled)") }}
+        </div></div>
+      <div><span class="sg-label">Segmented control</span>
+        <div class="seg" role="group" aria-label="Filter"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Flagged</button><button type="button" aria-pressed="false">Unreviewed</button></div></div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-fields">
+    <h2 id="sg-fields">TextArea and TextInput</h2>
+    <div class="card stack">
+      {{ field("sg-jd", "Job description", "textarea", helper="Example: paste the About the role and Requirements sections. Plain text only.", extra_class="jd") }}
+      {{ field("sg-role", "Target role / company (optional)", helper="Used in the file name and the top bar.", value="Senior Backend Engineer · Acme Corp") }}
+      {{ field("sg-err", "Job description", "textarea", error="The job description is empty. Paste the text of the posting.") }}
+      {{ field("sg-dis", "Disabled input", helper="Disabled while a run is working.", disabled=true) }}
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-chips">
+    <h2 id="sg-chips">FlagChip and StatusChip (icon plus text)</h2>
+    <div class="card row wrap">
+      {{ chip("warning", "⚠", "No metric") }}{{ chip("warning", "⚠", "Unconfirmed number") }}
+      {{ chip("danger", "⊘", "Not in source") }}
+      {{ chip("success", "✔", "Accepted") }}{{ chip("success", "✔", "Fits on one page") }}
+      {{ chip("neutral", "○", "Unreviewed") }}
+      {{ chip("neutral", "", "from: Northwind Labs › fact-12 ▾", "button") }}
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-bullets">
+    <h2 id="sg-bullets">BulletRow and DiffText</h2>
+    <div class="group">EXPERIENCE · Northwind Labs <span class="muted">(2024 – present)</span></div>
+    <article class="bullet sel" tabindex="0">
+      <div>Built payment APIs in FastAPI serving 1.2M requests/day with p95 under 120 ms.</div>
+      <div class="meta">{{ chip("neutral", "", "from: Northwind Labs › fact-12 ▾", "button") }}{{ chip("success", "✔", "Accepted") }}</div>
+      <div class="actions">{{ button("Accept", size="sm") }}{{ button("Edit", size="sm") }}{{ button("Swap", size="sm") }}{{ button("Remove", "danger-ghost", "sm") }}<span class="push">{{ button("Show changes", size="sm") }}</span></div>
+    </article>
+    <article class="bullet warn">
+      <div>Improved CI/CD pipeline reliability and cut failed deploys.</div>
+      <div class="meta">{{ chip("neutral", "", "from: Northwind Labs › fact-15 ▾", "button") }}{{ chip("warning", "⚠", "No metric") }}</div>
+      <div class="actions">{{ button("Accept", size="sm") }}{{ button("Edit", size="sm") }}{{ button("Swap", size="sm") }}{{ button("Remove", "danger-ghost", "sm") }}</div>
+    </article>
+    <article class="bullet danger">
+      <div>Led migration to Kubernetes across 4 services.</div>
+      <div class="meta">{{ chip("danger", "⊘", "Not in source") }}{{ chip("neutral", "", "from: none") }}</div>
+      <div class="actions">{{ button("Accept", size="sm") }}{{ button("Edit", size="sm") }}{{ button("Swap", size="sm") }}{{ button("Remove", "danger-ghost", "sm") }}</div>
+    </article>
+    <article class="bullet">
+      <div>Cut report time from <span class="ph">[15]</span> minutes to under 1 minute.</div>
+      <div class="meta">{{ chip("danger", "⊘", "Unconfirmed number") }}</div>
+      <div class="diff" role="group" aria-label="Changes">
+        <span class="lbl">Original fact</span>
+        <div class="diff-text">Wrote payment APIs in FastAPI, 1.2M requests/day, p95 120 ms.</div>
+        <span class="lbl" style="margin-top:8px">Rewrite</span>
+        <div class="diff-text"><ins>Built</ins> <del>Wrote</del> payment APIs in FastAPI <span class="line-add">serving 1.2M requests/day</span>.</div>
+      </div>
+      <div class="src"><span class="caption muted">Source fact-12</span><br>Wrote payment APIs in FastAPI, 1.2M requests/day, p95 120 ms.</div>
+    </article>
+    <article class="bullet">
+      <label class="field-label caption" for="sg-edit">Edit bullet</label>
+      <textarea id="sg-edit" class="field-control">Built payment APIs in FastAPI serving 1.2M requests/day.</textarea>
+      <div class="helper">57 / 140 characters · must still fit one line</div>
+      <div class="actions">{{ button("Save", "primary", "sm") }}{{ button("Cancel", size="sm") }}</div>
+    </article>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-meter">
+    <h2 id="sg-meter">PageFitMeter</h2>
+    <div class="card stack">
+      {{ meter(72) }}{{ meter(96) }}{{ meter(103) }}
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-note">
+    <h2 id="sg-note">SectionOrderNote</h2>
+    <details class="panel" open><summary>Why this section order?</summary>
+      <p>Experience first: 3 of the JD's 5 requirements are about shipping backend services. Projects second for the FastAPI match.</p></details>
+    <details class="panel"><summary>Suggestions (1)</summary>
+      <p>The JD mentions <strong>Kubernetes</strong>. Nothing in your profile supports it, so it was left out.</p></details>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-banner">
+    <h2 id="sg-banner">Error banner and warning banner</h2>
+    <div class="stack">
+      <div class="banner" role="alert"><span class="ic" aria-hidden="true">⊘</span>
+        <div><strong>Couldn't read the Gemini response (timed out after 60 s).</strong><br>Your job description is still here. Check your connection and try again.</div></div>
+      <div class="banner warn"><span class="ic" aria-hidden="true">⚠</span>
+        <div><strong>WEAK_COVERAGE:</strong> only 2 of 6 required skills in the JD match your profile.</div></div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-toast">
+    <h2 id="sg-toast">Toast</h2>
+    <div class="toast static" role="status">{{ chip("success", "✔", "Done") }} Exported Jane_Doe_Acme.pdf {{ button("Undo", size="sm") }}{{ button("Dismiss", size="sm") }}</div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="sg-shell">
+    <h2 id="sg-shell">Panes and divider (drag it, or focus it and use the arrow keys)</h2>
+    <div class="panes sg-demo-panes">
+      <div class="pane" tabindex="0" aria-label="Left pane"><strong>Left pane</strong> scrolls on its own.</div>
+      <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize panes" tabindex="0" aria-valuemin="30" aria-valuemax="70" aria-valuenow="55"></div>
+      <div class="pane" tabindex="0" aria-label="Right pane"><strong>Right pane</strong></div>
+    </div>
+    <div class="hints" style="margin-top:16px"><span><kbd>J</kbd>/<kbd>K</kbd> move</span><span><kbd>A</kbd> accept</span><span><kbd>E</kbd> edit</span><span><kbd>S</kbd> swap</span><span><kbd>R</kbd> remove</span><span><kbd>D</kbd> diff</span></div>
+  </section>
+</main>
+{% endblock %}

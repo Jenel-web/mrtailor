@@ -27,9 +27,9 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T08 | `rewrite` stage and privacy check | backend | T02, T05, T06, T07 | DONE (live unverified) | 2026-12-04 | claude-t08 |
 | T09 | Pipeline orchestrator, run log, 5 fixture JDs | backend | T04, T05, T07, T08 | DONE (live unverified) | 2026-12-04 | claude-t09 |
 | T10 | Review session: actions, undo, re-fit | backend | T04, T09 | DONE | 2026-12-05 | claude-t10 |
-| T11 | Export, confirmation data, `_DRAFT`, decisions log | backend | T10 | TODO | | |
+| T11 | Export, confirmation data, `_DRAFT`, decisions log | backend | T10 | DONE | 2026-12-05 | claude-t11 |
 | T12 | Web API: start run, progress, cancel, review and preview endpoints | backend | T10, T11 | TODO | | |
-| T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01 | TODO | | |
+| T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01 | DONE | 2026-12-05 | claude-t13 |
 | T14 | Input screen UI | frontend | T12, T13 | TODO | | |
 | T15 | Review screen: layout and bullet list (read-only) | frontend | T12, T13 | TODO | | |
 | T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | TODO | | |
@@ -514,6 +514,48 @@ Scenario: before, the QIMA resume read "Audited" for QA test execution and "...2
 1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` on your profile (needs key). Read every bullet: one sentence each, no "built from", no verb the fact does not show. Open `output/runs/<newest>/validation.json`: bullets that still read badly carry a `BAD_FORMAT` flag with the reason; `notes` lists "wording asked for again once".
 2. Edge: add a fact "Executed test cases from runbooks" and check the QA bullet starts "Tested"/"Ran", not "Audited". Edge: a fact with a long compound result: expect a split into one clear sentence or a flag.
 Reset: delete only the run folders you made in `output/runs/`.
+
+### T11 - Export, confirmation data, `_DRAFT`, decisions log
+Status: DONE (2026-12-05), tag claude-t11. No model call anywhere in export.
+
+Decisions (user answers): the file is always `<Name> - Resume.pdf` from the profile name, never the company (this REPLACES the PLAN rule `<Name>_<Company>.pdf`; PLAN.md and REVIEW_UI.md updated; `specs/DESIGN.md` line 93 still shows the toast "Exported Jane_Doe_Acme.pdf", left for T18); `_DRAFT` goes before the extension: `<Name> - Resume_DRAFT.pdf`; PDFs go to `output/exports/<run id>/` (config `paths.exports_dir`), so the name never changes and re-exporting the same run rewrites its own file; `decisions.json` is one file in the run folder, rewritten each export, holding every decision (undone ones kept, marked by the later `undo` entry) plus the last export (file name, path, confirmed, draft, confirmed items, time); a refused export is a result object, not an exception; only overflow blocks.
+
+What changed: `ReviewSession.export_check() -> ExportCheck` and `.export(confirm=False) -> ExportResult` (`status` = exported / needs_confirmation / refused); `app/review/export.py` (`export_file_name`, `export_items`, pure helpers, layer 3); `ExportItem`, `ExportCheck`, `ExportResult` in `app/models.py`; config `paths.exports_dir` and an `export:` section (`file_pattern`, `draft_suffix`, `fallback_name`, `max_name_chars`); `tests/test_export.py` (25).
+Rules: overflow (pages > 1 or fill over `fit.fill_max`) is refused even with `confirm=True` and writes nothing; a danger flag, an unconfirmed bracketed number (`UNCONFIRMED_NUMBER`) or typed placeholder needs `confirm=True`; only `UNCONFIRMED_NUMBER` or placeholder text adds `_DRAFT` (a danger `NOT_IN_SOURCE` needs confirmation but is not a draft); warning-level flags never block; `UNDER_FILLED` (fill under 95%) does not block. Export renders the reviewed page itself (`render(..., preview=False)`), never the run's original `resume.pdf`, and refuses if that render is over one page. File-name characters Windows forbids become spaces, spaces collapse, trailing dots go, 80 characters max; the whole pattern result is sanitised too.
+Notes for next agent (T12): `POST /export` maps to `export(confirm)`: return `ExportResult.check.items` when status is needs_confirmation. `ExportItem.text` carries the bullet text for the dialog. `decisions.json` holds hand-edited text as typed; it stays on this machine.
+Known limits: `export.path` in decisions.json is absolute (shows the OS user name if the log is shared); the fallback name gives `Resume - Resume.pdf`; a placeholder is detected only in bullets and the summary, not in entry headers; the layout check ran on the small sample profile (fill about 64%, UNDER_FILLED, so 95-100% through export is not verified).
+
+#### Agent results (T11)
+- ticket-gatekeeper: STOP with 8 ambiguities; the user decided file name, folder, decisions.json and refusal style.
+- privacy-and-config-auditor: PASS (no model call, config-driven names; one hardening done: the config pattern is sanitised, tested).
+- layout-fit-verifier: PASS on one page, Times fonts, sizes and margins from config, no highlight, `[15]` printed as plain text in a draft, reviewed edits present. Fill 64% on the sample profile (honest UNDER_FILLED, not an export bug).
+- truthfulness-auditor: not run, export never changes bullet text.
+- ticket-reviewer: first said NOT READY because typed placeholder text (bullet and summary) had no test; three tests added (placeholder in a bullet, in the summary, warning-only page exports); all other criteria met.
+
+#### Manual test notes (T11)
+Scenario: before, a reviewed resume could not leave the app. Now code can export it: a clean page writes `output/exports/<run id>/<Name> - Resume.pdf`; a flagged page first returns the list to confirm.
+1. Make a run (needs recordings that match the current prompts, or your key): `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.sample.json`.
+2. `python -W ignore -c "from app.config import load_config; from app.profile import load_profile; from app.runs import RunStore; from app.review import ReviewSession; c=load_config(); p=load_profile('fixtures/profile.sample.json',c); r=RunStore(c.paths.runs_dir).load('<RUN_ID>'); s=ReviewSession.from_run(r,p,c); b=s.state().sections[0].entries[0].bullets[0]; s.edit(b.id,'Served [15] customers daily.'); print(s.export().status); x=s.export(confirm=True); print(x.status, x.file_name, x.path)"`. Expect `needs_confirmation`, then `exported Alex Rivera - Resume_DRAFT.pdf` and the path. Open the PDF: one page, `[15]` visible as plain text.
+Edge cases: (a) undo the edit and export again: `Alex Rivera - Resume.pdf`, no `_DRAFT`, same folder; (b) open `output/runs/<id>/decisions.json`: every action plus the export block; (c) a name with `:` or `/` in the profile never reaches the file system as a path.
+Reset: delete `output/exports/*` and `output/runs/*` (keep `.gitkeep`).
+Untested by hand: the web flow and toast (T12, T18), your real profile, a page that really reaches 95%.
+
+
+### T13 — Design tokens and base UI shell
+Status: DONE (2026-12-05). Agents: ticket-gatekeeper (brief, no conflicts); ticket-reviewer (READY FOR DONE, all 6 criteria met; ran 40 targeted tests + ruff, did not render in a browser). layout-fit-verifier, privacy-and-config-auditor, truthfulness-auditor not run: no template/render, prompt, config or resume-content code changed.
+What changed: `app/static/tokens.css` (every DESIGN.md color as `--name` with the exact hex, plus spacing 2-48, radius, button heights 28/32/40, 24 px target, 48 px top bar, focus ring, fonts); `app/static/app.css` (base, top bar, panes, divider, hints bar, Button, segmented control, chips, TextArea/TextInput, banners, BulletRow, DiffText, PageFitMeter, details panels, Toast, modal, steps); `app/static/app.js` (draggable divider, arrow keys); `app/templates/base.html`, `_components.html` (macros `chip`, `button`, `field`, `meter` for T14-T18), `styleguide.html`; `app/web/routes_ui.py` (`GET /styleguide`); `/static` mount in `app/main.py`; `tests/test_ui_tokens.py` (46 tests); `app.web.routes_ui` added to the import layers (layer 5).
+Notes for next agent: states are shown in the styleguide with forced classes `is-hover`, `is-active`, `is-focus`. PageFitMeter below 85% uses a muted fill (neutral, spec says "neutral, Room for more"); 85-100 success; over 100 danger. `.toast` is fixed by default, `.toast.static` is inline. Not in DESIGN.md and taken from the mockup: the two shadow values and the modal scrim. Mockup deviations: no `[ADD METRIC]` (F3 rule; the styleguide shows `[15]` highlighted as UNCONFIRMED_NUMBER), no serif page sample (serif is PDF-only), the mockup's native-looking state toggles (`data-show`) are not carried over; screens will use real server state. `app/templates/input.html` and `review.html` are still empty (T14, T15). Pre-existing, not T13: `tests/test_import_boundaries.py::test_every_app_module_is_mapped_and_clean` fails on uncommitted work (`app.review.session` imports `app.review.export`, same layer 4).
+Contrast (ratio, AA text 4.5, controls 3): text-default on canvas 13.6, subtle 12.6, accent-subtle 11.4, warning-tint 13.0, danger-tint 12.1, danger-bg 11.2; text-muted on canvas 5.7, subtle 5.3, warning-tint 5.5; white on accent 5.2, on accent-hover 6.5; accent-text on canvas 6.5, accent-subtle 5.4, subtle 6.0; success-fg on success-bg 5.3, canvas 6.3; warning-fg on warning-bg 6.8; danger-fg on danger-bg 4.9, canvas 6.0, danger-tint 5.3. Controls/graphics: border-control on canvas 3.5, danger-accent on danger-tint 3.5, warning-icon on warning-tint 4.5, accent on canvas 5.2, muted meter fill on track 4.2. All asserted in `tests/test_ui_tokens.py`.
+Side-by-side with the mockup (Chromium screenshots at 1280 px of `/styleguide` and `specs/mockups/review.html`): same palette, 48 px top bar, 40 px Export button, 28 px row buttons, chip shapes, bullet row colors and 3 px left borders, meter, banners and toast match. Differences are the ones listed above. Checked by eye by the agent only.
+
+#### Manual test notes (T13)
+Scenario: before, the app had no UI at all (empty CSS and templates). Now `/styleguide` shows every token and component in all states, and later tickets build screens from them.
+1. `python -m uvicorn app.main:create_app --factory` (needs `data/profile.json`; or `python -c "import uvicorn; from app.main import create_app; uvicorn.run(create_app(check_profile=False))"` without one). Open http://127.0.0.1:8000/styleguide.
+2. Expect: sage-tinted page, sans-serif everywhere, all sections from Colors to Panes. Failure looks like unstyled black-on-white text (static files not served) or a serif font.
+3. Press Tab through the page: every button, field, chip button, segmented button, details summary and the divider shows a 2 px green ring. Drag the divider in the last section, or focus it and press Left/Right.
+4. Edge: zoom the browser to 200% and narrow the window; the column stays readable. Edge: tab to a disabled button (skipped, 50% faded). Edge: check the file `app/static/app.css` has no serif font (the test does).
+5. Reset: nothing is written to disk. Stop the server with Ctrl+C.
+Not verified by hand: other browsers than Chromium, screen readers, the divider on touch screens.
 
 ### G7 - Regression fixtures for three job types
 Status: DONE (offline), 2026-12-05.
