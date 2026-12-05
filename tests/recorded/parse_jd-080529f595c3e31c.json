@@ -3,7 +3,7 @@
   "input_hash": "080529f595c3e31c",
   "response": {
     "role": "Software Engineer",
-    "company": "Manulife And John Hancock",
+    "company": "Manulife and John Hancock",
     "required_skills": [
       "Java",
       "Python",
@@ -18,6 +18,7 @@
       "agile and DevOps principles",
       "test-driven development",
       "continuous integration",
+      "modern software architectures",
       "API-driven development",
       "scripting languages"
     ],
@@ -26,18 +27,21 @@
       "Python",
       "Spring Boot",
       "React JS",
-      "Testing and Automation",
+      "Testing",
+      "Automation",
       "Bash",
       "PowerShell",
-      "DataBricks on Azure",
+      "DataBricks",
+      "Azure",
       "agile",
-      "DevOps"
+      "DevOps",
+      "API"
     ],
     "responsibilities": [
-      "Develop and gain proficiency with agile and DevOps principles",
+      "Develop and gain proficiency with agile and DevOps principles, test-driven development, and continuous integration",
       "Develop modern software architectures and API-driven development",
       "Experiment with emerging technologies",
-      "Work together in a small team"
+      "Work together in a small team with a common purpose"
     ],
     "role_type": "software_engineering",
     "requirements": [
@@ -50,7 +54,7 @@
           "university degree",
           "college diploma",
           "BS degree",
-          "academic degree"
+          "equivalent formal education"
         ]
       },
       {
@@ -59,10 +63,10 @@
         "category": "experience",
         "weight": 2,
         "related_concepts": [
-          "co-op program",
-          "student placement",
-          "practical training",
-          "internship experience"
+          "co-op placement",
+          "student internship",
+          "practicum",
+          "work term"
         ]
       },
       {
@@ -71,10 +75,10 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Spring Boot",
+          "Spring framework",
           "JVM",
-          "object-oriented programming",
-          "enterprise Java"
+          "Enterprise Java",
+          "Kotlin"
         ]
       },
       {
@@ -86,7 +90,7 @@
           "scripting",
           "Django",
           "Flask",
-          "data processing"
+          "FastAPI"
         ]
       },
       {
@@ -107,10 +111,10 @@
         "category": "frontend",
         "weight": 3,
         "related_concepts": [
+          "React",
           "JavaScript",
           "frontend development",
-          "UI components",
-          "Redux"
+          "UI components"
         ]
       },
       {
@@ -120,9 +124,9 @@
         "weight": 3,
         "related_concepts": [
           "test suites",
-          "end-to-end tests",
-          "unit testing",
-          "test automation"
+          "QA automation",
+          "unit tests",
+          "test scripts"
         ]
       },
       {
@@ -132,9 +136,9 @@
         "weight": 2,
         "related_concepts": [
           "shell scripting",
-          "Linux commands",
+          "Linux shell",
           "command line",
-          "automation scripts"
+          "sh"
         ]
       },
       {
@@ -143,10 +147,10 @@
         "category": "backend",
         "weight": 2,
         "related_concepts": [
-          "Windows scripting",
-          "automation",
           "shell scripting",
-          "administrative scripts"
+          "Windows automation",
+          "scripting",
+          "command line"
         ]
       },
       {
@@ -157,68 +161,20 @@
         "related_concepts": [
           "Apache Spark",
           "Azure cloud",
-          "big data analytics",
-          "data pipelines"
+          "data pipelines",
+          "big data analytics"
         ]
       },
       {
         "text": "Good verbal and written communication",
         "kind": "required",
         "category": "communication",
-        "weight": 3,
+        "weight": 2,
         "related_concepts": [
-          "documentation",
-          "team collaboration",
+          "interpersonal skills",
+          "technical writing",
           "presentation skills",
-          "interpersonal skills"
-        ]
-      },
-      {
-        "text": "agile and DevOps principles",
-        "kind": "preferred",
-        "category": "backend",
-        "weight": 2,
-        "related_concepts": [
-          "Scrum",
-          "Kanban",
-          "CI/CD pipelines",
-          "continuous delivery"
-        ]
-      },
-      {
-        "text": "test-driven development",
-        "kind": "preferred",
-        "category": "QA",
-        "weight": 2,
-        "related_concepts": [
-          "TDD",
-          "unit testing first",
-          "red-green-refactor",
-          "automated testing"
-        ]
-      },
-      {
-        "text": "continuous integration",
-        "kind": "preferred",
-        "category": "backend",
-        "weight": 2,
-        "related_concepts": [
-          "CI pipelines",
-          "automated builds",
-          "Jenkins",
-          "GitHub Actions"
-        ]
-      },
-      {
-        "text": "API-driven development",
-        "kind": "preferred",
-        "category": "backend",
-        "weight": 2,
-        "related_concepts": [
-          "RESTful services",
-          "OpenAPI",
-          "microservices architecture",
-          "endpoint design"
+          "clear articulation"
         ]
       }
     ]

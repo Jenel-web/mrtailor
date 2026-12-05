@@ -17,22 +17,16 @@
       "Mockito",
       "Testcontainers",
       "microservices architecture",
-      "distributed systems concepts",
+      "distributed systems",
       "SOLID principles",
       "Object-Oriented Design",
       "GRASP patterns",
       "Apache Kafka",
       "messaging systems",
-      "problem-solving",
-      "debugging",
-      "communication",
-      "interpersonal skills",
-      "customer-facing roles",
-      "stakeholder management",
-      "prioritize and manage multiple competing demands",
-      "organizational and time management skills",
-      "incident management",
-      "problem resolution"
+      "problem-solving and debugging",
+      "communication and interpersonal skills",
+      "customer-facing roles or stakeholder management",
+      "incident management and problem resolution"
     ],
     "preferred_skills": [
       "Kubernetes",
@@ -47,7 +41,7 @@
       "logging and observability tools",
       "Kibana",
       "Grafana",
-      "Infrastructure-as-Code concepts",
+      "Infrastructure-as-Code",
       "ArgoCD",
       "GitOps deployments",
       "Full-stack experience",
@@ -59,25 +53,22 @@
       "Java 21",
       "Spring Boot",
       "RESTful APIs",
-      "Microservices",
+      "microservices",
       "MongoDB",
       "JUnit",
       "Mockito",
       "Testcontainers",
-      "Apache Kafka",
+      "Kafka",
       "Kubernetes",
       "AWS",
-      "OpenSearch",
       "CI/CD"
     ],
     "responsibilities": [
       "Design, develop, and maintain complex RESTful APIs",
-      "Write clean, maintainable, and well-documented code",
       "Implement and maintain microservices architecture",
       "Write comprehensive unit and integration tests",
       "Work with MongoDB for data persistence",
-      "Use Git for version control",
-      "Lead code reviews",
+      "Lead code reviews and enforce code quality standards",
       "Implement and optimize event-driven architecture using Apache Kafka",
       "Debug and resolve complex production issues independently",
       "Mentor junior engineers and provide technical guidance",
@@ -85,6 +76,7 @@
       "Manage and prioritize customer-reported issues",
       "Develop and maintain service schedules and delivery timelines",
       "Identify, assess, and mitigate project risks proactively",
+      "Ensure service level agreements (SLAs) are met",
       "Lead incident response and post-incident reviews"
     ],
     "role_type": "software_engineering",
@@ -97,9 +89,9 @@
         "related_concepts": [
           "Object-Oriented Programming",
           "JVM",
-          "Spring framework",
-          "Concurrency",
-          "Enterprise Java"
+          "Spring",
+          "Enterprise Java",
+          "Kotlin"
         ]
       },
       {
@@ -108,11 +100,11 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Spring Data",
+          "Spring Cloud",
           "Dependency Injection",
           "Microservices",
           "REST APIs",
-          "Spring Cloud"
+          "Spring MVC"
         ]
       },
       {
@@ -121,180 +113,206 @@
         "category": "backend",
         "weight": 3,
         "related_concepts": [
+          "API endpoints",
           "HTTP methods",
-          "API architecture",
-          "Endpoints",
           "JSON payloads",
-          "Swagger documentation"
+          "API design",
+          "Swagger"
         ]
       },
       {
-        "text": "MongoDB or other NoSQL databases",
+        "text": "MongoDB",
         "kind": "required",
         "category": "data",
         "weight": 3,
         "related_concepts": [
-          "Document store",
+          "NoSQL databases",
+          "Document databases",
           "Data modeling",
-          "Aggregation pipeline",
-          "NoSQL",
-          "Data persistence"
+          "Mongoose",
+          "Aggregation pipelines"
         ]
       },
       {
-        "text": "Git version control and branching strategies",
+        "text": "Git version control",
         "kind": "required",
-        "category": "software_engineering",
+        "category": "backend",
         "weight": 3,
         "related_concepts": [
+          "Branching strategies",
           "GitHub",
-          "Merge requests",
-          "Git workflows",
+          "GitLab",
           "Version control",
-          "Code repositories"
+          "Merge requests"
         ]
       },
       {
-        "text": "Unit testing frameworks (JUnit, Mockito)",
+        "text": "JUnit",
         "kind": "required",
         "category": "QA",
         "weight": 3,
         "related_concepts": [
-          "Test-driven development",
-          "Mock objects",
+          "Unit tests",
           "Test suites",
-          "Code coverage",
-          "Automated testing"
+          "Test-Driven Development",
+          "Assertions",
+          "Test automation"
         ]
       },
       {
-        "text": "Integration testing (Testcontainers)",
+        "text": "Mockito",
         "kind": "required",
         "category": "QA",
         "weight": 3,
         "related_concepts": [
-          "End-to-end tests",
-          "Docker containers",
-          "Database integration tests",
-          "System testing",
-          "Automated testing"
+          "Mocking",
+          "Stubbing",
+          "Unit testing",
+          "Test doubles",
+          "Isolation testing"
         ]
       },
       {
-        "text": "Microservices architecture",
+        "text": "Testcontainers",
+        "kind": "required",
+        "category": "QA",
+        "weight": 3,
+        "related_concepts": [
+          "Integration testing",
+          "Docker containers in tests",
+          "End-to-end tests",
+          "Database integration tests",
+          "Environment simulation"
+        ]
+      },
+      {
+        "text": "microservices architecture",
         "kind": "required",
         "category": "backend",
         "weight": 3,
         "related_concepts": [
           "Distributed systems",
           "Service discovery",
-          "API Gateway",
-          "Decoupled services",
-          "Scalability"
+          "API gateway",
+          "Service-oriented architecture",
+          "Decoupled services"
         ]
       },
       {
-        "text": "SOLID principles, Object-Oriented Design, and GRASP patterns",
+        "text": "SOLID principles",
         "kind": "required",
-        "category": "software_engineering",
-        "weight": 3,
+        "category": "backend",
+        "weight": 2,
         "related_concepts": [
-          "Design patterns",
-          "Code maintainability",
+          "Object-Oriented Design",
           "Clean code",
-          "Software architecture",
-          "Refactoring"
+          "Design patterns",
+          "Maintainability",
+          "Software craftsmanship"
         ]
       },
       {
-        "text": "Apache Kafka or similar messaging systems",
+        "text": "Apache Kafka",
         "kind": "required",
         "category": "backend",
         "weight": 3,
         "related_concepts": [
           "Event-driven architecture",
-          "Message queues",
-          "Pub/sub",
-          "Asynchronous communication",
-          "Stream processing"
+          "Message broker",
+          "Pub-sub",
+          "Streaming data",
+          "Asynchronous communication"
         ]
       },
       {
-        "text": "Customer-facing roles or stakeholder management",
-        "kind": "required",
-        "category": "communication",
-        "weight": 2,
-        "related_concepts": [
-          "Client relations",
-          "Expectation management",
-          "Cross-functional collaboration",
-          "Business alignment",
-          "Account management"
-        ]
-      },
-      {
-        "text": "Incident management and problem resolution",
-        "kind": "required",
-        "category": "QA",
-        "weight": 2,
-        "related_concepts": [
-          "Post-incident reviews",
-          "Debugging",
-          "Root cause analysis",
-          "Production support",
-          "SLA management"
-        ]
-      },
-      {
-        "text": "Kubernetes and container orchestration",
+        "text": "Kubernetes",
         "kind": "preferred",
         "category": "backend",
-        "weight": 1,
+        "weight": 2,
         "related_concepts": [
+          "Container orchestration",
+          "Pods",
+          "Deployments",
           "Docker",
-          "Containerization",
-          "Cluster management",
-          "EKS",
-          "Deployment automation"
+          "Cluster management"
         ]
       },
       {
         "text": "CI/CD pipelines using GitHub Actions",
         "kind": "preferred",
         "category": "backend",
-        "weight": 1,
+        "weight": 2,
         "related_concepts": [
-          "Automation",
-          "Continuous delivery",
+          "Continuous integration",
+          "Continuous deployment",
+          "Automation scripts",
           "Build pipelines",
-          "Deployment workflows",
-          "GitOps"
+          "GitLab CI"
         ]
       },
       {
-        "text": "AWS services (EKS, S3)",
+        "text": "AWS services",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 2,
+        "related_concepts": [
+          "Cloud infrastructure",
+          "EKS",
+          "S3",
+          "Cloud computing",
+          "AWS console"
+        ]
+      },
+      {
+        "text": "OpenSearch",
         "kind": "preferred",
         "category": "backend",
         "weight": 1,
         "related_concepts": [
-          "Cloud infrastructure",
-          "Cloud computing",
-          "Object storage",
-          "Cloud architecture",
-          "Amazon Web Services"
+          "Search engine",
+          "Elasticsearch",
+          "Full-text search",
+          "Indexing",
+          "Query DSL"
         ]
       },
       {
-        "text": "Logging and observability tools (Kibana, Grafana)",
+        "text": "logging and observability tools",
         "kind": "preferred",
         "category": "QA",
         "weight": 1,
         "related_concepts": [
-          "Monitoring",
+          "Kibana",
+          "Grafana",
           "Metrics",
-          "Alerting",
-          "Log aggregation",
-          "Application performance monitoring"
+          "Tracing",
+          "Monitoring"
+        ]
+      },
+      {
+        "text": "Infrastructure-as-Code",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "Terraform",
+          "CloudFormation",
+          "Declarative configuration",
+          "Provisioning",
+          "Automation"
+        ]
+      },
+      {
+        "text": "ArgoCD",
+        "kind": "preferred",
+        "category": "backend",
+        "weight": 1,
+        "related_concepts": [
+          "GitOps",
+          "Continuous delivery",
+          "Kubernetes deployments",
+          "Declarative setup",
+          "Sync operations"
         ]
       }
     ]

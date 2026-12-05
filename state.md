@@ -433,7 +433,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 |---|---|---|---|
 | G1 | Bold prints as real bold, never asterisks | DONE (live unverified) | 2026-12-05 |
 | G2 | Parse the JD by meaning | DONE | 2026-12-05 |
-| G3 | Judge facts against concepts | TODO | |
+| G3 | Judge facts against concepts | DONE | 2026-12-05 |
 | G4 | Relevance-first selection with role emphasis | TODO | |
 | G5 | JD-named language first | TODO | |
 | G6 | One clear sentence, honest verb | TODO | |
@@ -462,4 +462,17 @@ Scenario: before, `parsed_jd.json` for the QIMA JD held long sentences as "skill
 1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json --fast` (needs key); open `output/runs/<newest>/parsed_jd.json`: `role_type` is `ai_ml`, `requirements` each have `weight` and `related_concepts`.
 2. Edge: paste a QA/testing JD: `role_type` should be `qa`. Edge: a JD with no tech: requirements about communication, `role_type` other.
 3. Check the PDF: no related concept appears on it unless your facts say it.
+Reset: delete `output/runs/*`.
+
+### G3 - Judge facts against concepts
+Status: DONE (rank recorded LIVE on the fictional sample profile), 2026-12-05.
+What changed: the rank prompt judges every fact against each requirement and its related concepts BY MEANING: per requirement an `evidence` list (fact, score 0-3, one-line reason); per fact an `impact` class (scale, outcome, reliability, other). Code derives `covered`/`fact_ids` from evidence score >= 2 (the model's own covered flag is advisory when evidence is present; old replies without evidence still work). `Evidence` model; `RequirementCoverage.weight` and `.evidence`; `ScoreItem.impact`; `CoverageReportItem.evidence` so `coverage.json` carries each fact's score and reason. The greedy pick scales a requirement's weight by its 1-3 weight and gives score-3 evidence full weight, score-2 `selection.partial_match_weight` (config, 0.7). Rank uses the parsed JD's `requirements` (falls back to the skill lists for an old JD) and lists them once with their concepts. Tests: `tests/test_rank_evidence.py` (10). Rank recordings re-recorded live; rewrite/summary rebuilt with `tests.make_recordings`.
+INCIDENT (mine): while reverting my first, premature edits I ran `git checkout -- app/models.py`. The T10 session was editing the same file; this deleted its uncommitted review models (`ReviewState`, `ReviewBullet`, `Alternative`, `ActionResult`, `Decision` ...), and its commit 5c438f3 then went in without them, so `tests/test_review.py` could not import. I rebuilt the models at the end of `app/models.py` from how `session.py` and the 35 T10 tests use them; all 35 pass again. Field names and types were inferred, so compare them with whatever T10's author intended before T11 builds on them.
+Agents: truthfulness-auditor PASS (evidence cannot reach resume text; ids validated, scores clamped; selection only picks real facts). privacy-and-config-auditor PASS (rank prompt still stripped and checked; config value read from config.yaml; no real-profile data in recordings or models). layout-fit-verifier not run: no template/render change. ticket-gatekeeper not run.
+Known limits: `impact` is stored but not used until G4; a fact the model leaves out of evidence is simply unscored (no note); the fast model judges each requirement, so quality depends on it (on the sample profile it found no ML evidence, which is correct: the fictional profile has none).
+#### Manual test notes (G3)
+Scenario: before, `coverage.json` said a requirement was covered or not. Now it says which facts, how strongly (0-3) and why.
+1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.qima.json --fast` (needs key). Open `output/runs/<newest>/ranking.json` and `coverage.json`: each requirement has `evidence` with `fact_id`, `score`, `reason`; each fact in ranking has an `impact`.
+2. Check with the QIMA profile that JobPilot's guardrails/evaluation facts get score 2-3 for the LLM requirements (judged by meaning, not wording).
+3. Edge: a JD your profile does not touch: evidence lists are empty, WEAK_COVERAGE appears, the page still builds. Edge: run twice: scores may differ slightly (live model).
 Reset: delete `output/runs/*`.

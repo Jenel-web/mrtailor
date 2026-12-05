@@ -1,0 +1,225 @@
+{
+  "stage": "rank",
+  "input_hash": "a2eabf0b41bc8a3e",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.4,
+        "reason": "Provides a baseline computer science education background."
+      },
+      {
+        "id": "acme-intern",
+        "score": 1.0,
+        "reason": "Directly matches backend responsibilities using Python, FastAPI, and PostgreSQL."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "General IT support experience, loosely related to fixing bugs."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.8,
+        "reason": "Uses Flask and SQLite for backend web development."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.8,
+        "reason": "Uses Python and Docker directly aligning with role requirements."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.6,
+        "reason": "Shows Python and testing experience."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.3,
+        "reason": "Team capstone project experience.",
+        "impact": "other"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 1.0,
+        "reason": "Built REST endpoints with FastAPI and PostgreSQL.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 1.0,
+        "reason": "Wrote automated tests matching role requirements.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.9,
+        "reason": "Fixed customer bugs matching responsibilities.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Handled support tickets.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.2,
+        "reason": "Wrote troubleshooting guides.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.8,
+        "reason": "Built web app using Flask.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.8,
+        "reason": "Designed database schema.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.9,
+        "reason": "Wrote Python job processing data.",
+        "impact": "reliability"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.9,
+        "reason": "Packaged application in Docker.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.6,
+        "reason": "Created Python script with persistent storage.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.8,
+        "reason": "Added unit tests.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "skills",
+        "reason": "Highlights core technical stack matching requirements first."
+      },
+      {
+        "section": "experience",
+        "reason": "Shows direct professional backend development experience."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates practical application of Python, Flask, and Docker."
+      },
+      {
+        "section": "education",
+        "reason": "Provides foundational academic background."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Candidate has strong hands-on experience with Python, FastAPI, Flask, and PostgreSQL, along with automated testing and Docker containerization.",
+    "coverage": [
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Candidate has multiple facts demonstrating Python usage.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built REST endpoints using Python stack."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Wrote a Python job processing public transit data."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 3,
+            "reason": "Created command-line application in Python."
+          }
+        ]
+      },
+      {
+        "requirement": "FastAPI or Flask",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-1"
+        ],
+        "reason": "Candidate used both FastAPI and Flask in professional and project work.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built REST endpoints using FastAPI."
+          },
+          {
+            "fact_id": "taskboard-1",
+            "score": 3,
+            "reason": "Built web app using Flask."
+          }
+        ]
+      },
+      {
+        "requirement": "SQL (PostgreSQL)",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "taskboard-2"
+        ],
+        "reason": "Candidate shows relational database and SQL experience.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Used PostgreSQL for inventory service backend."
+          },
+          {
+            "fact_id": "taskboard-2",
+            "score": 2,
+            "reason": "Designed SQLite schema, demonstrating relational database design."
+          }
+        ]
+      },
+      {
+        "requirement": "Docker",
+        "covered": true,
+        "fact_ids": [
+          "datawatch-2"
+        ],
+        "reason": "Candidate packaged jobs in Docker.",
+        "evidence": [
+          {
+            "fact_id": "datawatch-2",
+            "score": 3,
+            "reason": "Packaged the job in Docker."
+          }
+        ]
+      },
+      {
+        "requirement": "Kubernetes",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of Kubernetes usage in the profile.",
+        "evidence": []
+      }
+    ]
+  }
+}

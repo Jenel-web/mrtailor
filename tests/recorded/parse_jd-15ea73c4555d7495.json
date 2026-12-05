@@ -25,11 +25,12 @@
       "React",
       "React Native",
       "REST APIs",
-      "PostgreSQL",
-      "MySQL",
       "Python",
       "JavaScript",
-      "Git"
+      "PostgreSQL",
+      "MySQL",
+      "Git",
+      "GitHub"
     ],
     "responsibilities": [
       "Develop and maintain web applications using Django and React",
@@ -47,21 +48,21 @@
         "weight": 3,
         "related_concepts": [
           "Django scripting",
-          "Python scripts",
-          "Backend logic",
-          "Object-oriented programming"
+          "Python automation",
+          "Object-oriented Python",
+          "Backend scripting"
         ]
       },
       {
-        "text": "Django",
+        "text": "Basic knowledge of Django",
         "kind": "required",
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "Django framework",
-          "Python web development",
           "Django ORM",
-          "Web backend"
+          "Python web frameworks",
+          "Django views and models",
+          "MVC architecture"
         ]
       },
       {
@@ -70,74 +71,86 @@
         "category": "frontend",
         "weight": 3,
         "related_concepts": [
-          "ES6",
+          "ES6+",
+          "Async/await",
           "DOM manipulation",
-          "TypeScript",
-          "Frontend scripting"
+          "TypeScript"
         ]
       },
       {
-        "text": "React.js",
+        "text": "Understanding of React.js",
         "kind": "required",
         "category": "frontend",
         "weight": 3,
         "related_concepts": [
           "React hooks",
-          "JSX",
-          "Frontend components",
-          "State management"
+          "Component-based architecture",
+          "State management",
+          "Virtual DOM"
         ]
       },
       {
-        "text": "React Native",
+        "text": "Understanding of React Native",
         "kind": "required",
         "category": "mobile",
         "weight": 3,
         "related_concepts": [
           "Mobile app development",
-          "Cross-platform mobile",
-          "iOS and Android apps",
-          "React Native components"
+          "Cross-platform apps",
+          "Mobile navigation",
+          "Native modules"
         ]
       },
       {
-        "text": "HTML",
+        "text": "Familiarity with HTML",
         "kind": "required",
         "category": "frontend",
         "weight": 2,
         "related_concepts": [
           "Semantic HTML",
           "Web markup",
-          "DOM structure",
-          "HTML5"
+          "Accessibility",
+          "DOM structure"
         ]
       },
       {
-        "text": "CSS",
+        "text": "Familiarity with CSS",
         "kind": "required",
         "category": "frontend",
         "weight": 2,
         "related_concepts": [
-          "CSS3",
-          "Styling",
+          "Flexbox",
           "Responsive design",
-          "Flexbox"
+          "Styling web pages",
+          "CSS Grid"
         ]
       },
       {
-        "text": "REST APIs",
+        "text": "Familiarity with REST APIs",
         "kind": "required",
         "category": "backend",
         "weight": 3,
         "related_concepts": [
-          "API integration",
           "HTTP methods",
-          "JSON endpoints",
-          "Web services"
+          "JSON payloads",
+          "API endpoints",
+          "Postman testing"
         ]
       },
       {
-        "text": "PostgreSQL",
+        "text": "Basic understanding of PostgreSQL",
+        "kind": "required",
+        "category": "data",
+        "weight": 2,
+        "related_concepts": [
+          "Relational databases",
+          "SQL queries",
+          "Database schema",
+          "Table joins"
+        ]
+      },
+      {
+        "text": "Basic understanding of MySQL",
         "kind": "required",
         "category": "data",
         "weight": 2,
@@ -145,43 +158,55 @@
           "Relational databases",
           "SQL queries",
           "Database management",
-          "Postgres"
+          "Indexing"
         ]
       },
       {
-        "text": "MySQL",
-        "kind": "required",
-        "category": "data",
-        "weight": 2,
-        "related_concepts": [
-          "Relational databases",
-          "SQL queries",
-          "Database management",
-          "MySQL workbench"
-        ]
-      },
-      {
-        "text": "Git",
+        "text": "Familiarity with Git",
         "kind": "required",
         "category": "tools",
         "weight": 2,
         "related_concepts": [
           "Version control",
-          "Source control",
           "Branching and merging",
-          "Git CLI"
+          "Commit history",
+          "Merge conflict resolution"
         ]
       },
       {
-        "text": "GitHub",
+        "text": "Familiarity with GitHub",
         "kind": "required",
         "category": "tools",
         "weight": 2,
         "related_concepts": [
-          "Git repositories",
           "Pull requests",
-          "Code collaboration",
-          "Git remote"
+          "Code review",
+          "Repositories",
+          "Issue tracking"
+        ]
+      },
+      {
+        "text": "Strong problem-solving skills",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "Debugging",
+          "Algorithmic thinking",
+          "Troubleshooting",
+          "Analytical reasoning"
+        ]
+      },
+      {
+        "text": "Willingness to learn",
+        "kind": "required",
+        "category": "communication",
+        "weight": 2,
+        "related_concepts": [
+          "Adaptability",
+          "Curiosity",
+          "Fast learner",
+          "Growth mindset"
         ]
       }
     ]

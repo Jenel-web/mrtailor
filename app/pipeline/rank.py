@@ -15,7 +15,9 @@ from typing import Any
 from app.config import Config
 from app.llm import LLMClient
 from app.models import (
+    IMPACT_CLASSES,
     Coverage,
+    Evidence,
     Flag,
     ParsedJD,
     Profile,
@@ -72,6 +74,7 @@ _SCHEMA: dict[str, Any] = {
                     "id": {"type": "string"},
                     "score": {"type": "number"},
                     "reason": {"type": "string"},
+                    "impact": {"type": "string", "enum": list(IMPACT_CLASSES)},
                 },
             },
         },
@@ -100,6 +103,19 @@ _SCHEMA: dict[str, Any] = {
                     "covered": {"type": "boolean"},
                     "fact_ids": {"type": "array", "items": {"type": "string"}},
                     "reason": {"type": "string"},
+                    "evidence": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["fact_id", "score", "reason"],
+                            "additionalProperties": False,
+                            "properties": {
+                                "fact_id": {"type": "string"},
+                                "score": {"type": "integer"},
+                                "reason": {"type": "string"},
+                            },
+                        },
+                    },
                 },
             },
         },
@@ -122,16 +138,34 @@ projects) in the order the reader of this job should see them. Give a one-line r
 Education may move down but must stay in the list. Add summary only if include_summary is true.
 include_summary: true only if a 2 to 3 line summary can be written from real facts and fits the job.
 
-coverage: list EVERY requirement below, exactly as written. Say covered=true only if at least one
-fact in the profile truly shows it, and list the ids of those facts in fact_ids. Otherwise
-covered=false and fact_ids is empty. Do not stretch: a related skill does not cover a different tool.
+Judge by MEANING, not by words. A fact can show a requirement without using its words: "code-level
+guardrails and PII scrubbing around local LLMs" shows LLM guardrails and applied LLM work; "benchmarked
+two embedding models on held-out questions" shows evaluation and machine learning method; "scores
+each exam with traceable penalty rules" shows scoring. Each requirement below lists related_concepts,
+which a recruiter would also accept as evidence. Use them to recognise evidence. They are hints, not
+requirements, and a fact never needs to contain them.
+
+coverage: list EVERY requirement below, with its "requirement" text copied exactly as written. For
+each, judge the profile's facts one by one and list in "evidence" every fact that scores 1 or more,
+each with a one-line reason (what in the fact shows it, or why it is only loosely related):
+- 3 = the fact directly shows it.
+- 2 = the fact clearly shows it by meaning, though in other words.
+- 1 = loosely related; not enough on its own.
+- facts with 0 are left out.
+Then set covered=true only if some fact scores 2 or 3, and list exactly those ids in fact_ids.
+Otherwise covered=false and fact_ids is empty. Do not stretch: a related skill does not cover a
+different tool, and an idea in related_concepts that the fact does not show is not evidence.
+
+For every fact also give "impact": scale (it shows users, volume or size: students, matches,
+events, requests), outcome (it shows time saved, errors prevented, accuracy gained), reliability
+(security, privacy, tests, load tests, robustness) or other.
 
 Return JSON only.
 
 JOB:
 {jd}
 
-REQUIREMENTS TO CHECK:
+REQUIREMENTS TO CHECK (JSON; "requirement" is the text to copy):
 {requirements}
 
 PROFILE:
@@ -143,17 +177,31 @@ def _norm(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _requirements(jd: ParsedJD) -> list[tuple[str, str]]:
-    """(requirement, kind) without duplicates; required wins when a skill is in both lists."""
+def _requirement_rows(jd: ParsedJD) -> list[tuple[str, str, int, list[str]]]:
+    """(requirement, kind, weight, related concepts) without duplicates. A JD parsed by meaning
+    (G2) supplies `requirements`; an older one falls back to its required and preferred skill lists
+    (required wins when a skill is in both)."""
     seen: set[str] = set()
-    out: list[tuple[str, str]] = []
+    out: list[tuple[str, str, int, list[str]]] = []
+    if jd.requirements:
+        for r in jd.requirements:
+            key = _norm(r.text)
+            if key and key not in seen:
+                seen.add(key)
+                out.append((r.text.strip(), r.kind, r.weight, list(r.related_concepts)))
+        return out
     for kind, items in (("required", jd.required_skills), ("preferred", jd.preferred_skills)):
         for item in items:
             key = _norm(item)
             if key and key not in seen:
                 seen.add(key)
-                out.append((item.strip(), kind))
+                out.append((item.strip(), kind, 2, []))
     return out
+
+
+def _requirements(jd: ParsedJD) -> list[tuple[str, str]]:
+    """(requirement, kind) without duplicates."""
+    return [(text, kind) for text, kind, _, _ in _requirement_rows(jd)]
 
 
 def _entries(profile: Profile) -> list[tuple[str, Any]]:
@@ -185,7 +233,11 @@ def _profile_json(profile: Profile) -> str:
 
 
 def _jd_json(jd: ParsedJD) -> str:
-    return json.dumps(jd.model_dump(exclude_none=True), indent=1, ensure_ascii=False)
+    """The JD for the prompt. The requirements (with their related concepts) are listed once,
+    separately, so they are left out here."""
+    return json.dumps(
+        jd.model_dump(exclude_none=True, exclude={"requirements"}), indent=1, ensure_ascii=False
+    )
 
 
 def _clamp(value: Any) -> float:
@@ -222,9 +274,13 @@ def _scores(
             notes.append(f"The model gave no score for '{ident}'; scored 0.")
             out.append(ScoreItem(id=ident, score=0.0, reason=_NO_SCORE))
         else:
+            impact = row.get("impact")
             out.append(
                 ScoreItem(
-                    id=ident, score=_clamp(row.get("score")), reason=str(row.get("reason", ""))
+                    id=ident,
+                    score=_clamp(row.get("score")),
+                    reason=str(row.get("reason", "")),
+                    impact=impact if impact in IMPACT_CLASSES else "other",
                 )
             )
     return out
@@ -257,6 +313,29 @@ def _section_order(
     return placed
 
 
+def _evidence(
+    raw: Any, fact_ids: set[str], requirement: str, notes: list[str]
+) -> list[Evidence]:
+    """The model's per-fact judgements for one requirement: unknown ids dropped, scores clamped to
+    0-3, a repeated fact keeps its first judgement, best score first."""
+    out: list[Evidence] = []
+    seen: set[str] = set()
+    for row in raw or []:
+        ident = row.get("fact_id")
+        if ident not in fact_ids:
+            notes.append(f"Dropped unknown fact id '{ident}' from evidence for '{requirement}'.")
+            continue
+        if ident in seen:
+            continue
+        seen.add(ident)
+        try:
+            score = min(3, max(0, int(row.get("score", 0))))
+        except (TypeError, ValueError):
+            score = 0
+        out.append(Evidence(fact_id=ident, score=score, reason=str(row.get("reason", ""))))
+    return sorted(out, key=lambda e: -e.score)  # stable: ties keep the model's order
+
+
 def _coverage(
     jd: ParsedJD,
     rows: list[dict[str, Any]],
@@ -270,30 +349,48 @@ def _coverage(
         verdicts.setdefault(_norm(str(row.get("requirement", ""))), row)
 
     items: list[RequirementCoverage] = []
-    for requirement, kind in _requirements(jd):
+    for requirement, kind, weight, _ in _requirement_rows(jd):
         row = verdicts.get(_norm(requirement))
         if row is None:
             notes.append(f"The model gave no verdict for requirement '{requirement}'; not covered.")
             items.append(
                 RequirementCoverage(
-                    requirement=requirement, kind=kind, covered=False, reason="No verdict."
+                    requirement=requirement,
+                    kind=kind,
+                    covered=False,
+                    reason="No verdict.",
+                    weight=weight,
                 )
             )
             continue
-        ids = []
-        for ident in row.get("fact_ids") or []:
-            if ident in fact_ids and ident not in ids:
-                ids.append(ident)
-            elif ident not in fact_ids:
-                notes.append(f"Dropped unknown fact id '{ident}' from coverage of '{requirement}'.")
-        covered = bool(row.get("covered")) and bool(ids)
+        evidence = _evidence(row.get("evidence"), fact_ids, requirement, notes)
         reason = str(row.get("reason", ""))
-        if row.get("covered") and not ids:
-            notes.append(f"'{requirement}' was claimed covered with no valid fact; not covered.")
-            reason = "Claimed covered but no supporting fact was named."
+        if row.get("evidence") is not None:
+            # G3: the 0-3 scores decide. Code derives the verdict; the model's own flag is advisory.
+            ids = [e.fact_id for e in evidence if e.score >= 2]
+            covered = bool(ids)
+        else:  # an older reply with only covered + fact_ids
+            ids = []
+            for ident in row.get("fact_ids") or []:
+                if ident in fact_ids and ident not in ids:
+                    ids.append(ident)
+                elif ident not in fact_ids:
+                    notes.append(
+                        f"Dropped unknown fact id '{ident}' from coverage of '{requirement}'."
+                    )
+            covered = bool(row.get("covered")) and bool(ids)
+            if row.get("covered") and not ids:
+                notes.append(f"'{requirement}' was claimed covered with no valid fact; not covered.")
+                reason = "Claimed covered but no supporting fact was named."
         items.append(
             RequirementCoverage(
-                requirement=requirement, kind=kind, covered=covered, fact_ids=ids, reason=reason
+                requirement=requirement,
+                kind=kind,
+                covered=covered,
+                fact_ids=ids,
+                reason=reason,
+                weight=weight,
+                evidence=evidence,
             )
         )
 
@@ -333,10 +430,19 @@ def _coverage(
 def rank(jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config) -> Ranking:
     """Score every entry and fact against the JD. Contact details never reach the prompt."""
     safe = strip_contact(profile)
-    reqs = _requirements(jd)
     prompt = (
         _PROMPT.replace("{jd}", _jd_json(jd))
-        .replace("{requirements}", json.dumps([r for r, _ in reqs], ensure_ascii=False))
+        .replace(
+            "{requirements}",
+            json.dumps(
+                [
+                    {"requirement": t, "kind": k, "weight": w, "related_concepts": rc}
+                    for t, k, w, rc in _requirement_rows(jd)
+                ],
+                ensure_ascii=False,
+                indent=1,
+            ),
+        )
         .replace("{profile}", _profile_json(safe))
     )
     assert_no_contact(prompt, profile, _STAGE)

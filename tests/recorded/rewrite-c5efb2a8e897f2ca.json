@@ -1,32 +1,8 @@
 {
   "stage": "rewrite",
-  "input_hash": "fa89ecb12531ffe0",
+  "input_hash": "c5efb2a8e897f2ca",
   "response": {
     "bullets": [
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-1"
-        ],
-        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "campus-it",
-        "fact_ids": [
-          "campus-it-2"
-        ],
-        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "acme-intern",
-        "fact_ids": [
-          "acme-intern-3"
-        ],
-        "text": "Fixed bugs reported by the support team in the invoice export.",
-        "bold_phrases": []
-      },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
@@ -41,6 +17,14 @@
           "acme-intern-2"
         ],
         "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "acme-intern",
+        "fact_ids": [
+          "acme-intern-3"
+        ],
+        "text": "Fixed bugs reported by the support team in the invoice export.",
         "bold_phrases": []
       },
       {

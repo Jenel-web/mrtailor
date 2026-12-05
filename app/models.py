@@ -134,12 +134,27 @@ class ParsedJD(_Strict):
         return data
 
 
+IMPACT_CLASSES = ("scale", "outcome", "reliability", "other")
+
+
 class ScoreItem(_Strict):
-    """Relevance of one entry or fact: 0 (unrelated) to 1 (strong match), plus why."""
+    """Relevance of one entry or fact: 0 (unrelated) to 1 (strong match), plus why.
+    `impact` (facts only) says what kind of result the fact shows: scale (users or volume),
+    outcome (time saved, errors prevented), reliability (security, tests) or other."""
 
     id: str
     score: float
     reason: str
+    impact: Literal["scale", "outcome", "reliability", "other"] = "other"
+
+
+class Evidence(_Strict):
+    """How strongly one fact shows one requirement, judged by meaning: 0 none, 1 loosely related,
+    2 clearly shows it, 3 directly shows it. Score 2 or more counts as covering."""
+
+    fact_id: str
+    score: int = Field(ge=0, le=3)
+    reason: str = ""
 
 
 class SectionPlacement(_Strict):
@@ -151,8 +166,10 @@ class RequirementCoverage(_Strict):
     requirement: str
     kind: Literal["required", "preferred"]
     covered: bool
-    fact_ids: list[str] = []  # the facts that back a "covered" verdict
+    fact_ids: list[str] = []  # the facts that back a "covered" verdict (evidence score 2 or 3)
     reason: str = ""
+    weight: int = Field(default=2, ge=1, le=3)  # from the parsed JD requirement
+    evidence: list[Evidence] = []  # every fact the model judged, with score and one-line reason
 
 
 class Coverage(_Strict):
@@ -166,6 +183,7 @@ class CoverageReportItem(_Strict):
     requirement: str
     kind: Literal["required", "preferred"]
     bullet_ids: list[str] = []  # bullets on the final page that cover it
+    evidence: list[Evidence] = []  # why: each judged fact with its 0-3 score and reason
     in_profile: bool = False  # some profile fact covers it, on the page or not
 
 
@@ -388,3 +406,101 @@ class RunResult(_Strict):
     warnings: list[str] = []  # flags as text plus the fit warnings (UNDER_FILLED, OVER_FULL)
     html_path: str = ""
     pdf_path: str = ""
+
+
+# ---- review session (T10) ------------------------------------------------------------
+# Rebuilt from how app/review/session.py and tests/test_review.py use them, after an accidental
+# revert of the original definitions on 2026-12-05.
+
+ReviewStatus = Literal["unreviewed", "accepted", "edited", "swapped"]
+ReviewAction = Literal["accept", "edit", "swap", "remove", "undo"]
+
+
+class SourceFact(_Strict):
+    """A profile fact a bullet cites, as plain text (did, then result)."""
+
+    id: str
+    text: str
+
+
+class ReviewBullet(_Strict):
+    id: str
+    entry_id: str
+    text: str
+    rewrite_text: str  # the text the rewrite stage wrote, before any edit
+    source_facts: list[SourceFact] = []
+    status: ReviewStatus = "unreviewed"
+    flags: list[Flag] = []
+
+
+class ReviewEntry(_Strict):
+    id: str
+    title: str
+    bullets: list[ReviewBullet] = []
+
+
+class ReviewSection(_Strict):
+    kind: Literal["education", "experience", "projects"]
+    reason: str = ""
+    entries: list[ReviewEntry] = []
+
+
+class ReviewCounts(_Strict):
+    bullets: int
+    flagged: int
+    accepted: int
+    unreviewed: int
+
+
+class ReviewSummary(_Strict):
+    text: str | None = None
+    reason: str = ""
+    flags: list[Flag] = []
+
+
+class ActionResult(_Strict):
+    action: ReviewAction
+    bullet_id: str
+    fit_changes: list[FitChange] = []
+    messages: list[str] = []  # what the fit loop added or dropped, and a dropped summary
+    summary_dropped: bool = False
+
+
+class ReviewState(_Strict):
+    sections: list[ReviewSection]
+    counts: ReviewCounts
+    summary: ReviewSummary
+    suggestions: list[str] = []
+    warnings: list[str] = []
+    fill: float | None = None
+    pages: int
+    overflows: bool
+    can_undo: bool
+    last_action: ActionResult | None = None
+
+
+class Alternative(_Strict):
+    """A bullet that could replace another in the same entry: an already rewritten bullet that is
+    not on the page (`source` "rewrite") or an unused profile fact as plain text ("profile")."""
+
+    id: str
+    entry_id: str
+    fact_ids: list[str]
+    text: str
+    source: Literal["rewrite", "profile"]
+    flags: list[Flag] = []
+
+
+class Decision(_Strict):
+    """One entry in the review log. Undo is logged too, with `undone` = the decision it reversed."""
+
+    n: int
+    at: str
+    action: ReviewAction
+    bullet_id: str
+    entry_id: str
+    before: str | None = None
+    after: str | None = None
+    alternative_id: str | None = None
+    fit_changes: list[FitChange] = []
+    undone: int | None = None

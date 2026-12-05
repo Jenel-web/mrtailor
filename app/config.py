@@ -124,6 +124,7 @@ class SelectionConfig(_Section):
     education_max_bullets: int = Field(ge=0)
     reserve_entries: int = Field(ge=0)
     repeat_skill_penalty: float = Field(ge=0)
+    partial_match_weight: float = Field(ge=0, le=1)
     metric_bonus: float = Field(ge=0)
     token_match_weight: float = Field(ge=0, le=1)
     min_entries: dict[Literal["education", "experience", "projects"], int]

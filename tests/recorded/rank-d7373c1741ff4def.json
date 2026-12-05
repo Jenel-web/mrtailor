@@ -1,0 +1,287 @@
+{
+  "stage": "rank",
+  "input_hash": "d7373c1741ff4def",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.8,
+        "reason": "Provides the required Bachelor's degree in Computer Science."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.9,
+        "reason": "Directly provides relevant internship experience, Python development, and testing."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.4,
+        "reason": "Shows communication and support experience, though less technical."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.8,
+        "reason": "Demonstrates React JS and full-stack development relevant to the role."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.7,
+        "reason": "Shows Python scripting and scheduled task automation."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.6,
+        "reason": "Demonstrates Python scripting and unit testing."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.6,
+        "reason": "Shows teamwork and software engineering project work.",
+        "impact": "scale"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.9,
+        "reason": "Directly demonstrates Python backend API development.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.9,
+        "reason": "Shows automated testing experience and quality improvement.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.5,
+        "reason": "Shows bug fixing and maintenance tasks.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.4,
+        "reason": "Demonstrates communication with students and staff.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.4,
+        "reason": "Shows technical writing and guide creation.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.9,
+        "reason": "Demonstrates React JS frontend development and user usage.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.7,
+        "reason": "Shows database schema design.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.8,
+        "reason": "Demonstrates Python scripting and data processing.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.6,
+        "reason": "Shows containerization and scheduled job automation.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.7,
+        "reason": "Shows Python programming and data persistence.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.8,
+        "reason": "Demonstrates unit testing for application logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a strong overview of Python and React experience aligning with the role."
+      },
+      {
+        "section": "skills",
+        "reason": "Highlights technical capabilities upfront for quick recruiter evaluation."
+      },
+      {
+        "section": "experience",
+        "reason": "Shows relevant software engineering internship and practical work history."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates hands-on application development using required technologies like React and Python."
+      },
+      {
+        "section": "education",
+        "reason": "Provides formal degree and academic background."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Candidate has solid Python and React experience from internships and projects that directly match the role requirements.",
+    "coverage": [
+      {
+        "requirement": "Bachelor's Degree or equivalent",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "reason": "Candidate completed a B.S. in Computer Science.",
+        "evidence": [
+          {
+            "fact_id": "edu-state-u-1",
+            "score": 2,
+            "reason": "Indicates completion of undergraduate education culminating in a capstone."
+          }
+        ]
+      },
+      {
+        "requirement": "School required or voluntary internship",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Candidate completed a software engineering internship.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Directly demonstrates experience gained during a software engineering intern role."
+          }
+        ]
+      },
+      {
+        "requirement": "Java",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Java experience is listed in the profile facts.",
+        "evidence": []
+      },
+      {
+        "requirement": "Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Multiple projects and internship tasks utilize Python.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built endpoints using FastAPI which is Python-based."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Explicitly wrote a Python data job."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 3,
+            "reason": "Created a command-line application in Python."
+          }
+        ]
+      },
+      {
+        "requirement": "Spring Boot",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No Spring Boot experience is present in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "React JS",
+        "covered": true,
+        "fact_ids": [
+          "taskboard-1"
+        ],
+        "reason": "Candidate built a web application using React.",
+        "evidence": [
+          {
+            "fact_id": "taskboard-1",
+            "score": 3,
+            "reason": "Directly mentions building a web app with React."
+          }
+        ]
+      },
+      {
+        "requirement": "Testing and Automation",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-2",
+          "quizbot-2"
+        ],
+        "reason": "Candidate wrote automated tests and unit tests.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-2",
+            "score": 3,
+            "reason": "Directly mentions writing automated tests for the order API."
+          },
+          {
+            "fact_id": "quizbot-2",
+            "score": 3,
+            "reason": "Mentions adding unit tests for scoring logic."
+          }
+        ]
+      },
+      {
+        "requirement": "Bash",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No explicit Bash or shell scripting experience is mentioned.",
+        "evidence": []
+      },
+      {
+        "requirement": "PowerShell",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No PowerShell experience is present in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "DataBricks on Azure",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No DataBricks or Azure experience is listed.",
+        "evidence": []
+      },
+      {
+        "requirement": "Good verbal and written communication",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-1",
+          "campus-it-2"
+        ],
+        "reason": "Help desk support and guide writing demonstrate communication skills.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-1",
+            "score": 2,
+            "reason": "Resolving walk-in and phone tickets shows verbal communication."
+          },
+          {
+            "fact_id": "campus-it-2",
+            "score": 2,
+            "reason": "Writing step-by-step guides demonstrates written communication."
+          }
+        ]
+      }
+    ]
+  }
+}

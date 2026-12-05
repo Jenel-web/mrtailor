@@ -15,12 +15,21 @@ from collections.abc import Iterable
 from typing import Literal
 
 from app.config import Config
-from app.models import Coverage, CoverageReport, CoverageReportItem, Fact, Profile
+from app.models import (
+    Coverage,
+    CoverageReport,
+    CoverageReportItem,
+    Fact,
+    Profile,
+    RequirementCoverage,
+)
 
 __all__ = ["CoverMap", "build_report", "fact_covers", "has_real_metric", "pick_order"]
 
 # fact id -> {requirement index -> how it covers}
-CoverMap = dict[str, dict[int, Literal["model", "text"]]]
+# "model": evidence score 3 (or a legacy covered verdict); "partial": evidence score 2;
+# "text": every requirement token appears in the fact's own text.
+CoverMap = dict[str, dict[int, Literal["model", "partial", "text"]]]
 
 _BRACKET = re.compile(r"\[[^\[\]]*\]")
 
@@ -36,8 +45,10 @@ def has_real_metric(fact: Fact) -> bool:
     return bool(re.search(r"\d", _BRACKET.sub(" ", fact.result)))
 
 
-def _weight(kind: str, cfg: Config) -> float:
-    return cfg.coverage.required_weight if kind == "required" else cfg.coverage.preferred_weight
+def _weight(item: RequirementCoverage, cfg: Config) -> float:
+    """Kind weight scaled by the requirement's own 1-3 weight (2 is neutral)."""
+    base = cfg.coverage.required_weight if item.kind == "required" else cfg.coverage.preferred_weight
+    return base * item.weight / 2
 
 
 def fact_covers(profile: Profile, coverage: Coverage, cfg: Config) -> CoverMap:
@@ -49,10 +60,11 @@ def fact_covers(profile: Profile, coverage: Coverage, cfg: Config) -> CoverMap:
     for entry in entries:
         for fact in entry.facts:
             have = _tokens(" ".join([fact.did, fact.result, *fact.tech]))
-            hits: dict[int, Literal["model", "text"]] = {}
+            hits: dict[int, Literal["model", "partial", "text"]] = {}
             for index, item in enumerate(coverage.items):
                 if item.covered and fact.id in item.fact_ids:
-                    hits[index] = "model"
+                    scored = next((e.score for e in item.evidence if e.fact_id == fact.id), 3)
+                    hits[index] = "model" if scored >= 3 else "partial"
                 elif wanted[index] and wanted[index] <= have:
                     hits[index] = "text"
             out[fact.id] = hits
@@ -85,8 +97,12 @@ def pick_order(
             for index, how in covers.get(fact.id, {}).items():
                 if index in covered:
                     continue
-                share = 1.0 if how == "model" else sel.token_match_weight
-                gain += _weight(coverage.items[index].kind, cfg) * share
+                share = {
+                    "model": 1.0,
+                    "partial": sel.partial_match_weight,
+                    "text": sel.token_match_weight,
+                }[how]
+                gain += _weight(coverage.items[index], cfg) * share
             repeats = len({t.casefold() for t in fact.tech} & shown)
             gain -= sel.repeat_skill_penalty * repeats
             if has_real_metric(fact):
@@ -120,6 +136,7 @@ def build_report(
                 kind=item.kind,
                 bullet_ids=ids,
                 in_profile=item.covered or any(index in c for c in covers.values()),
+                evidence=[e for e in item.evidence if e.score > 0],
             )
         )
     uncovered = [i.requirement for i in items if i.kind == "required" and not i.bullet_ids] + [

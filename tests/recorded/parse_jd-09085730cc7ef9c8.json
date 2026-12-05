@@ -6,25 +6,25 @@
     "company": "Amadeus",
     "seniority": "Intern",
     "required_skills": [
-      "programming skills",
-      "critical thinking skills",
-      "communication skills"
+      "programming",
+      "critical thinking",
+      "communication"
     ],
     "preferred_skills": [],
     "keywords": [
       "Software Developer",
-      "airline software",
-      "Navitaire",
+      "Navitaire airline system",
       "product backlog",
       "coding",
-      "testing"
+      "automated testing",
+      "Computer Science"
     ],
     "responsibilities": [
-      "Develop, maintain and support efficient, reliable and maintainable airline software applications",
-      "Build expertise on relevant technologies and follow coding and implementation standards",
-      "Build and provide functional expertise on assigned Navitaire airline system or sub-system",
+      "Develop, maintain and support airline software applications",
+      "Build expertise on relevant technologies and follow coding standards",
+      "Provide functional expertise on assigned Navitaire airline system",
       "Analyze product backlog items",
-      "Propose solution, code and automate testing of optimized solutions",
+      "Propose solutions, code and automate testing",
       "Conduct peer reviews"
     ],
     "role_type": "software_engineering",
@@ -35,11 +35,10 @@
         "category": "education",
         "weight": 3,
         "related_concepts": [
-          "Bachelor degree",
-          "Computer Science degree",
+          "Bachelor degree in tech",
           "STEM degree",
-          "higher education",
-          "academic degree"
+          "University degree in computing",
+          "Relevant academic background"
         ]
       },
       {
@@ -50,22 +49,20 @@
         "related_concepts": [
           "coding ability",
           "software development",
-          "scripting",
-          "algorithm implementation",
-          "software engineering"
+          "writing code",
+          "technical implementation"
         ]
       },
       {
         "text": "critical thinking skills",
         "kind": "required",
-        "category": "communication",
+        "category": "problem solving",
         "weight": 2,
         "related_concepts": [
-          "problem solving",
-          "analytical reasoning",
+          "analytical thinking",
           "troubleshooting",
-          "logical deduction",
-          "root cause analysis"
+          "problem solving",
+          "logical reasoning"
         ]
       },
       {
@@ -77,21 +74,18 @@
           "verbal communication",
           "written communication",
           "collaboration",
-          "teamwork",
-          "stakeholder engagement"
+          "interpersonal skills"
         ]
       },
       {
         "text": "Willing to complete a 500 hour internship",
         "kind": "required",
-        "category": "education",
+        "category": "employment terms",
         "weight": 3,
         "related_concepts": [
-          "internship availability",
-          "time commitment",
-          "availability to work",
-          "program duration",
-          "intern schedule"
+          "internship commitment",
+          "available for duration",
+          "program hours completion"
         ]
       }
     ]

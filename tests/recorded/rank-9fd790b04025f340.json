@@ -1,0 +1,261 @@
+{
+  "stage": "rank",
+  "input_hash": "9fd790b04025f340",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.8,
+        "reason": "Directly provides the required Computer Science degree."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.7,
+        "reason": "Demonstrates solid software engineering fundamentals and Python API development."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.3,
+        "reason": "Loosely related to communication and support, but lacking technical depth."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.6,
+        "reason": "Shows practical full-stack API and database application development."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.6,
+        "reason": "Demonstrates Python scripting and data handling using pandas."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.4,
+        "reason": "Shows basic Python logic and testing, but lacks advanced ML or AI elements."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.7,
+        "reason": "Shows teamwork and building a practical application.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.8,
+        "reason": "Directly shows Python backend and API development skills.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.6,
+        "reason": "Demonstrates software engineering best practices through testing.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.4,
+        "reason": "Shows routine maintenance and bug fixes.",
+        "impact": "other"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.3,
+        "reason": "Indicates communication with users, but lacks engineering context.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.3,
+        "reason": "Shows writing technical guides for end users.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.6,
+        "reason": "Demonstrates building web applications used by peers.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.5,
+        "reason": "Shows database schema design fundamentals.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.7,
+        "reason": "Applies Python and Pandas for data processing.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.5,
+        "reason": "Shows use of Docker for scheduling and deployment.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.4,
+        "reason": "Demonstrates Python logic and state tracking.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.4,
+        "reason": "Shows unit testing for application logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "skills",
+        "reason": "Highlight technical stack upfront for an AI/ML role."
+      },
+      {
+        "section": "experience",
+        "reason": "Showcase professional engineering internships next."
+      },
+      {
+        "section": "projects",
+        "reason": "Display practical coding and development projects."
+      },
+      {
+        "section": "education",
+        "reason": "Place formal degree and academic background at the end."
+      }
+    ],
+    "include_summary": false,
+    "summary_reason": "The candidate's profile lacks direct AI, ML, NLP, and LLM experience, making a tailored AI summary unsubstantiated.",
+    "coverage": [
+      {
+        "requirement": "Bachelor's, Master's or Engineering degree",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Covered by the education section degree entry (B.S. in Computer Science).",
+        "evidence": []
+      },
+      {
+        "requirement": "Solid programming skills (Python preferred)",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1"
+        ],
+        "reason": "Directly demonstrated via Python backend and data tasks.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built endpoints using Python and FastAPI."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Wrote a Python job for data processing."
+          }
+        ]
+      },
+      {
+        "requirement": "Theoretical knowledge of machine learning",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of machine learning coursework or projects.",
+        "evidence": []
+      },
+      {
+        "requirement": "Theoretical knowledge of NLP",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of natural language processing work.",
+        "evidence": []
+      },
+      {
+        "requirement": "Theoretical knowledge of LLMs",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of large language model experience.",
+        "evidence": []
+      },
+      {
+        "requirement": "Exposure to AI agent development",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No evidence of AI agents.",
+        "evidence": []
+      },
+      {
+        "requirement": "LangGraph",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "LangGraph is not mentioned in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "LangChain",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "LangChain is not mentioned in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "Tool calling",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No tool calling or function calling experience shown.",
+        "evidence": []
+      },
+      {
+        "requirement": "RAG",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Retrieval-augmented generation is not present.",
+        "evidence": []
+      },
+      {
+        "requirement": "Context engineering",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No context or prompt engineering tasks mentioned.",
+        "evidence": []
+      },
+      {
+        "requirement": "ML libraries",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Only data processing libraries like Pandas are used, not ML libraries.",
+        "evidence": []
+      },
+      {
+        "requirement": "APIs",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1"
+        ],
+        "reason": "Demonstrated by building REST endpoints.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 3,
+            "reason": "Built REST endpoints for an inventory service."
+          }
+        ]
+      },
+      {
+        "requirement": "Cloud platforms",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No cloud platforms mentioned beyond Docker packaging.",
+        "evidence": []
+      },
+      {
+        "requirement": "Fluent in English (spoken and written)",
+        "covered": true,
+        "fact_ids": [],
+        "reason": "Implied through professional experience and standard academic background in English.",
+        "evidence": []
+      }
+    ]
+  }
+}

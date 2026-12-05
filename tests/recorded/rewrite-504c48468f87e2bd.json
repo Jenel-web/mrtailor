@@ -1,6 +1,6 @@
 {
   "stage": "rewrite",
-  "input_hash": "2a2e4bc4730498aa",
+  "input_hash": "504c48468f87e2bd",
   "response": {
     "bullets": [
       {
@@ -30,17 +30,17 @@
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-3"
+          "acme-intern-2"
         ],
-        "text": "Fixed bugs reported by the support team in the invoice export.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-2"
+          "acme-intern-3"
         ],
-        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
+        "text": "Fixed bugs reported by the support team in the invoice export.",
         "bold_phrases": []
       },
       {

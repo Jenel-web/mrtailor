@@ -76,6 +76,7 @@ selection:
   repeat_skill_penalty: 0.5     # per tech item a fact repeats from facts already picked
   metric_bonus: 0.25            # a fact with a real number (not a bracketed [15]) gets this
   token_match_weight: 0.5       # share of a requirement's weight when only the fact text matches it
+  partial_match_weight: 0.7     # share of a requirement's weight when the model scores a fact 2 of 3 (3 gets all of it)
   reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 skills:

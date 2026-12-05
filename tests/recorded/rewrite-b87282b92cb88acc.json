@@ -1,14 +1,14 @@
 {
   "stage": "rewrite",
-  "input_hash": "eaac343f69116e73",
+  "input_hash": "b87282b92cb88acc",
   "response": {
     "bullets": [
       {
-        "entry_id": "campus-it",
+        "entry_id": "edu-state-u",
         "fact_ids": [
-          "campus-it-2"
+          "edu-state-u-1"
         ],
-        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
+        "text": "Completed a capstone building a course scheduling tool in a team of four.",
         "bold_phrases": []
       },
       {
@@ -17,6 +17,14 @@
           "campus-it-1"
         ],
         "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-2"
+        ],
+        "text": "Wrote step-by-step guides for common Wi-Fi and account problems.",
         "bold_phrases": []
       },
       {
@@ -30,25 +38,17 @@
       {
         "entry_id": "acme-intern",
         "fact_ids": [
-          "acme-intern-2"
-        ],
-        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "acme-intern",
-        "fact_ids": [
           "acme-intern-3"
         ],
         "text": "Fixed bugs reported by the support team in the invoice export.",
         "bold_phrases": []
       },
       {
-        "entry_id": "datawatch",
+        "entry_id": "acme-intern",
         "fact_ids": [
-          "datawatch-1"
+          "acme-intern-2"
         ],
-        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
+        "text": "Wrote automated tests for the order API, raised test coverage from 40% to 85%.",
         "bold_phrases": []
       },
       {
@@ -57,6 +57,14 @@
           "datawatch-2"
         ],
         "text": "Packaged the job in Docker so it runs on a schedule.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "datawatch",
+        "fact_ids": [
+          "datawatch-1"
+        ],
+        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
         "bold_phrases": []
       },
       {
@@ -89,14 +97,6 @@
           "quizbot-1"
         ],
         "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
-        "bold_phrases": []
-      },
-      {
-        "entry_id": "edu-state-u",
-        "fact_ids": [
-          "edu-state-u-1"
-        ],
-        "text": "Completed a capstone building a course scheduling tool in a team of four.",
         "bold_phrases": []
       }
     ],
