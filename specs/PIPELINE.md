@@ -69,3 +69,11 @@ Every run saves to `output/runs/<timestamp>/`: `jd.txt`, `parsed_jd.json`, `rank
 - Gemini timeouts or rate limits: retry with backoff (max 2), then show a clear error and keep the JD text.
 - Invalid profile: refuse to start and print the schema path and the failing field.
 - Never lose the pasted JD on error.
+
+## G-series changes (2026-12-05)
+- **Stage 1** also returns `role_type` and `requirements[]` (`text`, `kind`, `category`, `weight` 1 to 3, `related_concepts[]`). Related concepts are hints for matching only; they are never written into the resume.
+- **Stage 2** judges facts against each requirement and its concepts by meaning: `evidence[]` per requirement (`fact_id`, `score` 0 to 3, `reason`) and an `impact` class per fact (`scale`, `outcome`, `reliability`, `other`). Score 2 or more covers. `coverage.json` keeps the evidence.
+- **Selection** is relevance first; a real metric breaks ties only. An entry with no direct match uses its highest-impact facts (scale, then outcome, then reliability). `role_type` picks an emphasis text from config.
+- **Ordering:** a language the JD names is first in the Languages line and each project's tech line.
+- **Wording:** one sentence per bullet; run-ons and verbs unsupported by the cited facts are `BAD_FORMAT`.
+- **Render:** bold is applied by the renderer; asterisks are never printed.

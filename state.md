@@ -401,3 +401,16 @@ Untested: live Gemini, and your real profile's fill.
 - `status: active` with a past end date is still treated as current for tense; consider rejecting or ignoring that combination.
 - Some tests leave run folders holding only `jd.txt` in the real `output/runs` (two appeared during the F8 checks); find which test does not use a tmp runs dir.
 - `assert_clean` takes `run.fill` and `run.pages` from the run object; only the page count is cross-checked against the PDF. A direct PDF fill measurement would be stronger.
+
+## G-series (user request 2026-12-05): ledger
+Same rules as the F tickets: one at a time, tests and a commit per ticket. Details in `PLAN.md` (last section).
+
+| # | Ticket | Status | Date |
+|---|---|---|---|
+| G1 | Bold prints as real bold, never asterisks | TODO | |
+| G2 | Parse the JD by meaning | TODO | |
+| G3 | Judge facts against concepts | TODO | |
+| G4 | Relevance-first selection with role emphasis | TODO | |
+| G5 | JD-named language first | TODO | |
+| G6 | One clear sentence, honest verb | TODO | |
+| G7 | Regression fixtures for three job types | TODO | |

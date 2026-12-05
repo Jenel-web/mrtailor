@@ -415,3 +415,42 @@ Added 2026-12-04 after the first real resumes showed quality problems. Rules are
 - **Acceptance criteria:**
   - For each fixture JD (QIMA included): Experience present; no "as measured by"; no placeholder text in rendered output; summary claims supported; skills reordered between at least two JDs; exactly one page; fill 95 to 100% (or the existing `UNDER_FILLED` warning when the sample profile is too small, stated explicitly).
   - `specs/TESTS.md` updated to list the new checks. pytest and ruff pass.
+
+## G-series: understand the job by meaning (user request 2026-12-05)
+
+Problem seen on the QIMA AI/ML internship: the PDF printed `**100+**` with literal asterisks, and the bullets chosen were JobPilot's API guards, answer rules and profile chunks instead of its LLM guardrails and model evaluation facts. The tool matched words, not meaning. G1 to G7 fix that. Do them in order, one at a time; each ticket ends with tests, a commit, and the final report from `CLAUDE.md`. `ENGINEERING.md` does not exist; `CLAUDE.md` and `state.md` are the rules.
+
+### G1 — Bold prints as real bold, never asterisks
+- **Read:** `render.py` (`_bullet_html`), `rewrite.py` (prompt example), `specs/GUARDRAILS.md`.
+- **Cause:** the rewrite prompt's example bullet contains `**...**`; the model copies the asterisks into `text`, and the renderer prints them.
+- **Acceptance criteria:** `**x**` in bullet text is turned into bold `x` by the renderer and by the rewrite stage (the phrase becomes a `bold_phrases` entry); the prompt example has no asterisks and says text is plain. No `*` appears in the rendered PDF text. Test extracts PDF text and fails on any `*`.
+
+### G2 — Parse the JD by meaning
+- **Blocked by:** G1.
+- **Read:** `specs/PIPELINE.md` (stage 1), `parse_jd.py`, `models.py` (`ParsedJD`).
+- **Acceptance criteria:** `parse_jd` also returns `role_type` (`ai_ml`, `software_engineering`, `qa`, `data`, `other`) and `requirements`: each with `text`, `kind` (required or preferred), `category` (for example ML/LLM, backend, QA, communication), `weight` (1 to 3) and `related_concepts` (what a recruiter accepts as evidence; "LLM guardrails" also output validation, PII scrubbing, grounding, human-in-the-loop review). The old fields stay. New fields have defaults so old data still loads. Expanded concepts are for matching and ranking only: they are never resume text and no code path writes them into a bullet or the summary (test). Re-record parse_jd replies.
+
+### G3 — Judge facts against concepts
+- **Blocked by:** G2.
+- **Read:** `specs/PIPELINE.md` (stage 2), `rank.py`, `coverage.py`, `models.py`.
+- **Acceptance criteria:** the rank prompt judges each fact against each requirement and its related concepts by meaning, giving a score 0 to 3 and a one-line reason per match (`evidence`); also an `impact` class per fact (`scale`, `outcome`, `reliability`, `other`). Code validates ids and clamps scores. `coverage.json` lists the evidence (fact, score, reason) per requirement. Facts scored 2 or more count as covering. Existing coverage and WEAK_COVERAGE behavior stays. Re-record rank replies.
+
+### G4 — Relevance-first selection with role emphasis
+- **Blocked by:** G3.
+- **Read:** `rank.py` (`select`), `coverage.py` (`pick_order`), `config.yaml`.
+- **Acceptance criteria:** relevance (weighted evidence score) decides first; a real metric only breaks ties. For an AI/ML job, JobPilot's LLM guardrails and evaluation facts outrank dashboard and UI facts. An entry with no direct match gets its highest-impact facts, ordered scale, then outcome, then security or reliability. `role_type` selects an emphasis text (in config) given to the rank and rewrite prompts. Weights live in config.
+
+### G5 — JD-named language first
+- **Blocked by:** G1.
+- **Read:** `skills.py`, `orchestrator.py`, `config.yaml`.
+- **Acceptance criteria:** a programming language the JD names is first in the Languages line and first in each project's tech line where the project uses it, ahead of other items; among several named languages the JD's own order decides. The language list is in config. Only profile items appear.
+
+### G6 — One clear sentence, honest verb
+- **Blocked by:** G1.
+- **Read:** `specs/GUARDRAILS.md` (5), `rewrite.py`, `validate.py`, `config.yaml` (`validation:`).
+- **Acceptance criteria:** the prompt asks for one clear sentence with the verb matching the real action. Validator flags `BAD_FORMAT` for a bullet with more than one sentence, or more commas or "and"s than config allows (run-ons), and for an opening verb whose required evidence word is missing from the cited facts (for example "Audited" without audit in the facts; "Tested" is the fix). The verb map lives in config.
+
+### G7 — Regression fixtures for three job types
+- **Blocked by:** G1 to G6.
+- **Read:** `specs/TESTS.md`, `tests/test_regression.py` (F8), `fixtures/`.
+- **Acceptance criteria:** fixtures for AI/ML (QIMA), software engineering, and a new fictional QA/operations JD. Tests assert: no `*` in output; for the AI job at least 2 selected bullets map to LLM, guardrails or evaluation concepts and the guardrails fact is selected; the JD language is first where required; every bullet cites facts; one page and fill at least 95% (or the explicit `UNDER_FILLED` warning for the small sample profile). `specs/TESTS.md` updated.
