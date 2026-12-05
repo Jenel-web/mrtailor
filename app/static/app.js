@@ -31,3 +31,49 @@
 
   document.querySelectorAll(".divider").forEach(init);
 })();
+
+// Review screen (T15): filter, source fact and diff toggles. Read-only.
+(function () {
+  var list = document.getElementById("bullet-list");
+  if (!list) return;
+
+  function applyFilter(mode) {
+    var shown = 0;
+    list.querySelectorAll("[data-bullet]").forEach(function (row) {
+      var ok = mode === "all" ||
+        (mode === "flagged" && row.dataset.flagged === "true") ||
+        (mode === "unreviewed" && row.dataset.reviewed === "false");
+      row.hidden = !ok;
+      if (ok) shown++;
+    });
+    // hide an entry heading when none of its bullets show
+    list.querySelectorAll("[data-group]").forEach(function (g) {
+      var n = g.nextElementSibling, any = false;
+      while (n && !n.hasAttribute("data-group")) {
+        if (n.hasAttribute("data-bullet") && !n.hidden) any = true;
+        n = n.nextElementSibling;
+      }
+      g.hidden = !any;
+    });
+    document.getElementById("filter-empty").hidden = shown > 0;
+  }
+
+  document.querySelectorAll("#filter button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#filter button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      applyFilter(btn.dataset.filter);
+    });
+  });
+
+  list.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-toggle]");
+    if (!t) return;
+    var target = document.getElementById(t.dataset.toggle);
+    target.hidden = !target.hidden;
+    var open = String(!target.hidden);
+    if (t.hasAttribute("aria-pressed")) t.setAttribute("aria-pressed", open);
+    if (t.hasAttribute("aria-expanded")) t.setAttribute("aria-expanded", open);
+  });
+})();

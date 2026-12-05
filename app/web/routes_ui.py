@@ -1,4 +1,4 @@
-"""UI pages that carry no run data: the styleguide (T13). Screens come in T14 onward."""
+"""UI pages: the input screen (T14), the styleguide. The review page lives in routes_review (`/review/{id}`)."""
 
 from pathlib import Path
 
@@ -14,3 +14,10 @@ templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
 @router.get("/styleguide", response_class=HTMLResponse)
 def styleguide(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "styleguide.html")
+
+
+@router.get("/", response_class=HTMLResponse)
+def input_screen(request: Request) -> HTMLResponse:
+    web = request.app.state.config.web
+    return templates.TemplateResponse(request, "input.html", {"poll_ms": web.progress_poll_ms})
+

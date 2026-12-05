@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "_components.html" import chip, meter %}
+{% block title %}Review · Mr. Tailor{% endblock %}
+
+{% block topbar %}
+  <span class="muted" id="role-line">{{ target or "No target given" }}</span>
+  <span class="grow"></span>
+  {# Placeholders: wired in T16 (Undo), T18 (Export) and later (Re-run). #}
+  <button type="button" class="btn" aria-disabled="true" disabled title="Not available yet">Re-run</button>
+  <button type="button" class="btn" aria-disabled="true" disabled title="Not available yet">↶ Undo</button>
+  <button type="button" class="btn primary lg" aria-disabled="true" disabled title="Not available yet">Export PDF</button>
+{% endblock %}
+
+{% block body %}
+<div class="panes" data-run="{{ run_id }}">
+  <section class="pane left" aria-label="Bullets" tabindex="0" id="bullet-pane">
+    <div class="summary-bar">
+      <strong id="count-bullets">{{ v.counts.bullets }} bullet{{ "" if v.counts.bullets == 1 else "s" }}</strong>
+      {{ chip("warning", "⚠", v.counts.flagged ~ " flagged") }}
+      {{ chip("success", "✔", v.counts.accepted ~ " accepted") }}
+      <span class="grow"></span>
+      <div class="seg" role="group" aria-label="Filter bullets" id="filter">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="flagged" aria-pressed="false">Flagged</button>
+        <button type="button" data-filter="unreviewed" aria-pressed="false">Unreviewed</button>
+      </div>
+    </div>
+
+    <div id="run-warnings" aria-label="Run warnings">
+      {% if v.overflows %}
+      <div class="banner" role="alert"><span class="ic" aria-hidden="true">⚠</span><div><strong>Page overflows.</strong> Remove or edit a bullet to fit one page.</div></div>
+      {% endif %}
+      {% for w in v.warnings %}
+      <div class="banner warn"><span class="ic" aria-hidden="true">⚠</span><div>{{ w }}</div></div>
+      {% endfor %}
+    </div>
+
+    <details class="panel">
+      <summary>Why this section order?</summary>
+      {% for sec in v.sections %}
+        <p><strong>{{ sec.title|title }}:</strong> {{ sec.reason or "No reason given." }}</p>
+      {% endfor %}
+      <p><strong>Summary:</strong>
+        {% if v.summary.text %}included. {{ v.summary.reason }}{% else %}skipped. {{ v.summary.reason or "No reason given." }}{% endif %}
+      </p>
+    </details>
+
+    {% if v.summary.text %}
+    <div class="group">SUMMARY</div>
+    <article class="bullet{{ ' warn' if v.summary.flags else '' }}">
+      <div>{{ v.summary.text }}</div>
+      {% if v.summary.flags %}<div class="meta">
+        {% for f in v.summary.flags %}{{ chip("danger" if f.severity == "danger" else "warning", "⊘" if f.severity == "danger" else "⚠", f.code) }}{% endfor %}
+      </div>{% endif %}
+    </article>
+    {% endif %}
+
+    <div class="empty" id="filter-empty" hidden>No bullets match this filter.<br><span class="caption">Try "All".</span></div>
+
+    <div id="bullet-list">
+    {% for sec in v.sections %}
+      {% for e in sec.entries %}
+      <div class="group" data-group>{{ sec.title }} · {{ e.title }}</div>
+      {% for b in e.bullets %}
+      <article class="bullet {{ b.severity }}" tabindex="0" id="b-{{ b.id }}"
+               data-bullet="{{ b.id }}" data-flagged="{{ 'true' if b.flagged else 'false' }}"
+               data-reviewed="{{ 'true' if b.accepted else 'false' }}">
+        <div class="bullet-text">{{ b.text }}</div>
+        <div class="meta">
+          {% if b.has_source %}
+          <button type="button" class="chip neutral" data-toggle="src-{{ b.id }}" aria-expanded="false" aria-controls="src-{{ b.id }}">from: {{ b.entry_title }} › {{ b.sources|map(attribute="id")|join(", ") }} ▾</button>
+          {% else %}
+          <span class="chip neutral">from: none</span>
+          {% endif %}
+          {% for f in b.flags %}
+          <span class="chip {{ f.kind }}" title="{{ f.message }}"><span aria-hidden="true">{{ f.icon }}</span> {{ f.label }}</span>
+          {% endfor %}
+          {% if b.accepted %}{{ chip("success", "✔", "Accepted" if b.status == "accepted" else b.status|capitalize) }}{% endif %}
+        </div>
+        {% if b.has_source %}
+        <div class="src" id="src-{{ b.id }}" hidden>
+          {% for s in b.sources %}<div><span class="caption muted">Source {{ s.id }}</span><br>{{ s.text }}</div>{% endfor %}
+        </div>
+        <div class="actions">
+          <button type="button" class="btn sm push" aria-pressed="false" data-toggle="diff-{{ b.id }}" aria-controls="diff-{{ b.id }}">Show changes</button>
+        </div>
+        <div class="diff" id="diff-{{ b.id }}" hidden>
+          <span class="lbl">Source fact → resume bullet</span>
+          <span class="diff-text">{% for p in b.diff %}{% if p.kind == "add" %}<ins>{{ p.text }}</ins>{% elif p.kind == "del" %}<del>{{ p.text }}</del>{% else %}{{ p.text }}{% endif %} {% endfor %}</span>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+      {% endfor %}
+    {% endfor %}
+    </div>
+
+    <details class="panel" id="suggestions" style="margin-top:16px">
+      <summary>Suggestions ({{ v.suggestions|length }})</summary>
+      {% for s in v.suggestions %}<p>{{ s }}</p>{% else %}<p class="muted">Nothing the AI wanted to add that your profile could not support.</p>{% endfor %}
+    </details>
+  </section>
+
+  <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize panes" aria-valuemin="30" aria-valuemax="70" aria-valuenow="55" tabindex="0"></div>
+
+  <section class="pane right" aria-label="Preview">
+    <div class="row wrap">
+      <span class="muted">{{ v.pages }} page{{ "" if v.pages == 1 else "s" }}</span>
+      <span class="grow"></span>
+      {% if v.fill_pct is not none %}{{ meter(v.fill_pct) }}{% endif %}
+    </div>
+    <div class="empty">The PDF preview appears here in a later step.<br>
+      <a href="/runs/{{ run_id }}/preview.pdf" target="_blank" rel="noopener">Open the current PDF in a new tab</a></div>
+  </section>
+</div>
+<footer class="hints"><span>Actions and keyboard shortcuts arrive in the next step.</span></footer>
+{% endblock %}

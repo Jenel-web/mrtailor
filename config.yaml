@@ -211,6 +211,7 @@ role_focus:
 web:
   preview_debounce_seconds: 0.15   # a preview request waits this long; a newer one for the same run replaces it
   max_jd_chars: 30000               # longer pasted text is refused with a clear message
+  progress_poll_ms: 700             # how often the input screen asks for run progress
 
 export:
   file_pattern: "{name} - Resume"   # {name} is your name from the profile; the company never appears

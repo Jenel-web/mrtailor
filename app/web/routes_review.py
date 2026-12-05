@@ -3,15 +3,20 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from app.review.session import ReviewError
+from app.web.review_view import review_view
 from app.web.service import RunNotFound, RunNotReady
 
 router = APIRouter()
+templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent / "templates"))
 
 
 class ActionBody(BaseModel):
@@ -45,6 +50,18 @@ def review(run_id: str, request: Request) -> dict:
             "target": request.app.state.service.target(run_id),
             "state": s.state().model_dump(),
         }
+
+
+@router.get("/review/{run_id}", response_class=HTMLResponse)
+def review_page(run_id: str, request: Request) -> HTMLResponse:
+    """The review screen (HTML). The JSON state is at /runs/{id}/review."""
+    with _session(request, run_id) as s:
+        view = review_view(s.state())
+    return templates.TemplateResponse(
+        request,
+        "review.html",
+        {"run_id": run_id, "target": request.app.state.service.target(run_id), "v": view},
+    )
 
 
 @router.get("/runs/{run_id}/bullets/{bullet_id}/alternatives")

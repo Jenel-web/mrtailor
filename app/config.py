@@ -174,6 +174,7 @@ class ExportConfig(_Section):
 class WebConfig(_Section):
     preview_debounce_seconds: float = Field(ge=0)
     max_jd_chars: int = Field(gt=0)
+    progress_poll_ms: int = Field(gt=0)
 
 
 class Config(_Section):

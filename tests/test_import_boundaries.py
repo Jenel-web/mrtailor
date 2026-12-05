@@ -30,6 +30,7 @@ LAYERS = {
     "app.web.routes_review": 6,
     "app.web.routes_ui": 6,
     "app.web.service": 5,
+    "app.web.review_view": 5,
     "app.main": 7,
 }
 PACKAGE_INITS = {"app", "app.pipeline"}  # empty packages, exempt

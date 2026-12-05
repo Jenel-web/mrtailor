@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_components.html" import field %}
+{% block title %}Mr. Tailor{% endblock %}
+{% block body %}
+<main class="column stack">
+  <div>
+    <h1>Tailor your resume to a job</h1>
+    <p class="muted" style="margin-top:4px">Paste a job description. Mr. Tailor picks your best-matching experience and builds a one-page resume you can review.</p>
+  </div>
+
+  <div id="banner" class="banner" role="alert" hidden>
+    <span class="ic" aria-hidden="true">⊘</span>
+    <div><strong id="banner-title"></strong><br><span id="banner-help"></span></div>
+  </div>
+
+  <form id="tailor-form" class="card stack" novalidate data-poll-ms="{{ poll_ms }}">
+    <div>
+      <label class="field-label" for="jd">Job description</label>
+      <textarea id="jd" name="jd" class="field-control jd" placeholder="Paste the full job description here…" aria-describedby="jd-help"></textarea>
+      <div class="helper" id="jd-help" data-empty="Example: paste the “About the role”, “Responsibilities” and “Requirements” sections. Plain text only."></div>
+      <div class="field-error" id="jd-error" hidden><span aria-hidden="true">⊘</span> <span id="jd-error-text"></span></div>
+    </div>
+
+    {{ field("role", "Target role / company (optional)", helper="Used in the file name and the top bar.") }}
+
+    <div id="progress" aria-live="polite" hidden>
+      <h2>Working on it…</h2>
+      <ol class="steps" id="steps">
+        <li class="todo" data-step="0"><span class="mark" aria-hidden="true">○</span> Reading job description <span class="muted caption state-text"></span></li>
+        <li class="todo" data-step="1"><span class="mark" aria-hidden="true">○</span> Selecting entries <span class="muted caption state-text"></span></li>
+        <li class="todo" data-step="2"><span class="mark" aria-hidden="true">○</span> Rewriting bullets <span class="muted caption state-text"></span></li>
+        <li class="todo" data-step="3"><span class="mark" aria-hidden="true">○</span> Rendering PDF <span class="muted caption state-text"></span></li>
+      </ol>
+    </div>
+
+    <div class="row">
+      <span class="grow"></span>
+      <button type="button" class="btn" id="cancel" hidden>Cancel</button>
+      <button type="submit" class="btn primary lg" id="submit">Tailor resume <kbd id="shortcut">Ctrl+Enter</kbd></button>
+    </div>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/input.js" defer></script>{% endblock %}
