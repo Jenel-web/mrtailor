@@ -82,6 +82,13 @@ selection:
 
 skills:
   generic_tech: [HTML, CSS]     # F6: left out of a project's tech line unless the JD names them
+  # G5: programming languages. One the JD names goes first in the Languages line and in each
+  # project's tech line, ahead of every other item; several named ones follow the JD's own order.
+  # Language names that are also ordinary words or letters ("go to market", "R&D", "C-level"). The JD
+  # names one only by its exact capitalised spelling in its skill lists or requirements, not followed
+  # by a hyphen or an ampersand.
+  ambiguous_languages: [Go, Swift, R, C, Rust, Ruby, Dart, Lua, Perl, Scala, Bash]
+  languages: [Python, Java, JavaScript, TypeScript, C, "C++", "C#", Go, Rust, Kotlin, Swift, PHP, Ruby, Scala, R, SQL, Bash, PowerShell, Dart, Lua, Perl]
   # Relevance of a profile skill to the JD = the weights of the JD fields that name it. Required and
   # preferred weights come from coverage:. Used to order the Skills section and to pick what to drop.
   keyword_weight: 0.5

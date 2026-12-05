@@ -13,7 +13,13 @@ import re
 from app.config import Config
 from app.models import ParsedJD, SkillGroup
 
-__all__ = ["drop_least_relevant", "order_tech", "score_skills", "tailor_skills"]
+__all__ = [
+    "drop_least_relevant",
+    "language_position",
+    "order_tech",
+    "score_skills",
+    "tailor_skills",
+]
 
 
 def _tokens(text: str) -> set[str]:
@@ -53,13 +59,62 @@ def score_skills(
     return scores
 
 
+def _jd_phrases(jd: ParsedJD) -> list[str]:
+    """The JD's own phrases in the order the JD reads: requirements, then the skill lists."""
+    return [
+        *(r.text for r in jd.requirements),
+        *jd.required_skills,
+        *jd.preferred_skills,
+        *jd.keywords,
+        *jd.responsibilities,
+    ]
+
+
+_SPLIT = re.compile(r"\s*(?:,|;|/|\||\band\b|\bor\b)\s*", re.IGNORECASE)
+_LEAD_IN = re.compile(r"^(?:experience\s+)?(?:in|with|using|knowledge of)\s+", re.IGNORECASE)
+
+
+def _stands_alone(item: str, part: str) -> bool:
+    """An ambiguous language name counts only when it is a whole list element of the JD phrase,
+    spelled exactly ("Go and Python", "C or C++", "experience in Go"), never inside a sentence."""
+    return _LEAD_IN.sub("", part.strip(" .()")) == item
+
+
+def language_position(item: str, jd: ParsedJD, cfg: Config) -> int | None:
+    """Where the JD first names this item, if it is a programming language the JD names (G5);
+    None for any other item. A lower number means the JD mentions it earlier."""
+    languages = {lang.casefold() for lang in cfg.skills.languages}
+    if item.casefold() not in languages:
+        return None
+    ambiguous = {lang.casefold() for lang in cfg.skills.ambiguous_languages}
+    if item.casefold() in ambiguous:
+        named = [*(r.text for r in jd.requirements), *jd.required_skills, *jd.preferred_skills]
+        for at, phrase in enumerate([*named, *jd.keywords]):
+            if any(_stands_alone(item, part) for part in _SPLIT.split(phrase)):
+                return at
+        return None
+    for at, phrase in enumerate(_jd_phrases(jd)):
+        if _matches(item, phrase):
+            return at
+    return None
+
+
+def _lead_key(item: str, score: float, jd: ParsedJD, cfg: Config) -> tuple[int, int, float]:
+    """Sort key: a named language first (earlier JD mention first), then by relevance."""
+    at = language_position(item, jd, cfg)
+    return (0, at, -score) if at is not None else (1, 0, -score)
+
+
 def tailor_skills(skills: list[SkillGroup], jd: ParsedJD, cfg: Config) -> list[SkillGroup]:
-    """Same categories and items, ordered by relevance (most relevant first). Ties keep the
-    profile's order, so a JD that names none of the skills leaves the section as written."""
+    """Same categories and items, ordered by relevance (most relevant first), except that a
+    programming language the JD names always leads. Ties keep the profile's order, so a JD that
+    names none of the skills leaves the section as written."""
     scores = score_skills(skills, jd, cfg)
     groups = []
     for group in skills:
-        items = sorted(group.items, key=lambda i: -scores[(group.category, i)])  # stable
+        items = sorted(
+            group.items, key=lambda i: _lead_key(i, scores[(group.category, i)], jd, cfg)
+        )  # stable
         groups.append(SkillGroup(category=group.category, items=items))
 
     def category_key(group: SkillGroup) -> tuple[float, float]:
@@ -110,4 +165,4 @@ def order_tech(items: list[str], jd: ParsedJD, cfg: Config) -> list[str]:
     kept = [(i, s) for i, s in scored if s > 0 or i.casefold() not in generic]
     if not kept:
         kept = scored
-    return [i for i, _ in sorted(kept, key=lambda row: -row[1])]  # stable
+    return [i for i, _ in sorted(kept, key=lambda row: _lead_key(row[0], row[1], jd, cfg))]  # stable

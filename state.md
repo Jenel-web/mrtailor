@@ -435,7 +435,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 | G2 | Parse the JD by meaning | DONE | 2026-12-05 |
 | G3 | Judge facts against concepts | DONE | 2026-12-05 |
 | G4 | Relevance-first selection with role emphasis | DONE | 2026-12-05 |
-| G5 | JD-named language first | TODO | |
+| G5 | JD-named language first | DONE | 2026-12-05 |
 | G6 | One clear sentence, honest verb | TODO | |
 | G7 | Regression fixtures for three job types | TODO | |
 
@@ -489,4 +489,16 @@ Scenario: before, the QIMA resume showed API guards, answer rules and profile ch
 1. `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.ai.json --fast` (needs key). Open the PDF: the Atlas bullets are retrieval, guardrails, benchmark; no dashboard or API-guard bullet.
 2. Same command on your own profile (`python -m app.cli run fixtures/jds/aiml_qima.txt --fast`): check JobPilot's guardrails and benchmark facts are in, and CheatNoNo shows users, time saved and tests rather than its weakest bullets.
 3. Edge: `fixtures/jds/backend_samsung.txt` (software engineering): different facts win; the emphasis follows `role_focus.software_engineering`. Edge: temporarily edit a fact in a copy of the profile so a non-AI fact says "guardrails"; it should only appear in a bullet citing that fact.
+Reset: delete `output/runs/*`.
+
+### G5 - JD-named language first
+Status: DONE (live check on the fictional AI profile), 2026-12-05.
+What changed: `skills.language_position()` and a lead key in `skills.py`: a programming language the JD names goes first in the Languages line (`tailor_skills`) and in each project's tech line (`order_tech`), ahead of every other item; several named languages follow the JD's own order (requirements, then required, preferred, keywords, responsibilities). Only the profile's own items are sorted; nothing is added. `skills.languages` and `skills.ambiguous_languages` are in config. Names that are also ordinary words or letters (Go, Swift, R, C, Rust, Ruby, Dart, Lua, Perl, Scala, Bash) count only when they stand alone as a list element in the requirements or skill lists ("Go and Python", "C or C++", "experience in Go"), never inside a sentence ("go to market", "R&D", "C-level", "Swift delivery"). Tests: `tests/test_language_first.py` (16).
+Live result on the QIMA JD (fictional profile whose Languages line starts with Java and whose Atlas tech line starts with HTML): Languages `Python, Java, SQL, JavaScript, TypeScript, C`; Atlas tech `Python, RAG, Ollama, ...`; ProctorLite (no Python) unchanged.
+Agents: truthfulness-auditor PASS (order only, nothing added); two rounds of ordering false positives fixed and re-audited; the last round's tightening was tested but not given a third audit. privacy-and-config-auditor PASS (list from config only, no prompt change). layout-fit-verifier not run: no template or page-config change. ticket-gatekeeper not run.
+Known limits: a single-letter name inside a list like "R and D" or "R/D" still reads as R (an unavoidable ambiguity with "Go and Python"); only affects ORDER and only if the profile lists that language. The full pipeline run showed the fast model sometimes does not place the Skills section and sometimes writes fewer bullets (fill 61% to 83% on the same inputs); that is model variance, not G5.
+#### Manual test notes (G5)
+Scenario: before, the Languages line followed your profile order (Java first) even for a Python job. Now Python is first when the JD names it, in the Skills line and in each project's tech line that uses it.
+1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` on your own profile; open the PDF: Languages starts with Python and JobPilot's tech line starts with Python; CheatNoNo (no Python) shows its own order.
+2. Edge: use a JD that names "Java or Python" in that order: Java first. Edge: a JD naming a language you do not have (Rust): nothing is added. Edge: a JD saying "Go to market strategy": Go stays where your profile has it.
 Reset: delete `output/runs/*`.

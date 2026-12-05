@@ -143,6 +143,8 @@ class SelectionConfig(_Section):
 
 class SkillsConfig(_Section):
     generic_tech: tuple[str, ...]
+    languages: tuple[str, ...]
+    ambiguous_languages: tuple[str, ...]
     keyword_weight: float = Field(ge=0)
     responsibility_weight: float = Field(ge=0)
 
