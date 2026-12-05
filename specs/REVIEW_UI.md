@@ -41,4 +41,4 @@ Two panes.
 - Export is disabled only while the page overflows (this should not normally happen because the fit loop prevents it).
 
 ## After export
-- Save the PDF to `output/`, show a success toast with the file name, and write `decisions.json` to the run log.
+- Save the PDF to `output/exports/<run id>/<Name> - Resume.pdf` (config `paths.exports_dir`), show a success toast with the file name, and write `decisions.json` to the run folder.

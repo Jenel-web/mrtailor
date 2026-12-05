@@ -160,7 +160,20 @@ class PathsConfig(_Section):
     projects_dir: Path
     output_dir: Path
     runs_dir: Path
+    exports_dir: Path
     recorded_dir: Path
+
+
+class ExportConfig(_Section):
+    file_pattern: str = Field(min_length=1)
+    draft_suffix: str
+    fallback_name: str = Field(min_length=1)
+    max_name_chars: int = Field(gt=0)
+
+
+class WebConfig(_Section):
+    preview_debounce_seconds: float = Field(ge=0)
+    max_jd_chars: int = Field(gt=0)
 
 
 class Config(_Section):
@@ -173,6 +186,8 @@ class Config(_Section):
     selection: SelectionConfig
     skills: SkillsConfig
     paths: PathsConfig
+    export: ExportConfig
+    web: WebConfig
     role_focus: dict[str, str]
 
 

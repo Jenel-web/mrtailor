@@ -12,8 +12,10 @@ and writing `decisions.json` belong to T11.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from app.config import Config, load_config
@@ -22,6 +24,8 @@ from app.models import (
     Alternative,
     Bullet,
     Decision,
+    ExportCheck,
+    ExportResult,
     FitChange,
     FitPool,
     Flag,
@@ -49,6 +53,7 @@ from app.pipeline.render import fit, render, summary_lines
 from app.pipeline.summary import check_summary
 from app.pipeline.validate import check_verbs, validate
 from app.profile import load_profile
+from app.review.export import export_file_name, export_items
 
 __all__ = ["ReviewError", "ReviewSession"]
 
@@ -411,6 +416,78 @@ class ReviewSession:
         )
         self._snap = _replace_last(self._snap, result)
         return result
+
+    # ---- export ----------------------------------------------------------------------
+
+    def export_check(self) -> ExportCheck:
+        """What the user must confirm before export, and what the file would be called."""
+        items, draft = export_items(self.state(), self._cfg)
+        return ExportCheck(
+            items=items,
+            draft=draft,
+            overflows=self.overflows,
+            needs_confirmation=bool(items),
+            file_name=export_file_name(self._profile.basics.name, draft, self._cfg),
+        )
+
+    def export(self, confirm: bool = False) -> ExportResult:
+        """Write the PDF and `decisions.json`. Refused while the page overflows (even with
+        `confirm`); with danger flags, an unconfirmed number or a placeholder left it only goes
+        ahead when `confirm` is True. Nothing is written otherwise."""
+        check = self.export_check()
+        if check.overflows:
+            return ExportResult(
+                status="refused",
+                check=check,
+                message="The page is over one page, so it cannot be exported. Remove a bullet first.",
+            )
+        if check.needs_confirmation and not confirm:
+            return ExportResult(
+                status="needs_confirmation",
+                check=check,
+                message="Some bullets are flagged. Confirm to export anyway.",
+            )
+        snap = self._snap
+        rendered = render(snap.content, self._cfg, preview=False, entry_spacing_pt=snap.spacing_pt)
+        if rendered.pages > 1:
+            return ExportResult(
+                status="refused",
+                check=check.model_copy(update={"overflows": True}),
+                message="The final render is over one page, so it cannot be exported.",
+            )
+        out_dir = self._cfg.paths.exports_dir / self._run.run_id
+        out_dir.mkdir(parents=True, exist_ok=True)
+        pdf_path = out_dir / check.file_name
+        pdf_path.write_bytes(rendered.pdf)
+        decisions_path = Path(self._run.run_dir) / "decisions.json"
+        decisions_path.parent.mkdir(parents=True, exist_ok=True)
+        decisions_path.write_text(
+            json.dumps(
+                {
+                    "run_id": self._run.run_id,
+                    "decisions": [d.model_dump() for d in self._decisions],
+                    "export": {
+                        "file_name": check.file_name,
+                        "path": str(pdf_path),
+                        "confirmed": confirm,
+                        "draft": check.draft,
+                        "confirmed_items": [i.model_dump() for i in check.items],
+                        "exported_at": datetime.now().isoformat(timespec="seconds"),
+                    },
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        return ExportResult(
+            status="exported",
+            check=check,
+            file_name=check.file_name,
+            path=str(pdf_path),
+            decisions_path=str(decisions_path),
+            message=f"Exported {check.file_name}.",
+        )
 
     # ---- internals -------------------------------------------------------------------
 

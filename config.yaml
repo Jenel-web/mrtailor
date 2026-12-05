@@ -100,6 +100,7 @@ paths:
   projects_dir: data/projects
   output_dir: output
   runs_dir: output/runs
+  exports_dir: output/exports   # exported PDFs: <exports_dir>/<run id>/<file name>
   recorded_dir: tests/recorded
 
 validation:
@@ -206,3 +207,13 @@ role_focus:
   qa: "testing and quality: test design and execution, regression and end-to-end tests, finding bugs and reporting them clearly, release readiness, test automation, load and reliability testing, and attention to detail."
   data: "data work: pipelines, SQL and data modelling, analysis, metrics and reporting, data quality, and the scale of data handled."
   other: "the strongest real outcomes: scale (users or volume), impact on users, time saved or errors prevented, and reliability."
+
+web:
+  preview_debounce_seconds: 0.15   # a preview request waits this long; a newer one for the same run replaces it
+  max_jd_chars: 30000               # longer pasted text is refused with a clear message
+
+export:
+  file_pattern: "{name} - Resume"   # {name} is your name from the profile; the company never appears
+  draft_suffix: "_DRAFT"            # added before .pdf while an unconfirmed number or placeholder remains
+  fallback_name: Resume             # used when the profile name has no usable characters
+  max_name_chars: 80

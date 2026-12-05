@@ -43,7 +43,7 @@ app/review/                      ReviewSession (actions, undo, re-fit, export)
 | `app/pipeline/orchestrator.py` | `run_pipeline(jd_text, profile, llm, cfg, on_step, cancel, store=None) -> RunResult`; `StageError(stage, cause, jd_text, run_dir)`, `PipelineCancelled(before)`, `STEP_NAMES` | stage order, state passing, run log writes, building the fit pool from the rewrite |
 | `app/runs.py` | `RunStore(runs_dir).create() -> run_id` / `.save(name, obj)` / `.load(run_id) -> RunResult` | folder layout `output/runs/<YYYYmmdd-HHMMSS>/` (suffix `-2`, `-3` on collision) |
 | `app/cli.py` | `python -m app.cli run <jd.txt> [--profile PATH] [--replay \| --record]` | argument parsing, printing |
-| `app/review/session.py` | `ReviewSession.from_run(run, profile=None, cfg=None)`; `.accept(id)/.edit(id, text)/.swap(id, alternative_id)/.remove(id)` each return `ActionResult`; `.alternatives(id)`; `.undo()` (no id, walks back one action); `.state()`; `.preview()`; `.decisions`; `.export(confirm)` (T11) | decision history, re-fit after each action, export naming |
+| `app/review/session.py` | `ReviewSession.from_run(run, profile=None, cfg=None)`; `.accept(id)/.edit(id, text)/.swap(id, alternative_id)/.remove(id)` each return `ActionResult`; `.alternatives(id)`; `.undo()` (no id, walks back one action); `.state()`; `.preview()`; `.decisions`; `.export_check() -> ExportCheck`; `.export(confirm=False) -> ExportResult` (status exported / needs_confirmation / refused) | decision history, re-fit after each action, export naming |
 | `app/web/` | FastAPI routers and Jinja templates only | HTTP details |
 
 Each module owns its tests in `tests/`, mirroring the module name.
@@ -213,9 +213,9 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Slice:** `ReviewSession.export(confirm)` writes the PDF and `decisions.json`.
 - **Acceptance criteria:**
   - `export_check()` lists remaining danger flags and placeholders. `export(confirm=False)` refuses when any remain; `confirm=True` proceeds.
-  - File name has `_DRAFT` when any unconfirmed bracketed number (`UNCONFIRMED_NUMBER`) or other placeholder text remains. Name pattern is `<Name>_<Company>.pdf`, safe for Windows file names.
+  - File name has `_DRAFT` when any unconfirmed bracketed number (`UNCONFIRMED_NUMBER`) or other placeholder text remains. Name pattern (changed by the user, 2026-12-05) is `<Name> - Resume[_DRAFT].pdf` from the profile name, never the company, safe for Windows file names.
   - Export is refused only when the page overflows.
-  - PDF saved to `output/`; `decisions.json` written into the run folder; the return value has the file name.
+  - PDF saved to `output/exports/<run id>/` (config `paths.exports_dir`; re-exporting the same run rewrites its own file); `decisions.json` written into the run folder; the return value has the file name.
   - Warnings-only flags never block export.
 
 ### T12 — Web API: runs, progress, cancel, review and preview endpoints

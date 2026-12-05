@@ -504,3 +504,33 @@ class Decision(_Strict):
     alternative_id: str | None = None
     fit_changes: list[FitChange] = []
     undone: int | None = None
+
+
+# ---- export (T11) -----------------------------------------------------------------------
+
+
+class ExportItem(_Strict):
+    """One thing the user must confirm before exporting."""
+
+    kind: Literal["danger_flag", "unconfirmed_number", "placeholder"]
+    bullet_id: str | None = None  # "summary" for the summary
+    code: str | None = None  # the flag code, when it comes from a flag
+    message: str
+    text: str = ""  # the bullet text, so the dialog can show it
+
+
+class ExportCheck(_Strict):
+    items: list[ExportItem]
+    draft: bool  # an unconfirmed number or placeholder remains: the file name gets _DRAFT
+    overflows: bool  # the page is over one page: export is refused whatever the answer
+    needs_confirmation: bool
+    file_name: str
+
+
+class ExportResult(_Strict):
+    status: Literal["exported", "needs_confirmation", "refused"]
+    check: ExportCheck
+    file_name: str | None = None  # set only when exported
+    path: str | None = None
+    decisions_path: str | None = None
+    message: str = ""
