@@ -1,0 +1,22 @@
+QA and Release Operations Intern, Harborline Systems (fictional)
+
+About the role
+Harborline Systems runs a fleet-tracking web platform. The release operations team makes sure every release is tested, documented and ready before customers see it. You will work with developers and the support desk during a four-month internship.
+
+What you will do
+- Run functional and regression test cases from written runbooks on staging environments.
+- Report bugs clearly, with steps to reproduce, and confirm fixes before sign-off.
+- Check release readiness: sign-off checklists, smoke tests and basic security checks.
+- Help automate repetitive checks with simple scripts or Postman collections.
+- Coordinate schedules and communication between developers, testers and support during release windows.
+
+Required
+- Currently enrolled in a computer science, IT or related programme.
+- Attention to detail and a methodical approach to testing.
+- Clear written and verbal communication.
+- Basic scripting in Python or JavaScript.
+
+Preferred
+- Experience with Postman, Playwright or other testing tools.
+- Familiarity with GitHub issues or other bug trackers.
+- Experience organising events or coordinating teams.

@@ -47,6 +47,13 @@ Every fixture JD (QIMA included) through the recorded replies (a missing recordi
 - Flags appear inline on the bullet. Export shows a confirmation when danger flags or placeholders remain. File name gets `_DRAFT` when a placeholder remains.
 - Undo restores the previous state. Keyboard shortcuts work only when the list has focus.
 
+**G-series regression (`tests/test_regression_g7.py`)**
+- Three job types run end to end on `fixtures/profile.ai.json` (fictional): AI/ML (`aiml_qima.txt`), software engineering (`softwareeng_manulife.txt`) and QA/operations (`qa_ops_harborline.txt`, fictional). The model replies are scripted as a model that judges by meaning would give them; the real pipeline, fit loop, Chromium and PDF run.
+- For every job: no `*` in the PDF text, HTML or bullets; every bullet cites facts of its own entry; one page and fill 95-100% or the explicit `UNDER_FILLED` warning (a pass through the warning is not a verified fill); no number outside the cited facts, no placeholder.
+- AI/ML job: the guardrails fact (`atlas-2`) and the evaluation fact are picked, at least 2 bullets come from LLM/RAG/guardrails/evaluation facts, the API-guard and dashboard facts are not, Python leads the Languages line and the Atlas tech line. A control run with no by-meaning evidence must lose the guardrails/evaluation pair, so the assertions can fail.
+- Software job: the languages the JD names lead; QA job: testing and coordination facts are picked and a JD language leads. The three jobs give three different resumes.
+- Limit: scripted replies prove what the code does with a good judgement, not that the live model gives one. Live check: `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.ai.json --fast`.
+
 ## Manual check (author)
 For each of the 5 fixture JDs: read the PDF and confirm it matches the JD, nothing is invented, the format looks right, and the page looks full.
 

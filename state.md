@@ -437,7 +437,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 | G4 | Relevance-first selection with role emphasis | DONE | 2026-12-05 |
 | G5 | JD-named language first | DONE | 2026-12-05 |
 | G6 | One clear sentence, honest verb | DONE | 2026-12-05 |
-| G7 | Regression fixtures for three job types | TODO | |
+| G7 | Regression fixtures for three job types | DONE | 2026-12-05 |
 
 ### G1 - Bold prints as real bold, never asterisks
 Status: DONE (live unverified), 2026-12-05.
@@ -513,4 +513,17 @@ Known limits: the wording rules are heuristics, so a clumsy but rule-abiding sen
 Scenario: before, the QIMA resume read "Audited" for QA test execution and "...25 shared components and no raw hex values built from a written design system with shared tokens". Now such bullets are flagged BAD_FORMAT, asked for again once, and replaced only by a clean sentence.
 1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` on your profile (needs key). Read every bullet: one sentence each, no "built from", no verb the fact does not show. Open `output/runs/<newest>/validation.json`: bullets that still read badly carry a `BAD_FORMAT` flag with the reason; `notes` lists "wording asked for again once".
 2. Edge: add a fact "Executed test cases from runbooks" and check the QA bullet starts "Tested"/"Ran", not "Audited". Edge: a fact with a long compound result: expect a split into one clear sentence or a flag.
+Reset: delete only the run folders you made in `output/runs/`.
+
+### G7 - Regression fixtures for three job types
+Status: DONE (offline), 2026-12-05.
+What changed: new fictional JD `fixtures/jds/qa_ops_harborline.txt`; new `tests/test_regression_g7.py` (22 tests) runs AI/ML (QIMA), software engineering (Manulife) and QA/operations end to end on `fixtures/profile.ai.json` with scripted by-meaning replies. Checks listed in `specs/TESTS.md` (G-series regression). A control run (no evidence, model likes the API guards) proves the AI assertions can fail. Selection on the AI job is exact: Atlas shows atlas-1, 2, 3, 5 (RAG, guardrails, benchmark, picker), never the dashboard (atlas-7) or API guards (atlas-6).
+Results offline: AI/ML fill 84.5% with UNDER_FILLED; software 84.5% with UNDER_FILLED and an honest UNCOVERED for Java (no Java fact); QA/ops 96.1% in range.
+Agents: only tests and a fixture changed, so layout-fit-verifier, privacy-and-config-auditor and truthfulness-auditor were not needed. ticket-reviewer: see the final message.
+Known limits: scripted replies test the code, not the live model; the small profile cannot reach 95% for two of the jobs; the new JD is also picked up by `tests/test_regression.py` (F8), which has no recordings for it unless re-recorded (see state.md if it fails).
+#### Manual test notes (G7)
+1. `python -m pytest tests/test_regression_g7.py -q` expect 22 passed.
+2. Live: `python -m app.cli run fixtures/jds/aiml_qima.txt --profile fixtures/profile.ai.json --fast` (needs GEMINI key). Open the PDF: no `*`, Python first in Languages and the Atlas line, bullets about retrieval, guardrails and the benchmark, not the dashboard.
+3. Repeat with `softwareeng_manulife.txt` and `qa_ops_harborline.txt`; the three PDFs should differ.
+Edge cases: a JD with no language named (expect the profile's own order); a profile without the guardrails fact (expect no guardrails bullet, never an invented one); the small profile (expect UNDER_FILLED).
 Reset: delete only the run folders you made in `output/runs/`.

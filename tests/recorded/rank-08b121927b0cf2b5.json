@@ -1,0 +1,277 @@
+{
+  "stage": "rank",
+  "input_hash": "08b121927b0cf2b5",
+  "response": {
+    "entries": [
+      {
+        "id": "edu-state-u",
+        "score": 0.85,
+        "reason": "Directly provides the required computer science degree background."
+      },
+      {
+        "id": "acme-intern",
+        "score": 0.9,
+        "reason": "Directly demonstrates Python usage, API testing, and bug fixing."
+      },
+      {
+        "id": "campus-it",
+        "score": 0.6,
+        "reason": "Shows ticket handling and technical documentation relevant to support."
+      },
+      {
+        "id": "taskboard",
+        "score": 0.5,
+        "reason": "Displays full-stack development and usage by peers."
+      },
+      {
+        "id": "datawatch",
+        "score": 0.6,
+        "reason": "Highlights Python scripting and automated record verification."
+      },
+      {
+        "id": "quizbot",
+        "score": 0.6,
+        "reason": "Shows Python scripting and unit testing work."
+      }
+    ],
+    "facts": [
+      {
+        "id": "edu-state-u-1",
+        "score": 0.6,
+        "reason": "Shows teamwork and project collaboration.",
+        "impact": "scale"
+      },
+      {
+        "id": "acme-intern-1",
+        "score": 0.7,
+        "reason": "Builds REST endpoints using Python and FastAPI.",
+        "impact": "outcome"
+      },
+      {
+        "id": "acme-intern-2",
+        "score": 0.95,
+        "reason": "Directly shows test writing and raising test coverage.",
+        "impact": "reliability"
+      },
+      {
+        "id": "acme-intern-3",
+        "score": 0.9,
+        "reason": "Directly relates to fixing bugs reported by support teams.",
+        "impact": "reliability"
+      },
+      {
+        "id": "campus-it-1",
+        "score": 0.5,
+        "reason": "Demonstrates communication and handling high-volume tickets.",
+        "impact": "scale"
+      },
+      {
+        "id": "campus-it-2",
+        "score": 0.6,
+        "reason": "Highlights clear technical documentation and written instructions.",
+        "impact": "other"
+      },
+      {
+        "id": "taskboard-1",
+        "score": 0.5,
+        "reason": "Web app used by multiple classmates.",
+        "impact": "scale"
+      },
+      {
+        "id": "taskboard-2",
+        "score": 0.4,
+        "reason": "Database schema design.",
+        "impact": "other"
+      },
+      {
+        "id": "datawatch-1",
+        "score": 0.8,
+        "reason": "Demonstrates Python scripting to flag missing records.",
+        "impact": "reliability"
+      },
+      {
+        "id": "datawatch-2",
+        "score": 0.5,
+        "reason": "Docker packaging for scheduled runs.",
+        "impact": "reliability"
+      },
+      {
+        "id": "quizbot-1",
+        "score": 0.6,
+        "reason": "Python scripting with local data persistence.",
+        "impact": "scale"
+      },
+      {
+        "id": "quizbot-2",
+        "score": 0.85,
+        "reason": "Shows unit testing for scoring logic.",
+        "impact": "reliability"
+      }
+    ],
+    "section_order": [
+      {
+        "section": "summary",
+        "reason": "Provides a concise overview of testing and Python scripting experience."
+      },
+      {
+        "section": "experience",
+        "reason": "Highlights relevant internship testing and bug fixing work first."
+      },
+      {
+        "section": "skills",
+        "reason": "Showcases required languages and tools like Python and JavaScript."
+      },
+      {
+        "section": "projects",
+        "reason": "Demonstrates personal Python scripting and testing projects."
+      },
+      {
+        "section": "education",
+        "reason": "Confirms computer science degree enrollment."
+      }
+    ],
+    "include_summary": true,
+    "summary_reason": "Candidate has solid intern-level experience in writing tests, fixing bugs, and Python scripting.",
+    "coverage": [
+      {
+        "requirement": "Currently enrolled in a computer science, IT or related programme",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "reason": "Candidate is pursuing a computer science degree.",
+        "evidence": [
+          {
+            "fact_id": "edu-state-u-1",
+            "score": 3,
+            "reason": "Shows university computer science studies via a capstone project."
+          }
+        ]
+      },
+      {
+        "requirement": "Attention to detail and a methodical approach to testing",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-2",
+          "acme-intern-3",
+          "datawatch-1",
+          "quizbot-2"
+        ],
+        "reason": "Demonstrated through writing automated tests, fixing reported bugs, and checking data records.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-2",
+            "score": 3,
+            "reason": "Wrote automated tests and improved test coverage."
+          },
+          {
+            "fact_id": "acme-intern-3",
+            "score": 3,
+            "reason": "Fixed bugs reported in exports."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 2,
+            "reason": "Flags missing records through methodical Python jobs."
+          },
+          {
+            "fact_id": "quizbot-2",
+            "score": 3,
+            "reason": "Added unit tests for scoring logic."
+          }
+        ]
+      },
+      {
+        "requirement": "Clear written and verbal communication",
+        "covered": true,
+        "fact_ids": [
+          "campus-it-2",
+          "campus-it-1"
+        ],
+        "reason": "Demonstrated by writing step-by-step guides and handling help desk tickets.",
+        "evidence": [
+          {
+            "fact_id": "campus-it-1",
+            "score": 2,
+            "reason": "Handled direct user communications via help desk tickets."
+          },
+          {
+            "fact_id": "campus-it-2",
+            "score": 3,
+            "reason": "Wrote clear step-by-step guides for common problems."
+          }
+        ]
+      },
+      {
+        "requirement": "Basic scripting in Python",
+        "covered": true,
+        "fact_ids": [
+          "acme-intern-1",
+          "datawatch-1",
+          "quizbot-1"
+        ],
+        "reason": "Demonstrated through FastAPI, data downloading jobs, and CLI scripts.",
+        "evidence": [
+          {
+            "fact_id": "acme-intern-1",
+            "score": 2,
+            "reason": "Built endpoints using FastAPI in Python."
+          },
+          {
+            "fact_id": "datawatch-1",
+            "score": 3,
+            "reason": "Wrote a Python job for data processing."
+          },
+          {
+            "fact_id": "quizbot-1",
+            "score": 3,
+            "reason": "Created a command-line Python quiz script."
+          }
+        ]
+      },
+      {
+        "requirement": "Basic scripting in JavaScript",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "No JavaScript scripting or project facts are present in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "Experience with Postman",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Postman is not mentioned in any facts or tech lists.",
+        "evidence": []
+      },
+      {
+        "requirement": "Experience with Playwright",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Playwright is not mentioned in the profile.",
+        "evidence": []
+      },
+      {
+        "requirement": "Familiarity with GitHub issues",
+        "covered": false,
+        "fact_ids": [],
+        "reason": "Issue tracking or GitHub issues are not explicitly mentioned.",
+        "evidence": []
+      },
+      {
+        "requirement": "Experience organising events or coordinating teams",
+        "covered": true,
+        "fact_ids": [
+          "edu-state-u-1"
+        ],
+        "reason": "Shown via team project collaboration.",
+        "evidence": [
+          {
+            "fact_id": "edu-state-u-1",
+            "score": 2,
+            "reason": "Completed a capstone project in a team of four."
+          }
+        ]
+      }
+    ]
+  }
+}

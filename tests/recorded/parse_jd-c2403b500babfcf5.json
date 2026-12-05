@@ -1,0 +1,146 @@
+{
+  "stage": "parse_jd",
+  "input_hash": "c2403b500babfcf5",
+  "response": {
+    "role": "QA and Release Operations Intern",
+    "company": "Harborline Systems",
+    "seniority": "Intern",
+    "required_skills": [
+      "Python",
+      "JavaScript"
+    ],
+    "preferred_skills": [
+      "Postman",
+      "Playwright",
+      "GitHub issues"
+    ],
+    "keywords": [
+      "QA",
+      "regression test",
+      "staging environments",
+      "smoke tests",
+      "Python",
+      "JavaScript",
+      "Postman",
+      "Playwright"
+    ],
+    "responsibilities": [
+      "Run functional and regression test cases",
+      "Report bugs clearly",
+      "Check release readiness",
+      "Help automate repetitive checks with simple scripts or Postman collections",
+      "Coordinate schedules and communication during release windows"
+    ],
+    "role_type": "qa",
+    "requirements": [
+      {
+        "text": "Currently enrolled in a computer science, IT or related programme",
+        "kind": "required",
+        "category": "education",
+        "weight": 3,
+        "related_concepts": [
+          "computer science degree",
+          "IT student",
+          "software engineering studies",
+          "university enrolment"
+        ]
+      },
+      {
+        "text": "Attention to detail and a methodical approach to testing",
+        "kind": "required",
+        "category": "QA",
+        "weight": 3,
+        "related_concepts": [
+          "analytical mindset",
+          "rigorous testing",
+          "test cases",
+          "meticulous execution"
+        ]
+      },
+      {
+        "text": "Clear written and verbal communication",
+        "kind": "required",
+        "category": "communication",
+        "weight": 3,
+        "related_concepts": [
+          "technical writing",
+          "team collaboration",
+          "verbal updates",
+          "documentation"
+        ]
+      },
+      {
+        "text": "Basic scripting in Python",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "Python scripts",
+          "automation",
+          "simple coding",
+          "scripting languages"
+        ]
+      },
+      {
+        "text": "Basic scripting in JavaScript",
+        "kind": "required",
+        "category": "backend",
+        "weight": 3,
+        "related_concepts": [
+          "JS scripts",
+          "automation",
+          "simple coding",
+          "scripting languages"
+        ]
+      },
+      {
+        "text": "Experience with Postman",
+        "kind": "preferred",
+        "category": "QA",
+        "weight": 2,
+        "related_concepts": [
+          "API testing",
+          "HTTP requests",
+          "REST API checks",
+          "API collections"
+        ]
+      },
+      {
+        "text": "Experience with Playwright",
+        "kind": "preferred",
+        "category": "QA",
+        "weight": 2,
+        "related_concepts": [
+          "browser automation",
+          "end-to-end tests",
+          "UI testing",
+          "Cypress"
+        ]
+      },
+      {
+        "text": "Familiarity with GitHub issues",
+        "kind": "preferred",
+        "category": "QA",
+        "weight": 2,
+        "related_concepts": [
+          "bug trackers",
+          "issue tracking",
+          "Jira",
+          "ticketing systems"
+        ]
+      },
+      {
+        "text": "Experience organising events or coordinating teams",
+        "kind": "preferred",
+        "category": "communication",
+        "weight": 1,
+        "related_concepts": [
+          "project coordination",
+          "team management",
+          "schedule planning",
+          "logistics"
+        ]
+      }
+    ]
+  }
+}
