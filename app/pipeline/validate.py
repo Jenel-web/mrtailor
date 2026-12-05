@@ -22,7 +22,7 @@ import re
 from app.config import Config
 from app.models import Bullet, Flag, Profile, Reject, Rewrite, ValidationReport, plain_text
 
-__all__ = ["check_verbs", "validate"]
+__all__ = ["WORDING_PREFIX", "check_verbs", "validate"]
 
 _SEVERITY = {  # GUARDRAILS.md section 9
     "NO_METRIC": "warning",
@@ -354,6 +354,57 @@ def _format_flags(b: Bullet, current: bool, cfg: Config) -> list[Flag]:
     return flags
 
 
+# G6 problem kinds. They are kept in the flag's `items` so the rewrite stage can ask for a better
+# sentence for exactly these bullets.
+WORDING_PREFIX = "g6:"
+
+
+def _wording_flags(b: Bullet, cited: list, cfg: Config) -> list[Flag]:
+    """One clear sentence with an honest verb (G6): not more than one sentence, not a run-on
+    (too many commas, "and"s or "by"s), no garbled phrase, and an opening verb the cited facts
+    support (`validation.verb_evidence`)."""
+    v = cfg.validation
+    text = b.text.strip()
+    body = text.rstrip(".")
+    found: dict[str, str] = {}
+    if re.search(r"(?<=[a-z0-9)%])\.\s+(?=[A-Z])", body):
+        found["two_sentences"] = "has more than one sentence"
+    commas, ands = body.count(","), len(re.findall(r"\band\b", body, re.IGNORECASE))
+    bys = len(re.findall(r"\bby\b", body, re.IGNORECASE))
+    if commas > v.max_commas or ands > v.max_ands or bys > v.max_by:
+        found["run_on"] = (
+            f"is a run-on ({commas} commas, {ands} 'and', {bys} 'by'; the limits are "
+            f"{v.max_commas}, {v.max_ands} and {v.max_by})"
+        )
+    low = body.lower()
+    garbled = [
+        p
+        for p in v.garbled_phrases
+        if re.search(rf"(?<![a-z]){re.escape(p.lower())}(?![a-z])", low)
+    ]
+    if garbled:
+        found["garbled"] = "uses awkward phrasing: " + ", ".join(f"'{p}'" for p in garbled)
+    verb = _first_word(text)
+    needed = v.verb_evidence.get(verb)
+    if needed:
+        facts = " ".join(f"{f.did} {f.result}" for f in cited)
+        if not any(re.search(rf"(?<![a-z0-9]){p}", facts, re.IGNORECASE) for p in needed):
+            found["verb"] = (
+                f"opens with '{verb}', but the cited facts do not show that action "
+                f"(they never mention: {', '.join(needed[:4])}); use the verb the facts support"
+            )
+    if not found:
+        return []
+    return [
+        _flag(
+            "BAD_FORMAT",
+            b.id,
+            "Bullet " + "; ".join(found.values()) + ".",
+            [WORDING_PREFIX + k for k in found],
+        )
+    ]
+
+
 # Any [bracketed] span holding a digit or a number word, such as [15], [30%], [15 to 20], [$15] or
 # [ten], is an unconfirmed placeholder number in a profile fact.
 _BRACKET = re.compile(r"\[[^\[\]]*\]")
@@ -500,6 +551,7 @@ def validate(rewrite: Rewrite, profile: Profile, cfg: Config) -> ValidationRepor
     for b, cited in accepted:
         entry = idx.entries[b.entry_id]
         flags += _format_flags(b, idx.entry_current(b.entry_id), cfg)
+        flags += _wording_flags(b, cited, cfg)
         flags += _metric_flags(b.text, cited, b.id, cfg)
         flags += _source_checks(
             b.text,

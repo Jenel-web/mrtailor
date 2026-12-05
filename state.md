@@ -436,7 +436,7 @@ Same rules as the F tickets: one at a time, tests and a commit per ticket. Detai
 | G3 | Judge facts against concepts | DONE | 2026-12-05 |
 | G4 | Relevance-first selection with role emphasis | DONE | 2026-12-05 |
 | G5 | JD-named language first | DONE | 2026-12-05 |
-| G6 | One clear sentence, honest verb | TODO | |
+| G6 | One clear sentence, honest verb | DONE | 2026-12-05 |
 | G7 | Regression fixtures for three job types | TODO | |
 
 ### G1 - Bold prints as real bold, never asterisks
@@ -502,3 +502,15 @@ Scenario: before, the Languages line followed your profile order (Java first) ev
 1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` on your own profile; open the PDF: Languages starts with Python and JobPilot's tech line starts with Python; CheatNoNo (no Python) shows its own order.
 2. Edge: use a JD that names "Java or Python" in that order: Java first. Edge: a JD naming a language you do not have (Rust): nothing is added. Edge: a JD saying "Go to market strategy": Go stays where your profile has it.
 Reset: delete `output/runs/*`.
+
+### G6 - One clear sentence, honest verb
+Status: DONE (live check on the fictional AI profile), 2026-12-05.
+What changed: the rewrite prompt asks for ONE clear sentence (limits from config: at most 2 commas, 2 "and", 1 "by"), no chained participles, and an opening verb the facts support ("Tested", not "Audited", for running test cases). New validator check `_wording_flags` (`BAD_FORMAT`, items prefixed `g6:`): more than one sentence, run-on (commas, "and", "by"), garbled phrases (`validation.garbled_phrases`), and an opening verb whose evidence words are missing from the cited facts (`validation.verb_evidence`, 23 verbs). The rewrite stage asks ONCE more for entries with such bullets and swaps a bullet only if the new one has the same cited facts, non-empty text, no reject and no flag except NO_METRIC; otherwise the first bullet stays with its flag. Never a third call. Tests: `tests/test_wording_g6.py` (24); a few old test sentences were reworded because they really were run-ons.
+Live result (QIMA JD, fictional AI profile, fast model): the retry fired once for "away from the" and fixed it. Remaining clumsy bullets (fast model): "Enforced 15+ guardrails backed by 875 offline tests around local LLMs with code-level guardrails and PII scrubbing." (repeats a word), "Secured violation logs verified by 71 pgTAP assertions using Row-Level Security ..." The strong model is configured for rewrite; its quota ran out during this session so it was not exercised live.
+Agents: truthfulness-auditor FAIL (a retry could swap in a bullet with an invented number, tool or empty text) -> fixed and tested -> re-run PASS. privacy-and-config-auditor PASS (the retry prompt goes through the same privacy check; all limits and word lists are in config). layout-fit-verifier not run (no render change). ticket-gatekeeper not run.
+Known limits: the wording rules are heuristics, so a clumsy but rule-abiding sentence passes; the verb map covers 23 verbs and an unmapped verb is never checked; a swap can trade one wording warning for another (a new DUPLICATE_VERB on a different bullet is not blocked); the retry runs once per rewrite call, so bullets added later by the fit loop come from the same already-checked pool.
+#### Manual test notes (G6)
+Scenario: before, the QIMA resume read "Audited" for QA test execution and "...25 shared components and no raw hex values built from a written design system with shared tokens". Now such bullets are flagged BAD_FORMAT, asked for again once, and replaced only by a clean sentence.
+1. Run `python -m app.cli run fixtures/jds/aiml_qima.txt --fast` on your profile (needs key). Read every bullet: one sentence each, no "built from", no verb the fact does not show. Open `output/runs/<newest>/validation.json`: bullets that still read badly carry a `BAD_FORMAT` flag with the reason; `notes` lists "wording asked for again once".
+2. Edge: add a fact "Executed test cases from runbooks" and check the QA bullet starts "Tested"/"Ran", not "Audited". Edge: a fact with a long compound result: expect a split into one clear sentence or a flag.
+Reset: delete only the run folders you made in `output/runs/`.

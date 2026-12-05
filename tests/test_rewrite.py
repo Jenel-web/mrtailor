@@ -24,8 +24,8 @@ B1 = (
 B2 = "Wrote automated tests for the order API, raising test coverage from 40% to 85% by using Pytest."
 B3 = "Fixed bugs reported by the support team in the invoice export by tracing each report to its cause."
 T1 = (
-    "Built a kanban web app with drag-and-drop cards and user accounts, used by 25 classmates "
-    "during one semester by using React and Flask."
+    "Built a kanban web app with drag-and-drop cards and user accounts that 25 classmates used "
+    "during one semester."
 )
 
 

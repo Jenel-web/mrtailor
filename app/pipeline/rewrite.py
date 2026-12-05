@@ -26,7 +26,7 @@ from app.models import (
     Selection,
     ValidationReport,
 )
-from app.pipeline.validate import validate
+from app.pipeline.validate import WORDING_PREFIX, validate
 from app.profile import assert_no_contact, read_readme, strip_contact
 
 log = logging.getLogger(__name__)
@@ -95,7 +95,13 @@ BULLET FORMAT
 - Start with a past-tense action verb (present tense only for a role that is still current) that
   matches what was really done: built, delivered, designed, secured, automated, benchmarked. Never
   start with any of: {banned_verbs}. No first person (I, my, we).
-- One or two lines: at most {max_chars} characters. End with a period.
+- ONE clear sentence, never two and never a run-on: at most {max_commas} commas, {max_ands} "and"s
+  and {max_by} "by". At most {max_chars} characters. End with a period. Do not chain participles
+  ("built from ...", "consisting of ...", "featuring ...").
+- The opening verb must name what the cited facts really show. "Tested" for running test cases, not
+  "Audited"; "Benchmarked" only if the facts compare or measure; "Secured" only if the facts say
+  something was protected. If unsure, use the plain verb the fact itself uses (built, wrote, ran,
+  fixed, filed, hosted).
 - No two bullets of the same entry start with the same verb. Across the whole resume, use any one
   opening verb at most {verb_max} times; vary your verbs.
 - bold_phrases: at most {max_bold}. Copy them exactly from the bullet text. Only numbers and key
@@ -183,6 +189,9 @@ def _build_prompt(
         .replace("{banned_verbs}", ", ".join(cfg.validation.banned_verbs))
         .replace("{verb_max}", str(cfg.validation.verb_max_uses))
         .replace("{max_chars}", str(c.max_bullet_chars))
+        .replace("{max_commas}", str(cfg.validation.max_commas))
+        .replace("{max_ands}", str(cfg.validation.max_ands))
+        .replace("{max_by}", str(cfg.validation.max_by))
         .replace("{max_bold}", str(c.max_bold_phrases_per_bullet))
         .replace("{role_type}", jd.role_type)
         .replace("{focus}", cfg.role_focus.get(jd.role_type, cfg.role_focus["other"]))
@@ -351,10 +360,76 @@ def rewrite(
         }
         report = check()
 
+    # ---- one more try for bullets whose wording is poor (G6): a dishonest verb, a run-on, ...
+    wording = _wording_problems(report)
+    if wording:
+        drafts_by_id = {
+            b.id: d for b, d in zip(_number(kept), [d for ds in kept.values() for d in ds])
+        }
+        redo = {
+            drafts_by_id[bid].entry_id: msg for bid, msg in wording.items() if bid in drafts_by_id
+        }
+        for entry_id, msg in redo.items():
+            notes.append(f"Entry '{entry_id}': wording asked for again once ({msg})")
+        note = (
+            "\nSECOND TRY: these bullets have wording problems. Write the entry's bullets again "
+            "(one per cited fact, citing only listed facts of the same entry) and fix each "
+            "problem: one clear sentence, an honest verb.\n"
+            + "\n".join(f"- {eid}: {m}" for eid, m in redo.items())
+            + "\n"
+        )
+        try:
+            again = ask(redo, note)
+        except LLMError as exc:  # keep what we have
+            notes.append(f"Wording retry failed ({type(exc).__name__}); kept the first wording.")
+            again = {"bullets": []}
+        for new in _drafts(again, cfg):
+            if new.entry_id not in redo or _out_of_selection(new, allowed):
+                continue
+            for at, old in enumerate(kept[new.entry_id]):
+                if set(old.fact_ids) != set(new.fact_ids) or not _has_wording(
+                    old, kept, report, at
+                ):
+                    continue
+                trial = {k: list(v) for k, v in kept.items()}
+                trial[new.entry_id][at] = new
+                trial_report = validate(Rewrite(bullets=_number(trial)), safe, cfg)
+                new_id = f"{new.entry_id}-b{at + 1}"
+                # Keep the new bullet only if it is clean: no reject, no empty text, and no flag
+                # at all except NO_METRIC (which depends on the cited facts, not the wording).
+                # A swap must never trade a clumsy bullet for one with an invented number or tool.
+                flagged = [
+                    f.code
+                    for f in trial_report.flags
+                    if f.bullet_id == new_id and f.code != "NO_METRIC"
+                ]
+                rejected_now = {r.bullet_id for r in trial_report.rejects}
+                if new.text.strip() and not flagged and new_id not in rejected_now:
+                    kept = trial
+                    report = trial_report
+                break
+
     final = Rewrite(bullets=_number(kept), suggestions=suggestions)
     for note in notes:
         log.warning("rewrite: %s", note)
     return RewriteResult(rewrite=final, report=report, notes=notes)
+
+
+def _wording_problems(report: ValidationReport) -> dict[str, str]:
+    """Bullet id -> the G6 wording problems the validator found for it."""
+    return {
+        f.bullet_id: f.message
+        for f in report.flags
+        if f.code == "BAD_FORMAT"
+        and f.bullet_id
+        and any(i.startswith(WORDING_PREFIX) for i in f.items)
+    }
+
+
+def _has_wording(
+    draft: _Draft, kept: dict[str, list[_Draft]], report: ValidationReport, at: int
+) -> bool:
+    return f"{draft.entry_id}-b{at + 1}" in _wording_problems(report)
 
 
 def _is_rejected(d: _Draft, id_to_draft: dict[str, _Draft], gone: set[str]) -> bool:

@@ -1,8 +1,16 @@
 {
   "stage": "rewrite",
-  "input_hash": "e6a24ee193b59e85",
+  "input_hash": "4d4566ed5023867a",
   "response": {
     "bullets": [
+      {
+        "entry_id": "campus-it",
+        "fact_ids": [
+          "campus-it-1"
+        ],
+        "text": "Resolved walk-in and phone tickets for students and staff, handled about 30 tickets per week.",
+        "bold_phrases": []
+      },
       {
         "entry_id": "acme-intern",
         "fact_ids": [
@@ -28,6 +36,22 @@
         "bold_phrases": []
       },
       {
+        "entry_id": "datawatch",
+        "fact_ids": [
+          "datawatch-2"
+        ],
+        "text": "Packaged the job in Docker so it runs on a schedule.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "datawatch",
+        "fact_ids": [
+          "datawatch-1"
+        ],
+        "text": "Wrote a Python job that downloads public transit data and flags missing records.",
+        "bold_phrases": []
+      },
+      {
         "entry_id": "taskboard",
         "fact_ids": [
           "taskboard-1"
@@ -41,6 +65,22 @@
           "taskboard-2"
         ],
         "text": "Designed the SQLite schema for boards, lists and cards.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "quizbot",
+        "fact_ids": [
+          "quizbot-2"
+        ],
+        "text": "Added unit tests for the scoring logic.",
+        "bold_phrases": []
+      },
+      {
+        "entry_id": "quizbot",
+        "fact_ids": [
+          "quizbot-1"
+        ],
+        "text": "Created a command-line flashcard quiz that tracks scores between sessions, stored over 200 flashcards in the sample deck.",
         "bold_phrases": []
       },
       {

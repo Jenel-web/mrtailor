@@ -106,6 +106,11 @@ class ValidationConfig(_Section):
     banned_phrases: tuple[str, ...]
     banned_verbs: tuple[str, ...]
     verb_max_uses: int = Field(ge=1)
+    max_commas: int = Field(ge=0)
+    max_ands: int = Field(ge=0)
+    max_by: int = Field(ge=0)
+    garbled_phrases: tuple[str, ...]
+    verb_evidence: dict[str, tuple[str, ...]]
     summary_generic_words: tuple[str, ...]
 
 

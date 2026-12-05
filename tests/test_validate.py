@@ -201,8 +201,8 @@ def test_placeholder_text_is_bad_format_and_the_facts_without_a_number_give_no_m
             ("acme-intern-3",),
         )
     )
-    assert codes(r) == ["BAD_FORMAT", "NO_METRIC"]
-    assert "placeholder" in next(f.message for f in r.flags if f.code == "BAD_FORMAT")
+    assert set(codes(r)) == {"BAD_FORMAT", "NO_METRIC"}  # (two 'by's also make it a G6 run-on)
+    assert any("placeholder" in f.message for f in r.flags if f.code == "BAD_FORMAT")
 
 
 def test_too_long_uses_the_configured_limit():
@@ -378,7 +378,7 @@ def test_lowercase_placeholder_is_still_a_placeholder():
             ("acme-intern-3",),
         )
     )
-    assert codes(r) == ["BAD_FORMAT", "NO_METRIC"]
+    assert set(codes(r)) == {"BAD_FORMAT", "NO_METRIC"}
 
 
 def test_lowercase_unknown_tool_after_using_or_via_is_flagged():

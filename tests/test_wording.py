@@ -96,7 +96,14 @@ def test_the_target_style_has_no_format_flag_and_needs_no_by_clause():
     target = (
         "Monitored 100+ concurrent students across 2 live exams by delivering a Chrome extension."
     )
-    assert "BAD_FORMAT" not in codes(flags_for(target))
+    def format_problems(text):  # BAD_FORMAT other than the G6 wording checks (the test fact is generic)
+        return [
+            f
+            for f in flags_for(text)
+            if f.code == "BAD_FORMAT" and not any(i.startswith("g6:") for i in f.items)
+        ]
+
+    assert format_problems(target) == []
     natural = "Built REST endpoints for an internal inventory service."
     assert "BAD_FORMAT" not in codes(flags_for(natural))
 
