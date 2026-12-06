@@ -96,7 +96,8 @@
         } else if (p.status === "error") {
           var msg = (p.error && p.error.message) || "The run failed.";
           finish();
-          showBanner(msg, "Your job description is still here. Check the message above and try again.");
+          var help = (p.error && p.error.what_to_do) || "Check the message above and try again.";
+          showBanner(msg, "Your job description is still here. " + help);
         } else if (p.status === "cancelled") {
           finish();
           showBanner("Run cancelled.", "Your job description is still here.", "warn");

@@ -219,7 +219,7 @@ def test_a_failed_run_shows_a_banner_and_keeps_the_text(page, serve):
     page.fill("#role", "Acme")
     page.click("#submit")
     expect(page.locator("#banner")).to_be_visible()
-    expect(page.locator("#banner-title")).to_contain_text("rank")
+    expect(page.locator("#banner-title")).to_contain_text("language-model")
     expect(page.locator("#banner-help")).to_contain_text("still here")
     assert page.input_value("#jd") == JD_TEXT and page.input_value("#role") == "Acme"
     assert page.is_enabled("#jd") and page.is_visible("#submit") and page.is_hidden("#cancel")

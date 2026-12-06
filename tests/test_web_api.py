@@ -168,7 +168,8 @@ def test_a_failure_outside_a_stage_still_keeps_the_jd(tmp_path):
     client = TestClient(create_app(cfg, check_profile=False, profile=PROFILE, llm_factory=boom))
     run_id = client.post("/runs", json={"jd_text": JD_TEXT}).json()["run_id"]
     p = wait_for(client, run_id)
-    assert p["status"] == "error" and "no key" in p["error"]["message"]
+    assert p["status"] == "error" and p["error"]["code"] == "INTERNAL"
+    assert "no key" not in p["error"]["message"]  # raw exception text is not shown
     assert p["error"]["jd_text"] == JD_TEXT
 
 

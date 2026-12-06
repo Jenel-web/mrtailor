@@ -7,13 +7,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Config, load_config
 from app.models import Profile
 from app.profile import ProfileError, load_profile
 from app.web import routes_review, routes_run, routes_ui
+from app.web.errors import describe_error
 from app.web.service import RunService
 
 
@@ -49,6 +51,19 @@ def create_app(
     app.mount(
         "/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static"
     )
+
+    @app.exception_handler(Exception)
+    async def unexpected(request: Request, exc: Exception) -> JSONResponse:
+        """Never send a traceback or raw exception text to the browser."""
+        info = describe_error(exc, "")
+        return JSONResponse(
+            status_code=500,
+            content={
+                "detail": info.message,
+                "code": info.code,
+                "what_to_do": info.what_to_do,
+            },
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:

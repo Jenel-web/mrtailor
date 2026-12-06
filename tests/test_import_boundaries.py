@@ -26,12 +26,13 @@ LAYERS = {
     "app.review.export": 3,  # pure helpers; the session imports them
     "app.cli": 5,
     "app.web": 5,
-    "app.web.routes_run": 6,
-    "app.web.routes_review": 6,
-    "app.web.routes_ui": 6,
-    "app.web.service": 5,
+    "app.web.routes_run": 7,
+    "app.web.routes_review": 7,
+    "app.web.routes_ui": 7,
+    "app.web.service": 6,
+    "app.web.errors": 5,
     "app.web.review_view": 5,
-    "app.main": 7,
+    "app.main": 8,
 }
 PACKAGE_INITS = {"app", "app.pipeline"}  # empty packages, exempt
 

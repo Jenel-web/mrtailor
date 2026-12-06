@@ -7,6 +7,7 @@ resume logic of its own: every decision is made by `run_pipeline`, `ReviewSessio
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
@@ -18,9 +19,10 @@ from typing import Any
 from app.config import Config
 from app.llm import LLMClient
 from app.models import Profile
-from app.pipeline.orchestrator import STEP_NAMES, PipelineCancelled, StageError, run_pipeline
+from app.pipeline.orchestrator import STEP_NAMES, PipelineCancelled, run_pipeline
 from app.review import ReviewSession
 from app.runs import RUN_FILE, RunStore
+from app.web.errors import ERROR_FILE, describe_error
 
 __all__ = ["RunNotFound", "RunNotReady", "RunService"]
 
@@ -120,11 +122,13 @@ class RunService:
             run.status = "done"
         except PipelineCancelled:
             run.status = "cancelled"
-        except StageError as exc:
-            run.error = {"stage": exc.stage, "message": str(exc), "jd_text": exc.jd_text}
-            run.status = "error"
-        except Exception as exc:  # noqa: BLE001  privacy check, missing key, bad profile: never lose the JD
-            run.error = {"stage": "", "message": str(exc), "jd_text": jd_text}
+        except Exception as exc:  # noqa: BLE001  every failure becomes a typed error; the JD is kept
+            info = describe_error(exc, jd_text, run.run_id)
+            try:
+                store.save(ERROR_FILE, info.public())  # beside the partial run log
+            except OSError:
+                pass
+            run.error = info.public()
             run.status = "error"
 
     def _run(self, run_id: str) -> _Run:
@@ -135,10 +139,17 @@ class RunService:
             if run is None:
                 # A run from an earlier server start: finished if its run.json is on disk.
                 folder = self._cfg.paths.runs_dir / run_id
-                if not (folder / RUN_FILE).is_file():
+                if (folder / RUN_FILE).is_file():
+                    run = self._runs[run_id] = _Run(run_id=run_id, status="done")
+                    run.step_index = len(STEP_NAMES)
+                elif (folder / ERROR_FILE).is_file():
+                    try:
+                        err = json.loads((folder / ERROR_FILE).read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        raise RunNotFound(run_id) from None
+                    run = self._runs[run_id] = _Run(run_id=run_id, status="error", error=err)
+                else:
                     raise RunNotFound(run_id)
-                run = self._runs[run_id] = _Run(run_id=run_id, status="done")
-                run.step_index = len(STEP_NAMES)
             return run
 
     def progress(self, run_id: str) -> dict[str, Any]:
