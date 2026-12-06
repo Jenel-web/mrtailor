@@ -32,7 +32,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | Design tokens and base UI shell (CSS, layout, components kit) | frontend | T01 | DONE | 2026-12-05 | claude-t13 |
 | T14 | Input screen UI | frontend | T12, T13 | DONE | 2026-12-05 | claude-t14 |
 | T15 | Review screen: layout and bullet list (read-only) | frontend | T12, T13 | DONE | 2026-12-05 | claude-t15 |
-| T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | TODO | | |
+| T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | DONE | 2026-12-06 | claude-t16 |
 | T17 | Review screen: PDF preview pane and page-fit meter | frontend | T15 | TODO | | |
 | T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | TODO | | |
 | T19 | Error handling and timeouts (backend) | backend | T12 | TODO | | |
@@ -616,3 +616,21 @@ Scenario: before, a finished run could only be read as JSON. Now you open the pa
 4. Edge: `/review/20000101-000000` gives 404; a run that is still running gives 409. Edge: zoom to 200%. Edge: a run with no flags: Flagged filter shows the empty message.
 Reset: nothing is written; delete `output/runs/*` to clear runs.
 Not verified by hand: other browsers, screen readers, a live Gemini run, other browsers than Chromium.
+
+### T16 — Review screen: bullet actions, undo, keyboard
+Status: DONE (2026-12-06), tag claude-t16. Agents: ticket-gatekeeper (brief, no conflicts); ticket-reviewer (READY FOR DONE; 42 review tests, ruff clean). Reference-image comparison not repeated: T16 only adds buttons, toast and footer to the T15 layout. layout-fit-verifier, privacy-and-config-auditor, truthfulness-auditor not run: no render/template-for-PDF, prompt, config or resume-content code changed (frontend only; edits go through the existing validating API).
+What changed: each row has Accept, Edit, Swap, Remove. Edit opens an inline textarea with Save, Cancel (Esc, Ctrl+Enter saves); the server re-validates and flags show on the row (for example "Not in source"); an empty edit is refused inline. Swap loads `GET .../alternatives` into a picker (profile facts and earlier rewrites, with flags). After each action `app/static/review.js` calls the API, then re-reads `GET /review/<run>` and swaps the list, counts, warnings, Suggestions title and Undo state (no full reload; filter, open diffs/sources and focus are kept). A toast says what happened, lists the fit loop's messages (what was dropped or added), has Undo and a dismiss button, and stays until replaced. Undo button (top bar) and Ctrl/Cmd+Z undo in sequence (not while typing in a text box, where the browser's own undo wins). J/K, A, E, S, R, D act only when focus is in the bullet list; a "Single-key shortcuts" checkbox in the bottom bar turns them off (kept in this browser's localStorage). Bottom bar shows the hints in monospace. Tests: `tests/test_review_browser.py` (+13 in real Chromium), `tests/test_review_page.py` (+3).
+Notes for next agent: bullet ids change after a swap (the new row has the alternative's id). Requests are serialized by a `busy` flag. `review.js` depends on server-rendered rows (`data-act`, `data-editor`, `data-picker`); T17 should hook preview refresh into `refresh()` in `review.js`. Toast is a single `#toast-region`; T18 can reuse it for the export toast. Undo history is in memory per run, so a server restart empties it (the button is then disabled).
+
+#### Manual test notes (T16)
+Scenario: before, you could only read the bullets. Now you accept, edit, swap or remove a bullet right on the page, watch the counts change, and undo any step with the button or Ctrl+Z.
+1. Start the app (`python -m uvicorn app.main:create_app --factory`), tailor a JD, land on `/review/<id>`.
+2. Click Accept on a bullet: a green "Accepted" chip appears, the "accepted" count goes up, a toast shows with Undo, and the page does not reload (scroll position stays). Click the toast Undo: back to before.
+3. Click Edit: a text box opens with the bullet. Type "Led a Kubernetes platform for 9,999 users" and Save: the row shows an amber/red "Not in source" chip (the app flagged it, nothing was hidden). Press Cancel on another bullet's editor: text unchanged. Try Save with the box empty: "cannot be empty".
+4. Click Swap on a bullet in the Campus IT entry (the sample profile has one alternative there): pick it; the text changes. Click Undo in the top bar.
+5. Click Remove, then press Ctrl+Z: the bullet comes back. Do 2 or 3 actions, then press Undo once per action: all reversed, button greys out.
+6. Keyboard: click an empty spot of the left list or Tab to a bullet, then J/K move, A accepts, E edits (Esc cancels), S opens swap, R removes, D shows changes. Click the "All" filter button first and press A: nothing happens (focus is not in the list). Untick "Single-key shortcuts" and reload: J/A do nothing; the box stays unticked.
+7. Fit messages: Removing a bullet may let the fit loop add one back, or an Edit that makes the text longer may drop one; the toast then lists "what was added/dropped". Try editing a short bullet into a very long sentence.
+Edge cases: filter on "Unreviewed", accept a row: it disappears from view and the filter stays. Stop the server and click Accept: a red toast "Failed to fetch"-style error appears and the next click works after restart. Press Ctrl+Z inside the edit box: only the text is undone.
+Reset: delete `output/runs/*` to start from nothing; undo history lives in memory, restart the server to clear it; clear the shortcuts setting by ticking the box again.
+Not verified by hand: other browsers, Safari/Mac Cmd+Z, screen reader announcements of the toast, a live Gemini run, a run where the fit loop really drops a bullet (the toast text is tested by injecting a message), touch devices.

@@ -23,7 +23,7 @@ __all__ = [
     "strip_contact",
 ]
 
-# Sections kept from a README, in this order. PLAN.md T02 list (superset of PIPELINE.md).
+# Sections kept from a README, in this order. docs/PLAN.md T02 list (superset of PIPELINE.md).
 _README_SECTIONS = ("overview", "features", "stack", "results", "targeting")
 _SECTION_ALIASES = {
     "about": "overview",

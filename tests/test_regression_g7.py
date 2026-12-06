@@ -3,7 +3,7 @@
 Each run is the real pipeline (selection, rewrite checks, fit loop, Chromium, PDF) with scripted
 model replies: the replies are what a model that judges BY MEANING would say for that job (G2-G3).
 So these tests check what the code does with such a judgement: pick, order, validate, render. They
-do NOT prove the live model judges that way; test_rank_live.py and the manual steps in state.md do.
+do NOT prove the live model judges that way; test_rank_live.py and the manual steps in docs/state.md do.
 
 Fill: fixtures/profile.ai.json is small, so each run must be 95-100% full OR carry the honest
 UNDER_FILLED warning. A pass through the warning is not a verified 95% fill.

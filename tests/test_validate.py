@@ -431,7 +431,7 @@ def test_percentage_in_the_facts_is_fine():
     assert not [f for f in run(ok).flags if f.code == "NOT_IN_SOURCE"]
 
 
-# ---- documented limits: these pass today. If one starts failing, update state.md "Known limits".
+# ---- documented limits: these pass today. If one starts failing, update docs/state.md "Known limits".
 
 
 @pytest.mark.parametrize(

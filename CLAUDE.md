@@ -6,7 +6,7 @@ It is a single-user tool for now. It never interacts with job sites, forms or br
 
 ## Read these first
 
-**Before anything else, read `state.md`** (ticket ledger and protocol). The plan and tickets are in `PLAN.md`.
+**Before anything else, read `docs/state.md`** (ticket ledger and protocol). The plan and tickets are in `docs/PLAN.md`.
 
 All specs live in `specs/`. Read the file that matches your task before writing code.
 
@@ -66,7 +66,7 @@ Project subagents (`.claude/agents/`):
 | Name | Purpose |
 |---|---|
 | `ticket-gatekeeper` | Before starting a ticket: returns the brief for the next ticket (scope, specs, acceptance criteria). |
-| `ticket-reviewer` | Before marking a ticket DONE: checks every acceptance criterion, runs pytest and ruff, checks `state.md`. |
+| `ticket-reviewer` | Before marking a ticket DONE: checks every acceptance criterion, runs pytest and ruff, checks `docs/state.md`. |
 | `layout-fit-verifier` | After a change to the resume template, render module, fit loop or config page values: checks one page, 95-100% fill, fonts and Harvard format. |
 | `privacy-and-config-auditor` | After a change to prompts, the LLM client, config, profile loading or text sent to Gemini: checks no contact details in prompts and no hard-coded config, keys or personal data. |
 | `truthfulness-auditor` | After a change to the rewrite stage, validator, prompts, models or fixtures that touch resume content: checks the code cannot invent facts, numbers, tools or dates. |
@@ -84,7 +84,7 @@ Project subagents (`.claude/agents/`):
    - 3 edge cases worth trying, and how to reset state between tries (for example which `output/` files to delete);
    - focus on what automated tests miss: screens, PDFs, real runs against the live Gemini API, and anything that depends on their machine or data.
 4. **Be honest about status.** Keep "automated checks passed" separate from "verified by hand". Never say something works only because tests pass. End with what is untested and the known risks.
-5. **Where it goes.** Put the scenario and the manual test guide in the final message of every ticket, and also in `state.md` under a "Manual test notes" heading for that ticket.
+5. **Where it goes.** Put the scenario and the manual test guide in the final message of every ticket, and also in `docs/state.md` under a "Manual test notes" heading for that ticket.
 
 Final report template for every ticket:
 

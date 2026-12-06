@@ -136,7 +136,7 @@ A review screen sits between generation and export (see [`specs/REVIEW_UI.md`](s
 
 ## Project status
 
-Work is tracked as tickets in [`PLAN.md`](PLAN.md) and the ledger in [`state.md`](state.md).
+Work is tracked as tickets in [`PLAN.md`](docs/PLAN.md) and the ledger in [`state.md`](docs/state.md).
 
 | Area | Status |
 |---|---|
@@ -295,8 +295,9 @@ Pasted JDs longer than `web.max_jd_chars` are refused with a clear message.
 ```
 mr-tailor/
   CLAUDE.md              project rules for AI coding agents
-  state.md               ticket ledger and protocol
-  PLAN.md                the plan and tickets
+  docs/                  plan and ticket ledger
+    PLAN.md              the plan and tickets
+    state.md             ticket ledger and protocol
   config.yaml            every tunable value
   specs/                 specs (the source of truth)
   app/
