@@ -663,3 +663,27 @@ def test_export_network_failure_shows_an_error_and_keeps_the_page(page, site):
     page.unroute("**/export")
     page.click("#export-btn")  # the busy flag was released
     page.wait_for_function("document.getElementById('toast-region').textContent.includes('Exported')")
+
+
+# ---- T20: keyboard-only pass of the review screen ---------------------------------------------
+
+
+def test_review_screen_controls_are_reachable_by_tab_with_a_visible_focus_ring(page, site):
+    _fresh(page, site)
+    page.evaluate("document.activeElement && document.activeElement.blur()")
+    seen = set()
+    for _ in range(40):
+        page.keyboard.press("Tab")
+        info = page.evaluate(
+            "() => { const e = document.activeElement; const s = getComputedStyle(e);"
+            " const r = e.getBoundingClientRect();"
+            " return {id: e.id, tag: e.tagName, style: s.outlineStyle, width: parseFloat(s.outlineWidth),"
+            " box: s.boxShadow, h: r.height, w: r.width, label: e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30)}; }"
+        )
+        if info["tag"] in ("BODY", "HTML", "IFRAME"):
+            continue
+        seen.add(info["id"] or info["label"])
+        ring = (info["style"] != "none" and info["width"] >= 2) or info["box"] != "none"
+        assert ring, info
+    assert {"undo-btn", "export-btn"} & seen or "Export PDF" in seen
+    assert any("flagged" in str(x).lower() or x in ("All", "Flagged", "Unreviewed") for x in seen)

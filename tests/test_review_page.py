@@ -279,3 +279,86 @@ def test_export_button_is_disabled_when_the_page_overflows(env, monkeypatch):  #
     tag = re.search(r'<button[^>]*id="export-btn"[^>]*>', html).group(0)
     assert "disabled" in tag and 'aria-disabled="true"' in tag and "overflows" in tag
     assert "Page overflows" in html  # the banner agrees with the button
+
+
+# ---- T20: empty, all-flagged and run-level warning states -------------------------------------
+
+
+def test_run_warnings_get_a_plain_label_and_keep_their_text():
+    from app.web.review_view import warning_item
+
+    w = warning_item("UNDER_FILLED: could not reach 95% (best 80.2%)")
+    assert w == {"code": "UNDER_FILLED", "label": "Page is not full", "text": "could not reach 95% (best 80.2%)"}
+    assert warning_item("WEAK_COVERAGE: missing Kubernetes")["label"] == "Weak coverage"
+    assert warning_item("UNCOVERED: no bullet covers X.")["label"] == "Requirements not covered"
+    other = warning_item("something else entirely")
+    assert other["label"] == "Note" and other["text"] == "something else entirely"
+
+
+def _with_view(monkeypatch, **changes):
+    from app.web import routes_review
+
+    real = routes_review.review_view
+    monkeypatch.setattr(routes_review, "review_view", lambda state: {**real(state), **changes})
+
+
+def test_page_shows_labelled_run_warnings_with_icon_and_text(env, monkeypatch):  # noqa: F811
+    from app.web.review_view import warning_item
+
+    _cfg, client, run_id, _ = env
+    items = [
+        warning_item("WEAK_COVERAGE: only 2 of 6 requirements match."),
+        warning_item("UNDER_FILLED: could not reach 95% (best 80.0%)"),
+    ]
+    _with_view(monkeypatch, warning_items=items)
+    html = client.get(f"/review/{run_id}").text
+    assert "<strong>Weak coverage.</strong> only 2 of 6 requirements match." in html
+    assert "<strong>Page is not full.</strong>" in html
+    assert html.count('data-warning=') >= 2 and "WEAK_COVERAGE:" not in html
+
+
+def test_page_with_no_bullets_says_what_to_do(env, monkeypatch):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    _with_view(monkeypatch, no_bullets=True, all_flagged=False)
+    html = client.get(f"/review/{run_id}").text
+    assert 'id="no-bullets"' in html and "No bullets on this resume." in html and "Undo" in html
+
+
+def test_page_with_every_bullet_flagged_says_flags_do_not_block_export(env, monkeypatch):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    _with_view(monkeypatch, no_bullets=False, all_flagged=True)
+    html = client.get(f"/review/{run_id}").text
+    assert 'id="all-flagged"' in html and "Flags do not block export." in html
+
+
+def test_the_real_run_is_neither_empty_nor_all_flagged(env):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    html = client.get(f"/review/{run_id}").text
+    assert 'id="no-bullets"' not in html and 'id="all-flagged"' not in html
+
+
+def test_no_bullets_and_all_flagged_are_computed_from_the_real_counts():
+    from types import SimpleNamespace as NS
+
+    from app.web.review_view import review_view
+
+    def view(bullets, flagged):
+        state = NS(
+            sections=[], counts=NS(bullets=bullets, flagged=flagged, accepted=0), summary={},
+            suggestions=[], warnings=["UNDER_FILLED: could not reach 95% (best 70.0%)"],
+            overflows=False, can_undo=False, pages=1, fill=0.7,
+        )
+        return review_view(state)
+
+    assert view(0, 0)["no_bullets"] is True and view(0, 0)["all_flagged"] is False
+    assert view(4, 4)["all_flagged"] is True and view(4, 4)["no_bullets"] is False
+    assert view(4, 3)["all_flagged"] is False
+    assert view(4, 3)["warning_items"][0]["label"] == "Page is not full"
+
+
+def test_overflow_banner_has_icon_and_text_and_says_what_to_do(env, monkeypatch):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    _with_view(monkeypatch, overflows=True)
+    html = client.get(f"/review/{run_id}").text
+    banner = re.search(r'<div class="banner" role="alert"><span class="ic" aria-hidden="true">⚠</span><div>(.*?)</div>', html)
+    assert banner and "Page overflows." in banner.group(1) and "Remove or edit a bullet" in banner.group(1)

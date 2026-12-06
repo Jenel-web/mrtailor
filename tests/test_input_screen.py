@@ -1,5 +1,6 @@
 """T14: the input screen, driven in real Chromium against a live server with a scripted model."""
 
+import json
 import re
 import socket
 import threading
@@ -264,3 +265,82 @@ def test_the_focus_ring_is_visible_on_the_controls(page, serve):
         )
         assert outline.startswith("solid 2px"), outline
         page.keyboard.press("Tab")
+
+
+# ---- T20: every backend error code reaches the banner, the JD stays, and focus is visible --------
+
+
+@pytest.mark.parametrize(
+    "error, title, todo",
+    [
+        ({"code": "LLM_NO_KEY", "message": "No Gemini API key is set.", "what_to_do": "Put GEMINI_API_KEY in .env."}, "No Gemini API key", "GEMINI_API_KEY"),
+        ({"code": "LLM_UNAVAILABLE", "message": "Gemini did not answer in time.", "what_to_do": "Wait a minute and press Generate again."}, "did not answer", "Wait a minute"),
+        ({"code": "PROFILE_INVALID", "message": "Your profile could not be used: basics.name", "what_to_do": "Fix that field."}, "basics.name", "Fix that field"),
+        ({"code": "PRIVACY_BLOCKED", "message": "A contact detail was found, so nothing was sent.", "what_to_do": "Remove it."}, "nothing was sent", "Remove it"),
+        ({"code": "RENDER_FAILED", "message": "Chromium failed.", "what_to_do": "Run playwright install chromium."}, "Chromium", "playwright install"),
+        ({"code": "INTERNAL", "message": "Something unexpected went wrong.", "what_to_do": "Try again."}, "unexpected", "Try again"),
+    ],
+)
+def test_each_error_code_shows_what_failed_and_what_to_do(page, serve, error, title, todo):
+    srv = serve()
+    page.route(
+        "**/runs/*/progress",
+        lambda r: r.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps(
+                {"run_id": "x", "status": "error", "steps": [{"name": n, "state": "todo"} for n in range(5)],
+                 "error": {**error, "stage": "rank", "retryable": True, "jd_text": JD_TEXT, "run_id": "x"}}
+            ),
+        ),
+    )
+    page.goto(srv.url)
+    page.fill("#jd", JD_TEXT)
+    page.fill("#role", "Acme")
+    page.click("#submit")
+    expect(page.locator("#banner")).to_be_visible()
+    expect(page.locator("#banner-title")).to_contain_text(title)
+    expect(page.locator("#banner-help")).to_contain_text(todo)
+    expect(page.locator("#banner .ic")).to_be_visible()  # icon plus text, not colour alone
+    assert page.input_value("#jd") == JD_TEXT and page.input_value("#role") == "Acme"
+
+
+def test_a_server_error_on_start_shows_its_what_to_do_and_keeps_the_text(page, serve):
+    srv = serve()
+    page.route(
+        "**/runs",
+        lambda r: r.fulfill(
+            status=500,
+            content_type="application/json",
+            body='{"detail": "Something unexpected went wrong.", "code": "INTERNAL", "what_to_do": "Try again later."}',
+        )
+        if r.request.method == "POST"
+        else r.continue_(),
+    )
+    page.goto(srv.url)
+    page.fill("#jd", JD_TEXT)
+    page.click("#submit")
+    expect(page.locator("#banner-title")).to_contain_text("unexpected")
+    expect(page.locator("#banner-help")).to_contain_text("Try again later")
+    assert page.input_value("#jd") == JD_TEXT
+
+
+def test_the_input_screen_works_by_keyboard_with_a_visible_focus_ring(page, serve):
+    srv = serve()
+    page.goto(srv.url)
+    seen = []
+    for _ in range(6):
+        page.keyboard.press("Tab")
+        info = page.evaluate(
+            "() => { const e = document.activeElement; const s = getComputedStyle(e);"
+            " return {id: e.id, tag: e.tagName, style: s.outlineStyle, width: parseFloat(s.outlineWidth)}; }"
+        )
+        if info["tag"] in ("BODY", "HTML"):
+            continue
+        seen.append(info["id"])
+        assert info["style"] != "none" and info["width"] >= 2, info
+    assert "jd" in seen and "role" in seen and "submit" in seen
+    page.focus("#jd")
+    page.fill("#jd", JD_TEXT)
+    page.keyboard.press("Control+Enter")  # starts the run without the mouse
+    page.wait_for_url(re.compile(r"/review/"), timeout=120000)

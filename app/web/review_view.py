@@ -16,6 +16,12 @@ FLAG_LABELS = {
     "DUPLICATE_VERB": "Repeated verb",
     "WEAK_COVERAGE": "Weak coverage",
 }
+WARNING_LABELS = {
+    "WEAK_COVERAGE": "Weak coverage",
+    "UNDER_FILLED": "Page is not full",
+    "OVER_FULL": "Page is too full",
+    "UNCOVERED": "Requirements not covered",
+}
 SECTION_TITLES = {"education": "EDUCATION", "experience": "EXPERIENCE", "projects": "PROJECTS"}
 _WORD = re.compile(r"\S+")
 
@@ -73,6 +79,23 @@ def bullet_row(bullet: ReviewBullet, entry_title: str) -> dict:
     }
 
 
+def _count(counts, key: str) -> int:
+    return counts[key] if isinstance(counts, dict) else getattr(counts, key)
+
+
+def _all_flagged(counts) -> bool:
+    n = _count(counts, "bullets")
+    return n > 0 and _count(counts, "flagged") >= n
+
+
+def warning_item(text: str) -> dict:
+    """A run-level warning as `{label, text}`. Warnings arrive as 'CODE: sentence'."""
+    code, sep, rest = text.partition(":")
+    if sep and code in WARNING_LABELS:
+        return {"code": code, "label": WARNING_LABELS[code], "text": rest.strip()}
+    return {"code": "", "label": "Note", "text": text}
+
+
 def review_view(state: ReviewState) -> dict:
     sections = []
     for sec in state.sections:
@@ -89,6 +112,9 @@ def review_view(state: ReviewState) -> dict:
         "summary": state.summary,
         "suggestions": state.suggestions,
         "warnings": state.warnings,
+        "warning_items": [warning_item(w) for w in state.warnings],
+        "no_bullets": _count(state.counts, "bullets") == 0,
+        "all_flagged": _all_flagged(state.counts),
         "overflows": state.overflows,
         "can_undo": state.can_undo,
         "pages": state.pages,

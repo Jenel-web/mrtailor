@@ -30,8 +30,13 @@
       {% if v.overflows %}
       <div class="banner" role="alert"><span class="ic" aria-hidden="true">⚠</span><div><strong>Page overflows.</strong> Remove or edit a bullet to fit one page.</div></div>
       {% endif %}
-      {% for w in v.warnings %}
-      <div class="banner warn"><span class="ic" aria-hidden="true">⚠</span><div>{{ w }}</div></div>
+      {% if v.no_bullets %}
+      <div class="banner" role="alert" id="no-bullets"><span class="ic" aria-hidden="true">⊘</span><div><strong>No bullets on this resume.</strong> Every bullet was removed or none could be written. Press Undo to bring one back, or start again with a different job description.</div></div>
+      {% elif v.all_flagged %}
+      <div class="banner warn" role="status" id="all-flagged"><span class="ic" aria-hidden="true">⚠</span><div><strong>Every bullet has a flag.</strong> Read each flag, then edit, swap or accept. Flags do not block export.</div></div>
+      {% endif %}
+      {% for w in v.warning_items %}
+      <div class="banner warn" data-warning="{{ w.code }}"><span class="ic" aria-hidden="true">⚠</span><div><strong>{{ w.label }}.</strong> {{ w.text }}</div></div>
       {% endfor %}
     </div>
 

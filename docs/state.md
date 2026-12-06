@@ -37,7 +37,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T17b | Preview highlights: hover/select, click-to-select, `[15]` highlight (needs preview HTML endpoint with bullet ids) | both | T17 | TODO | | |
 | T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | DONE | 2026-12-06 | claude-t18 |
 | T19 | Error handling and timeouts (backend) | backend | T12 | DONE (live unverified) | 2026-12-06 | claude-t19 |
-| T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | TODO | | |
+| T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | DONE | 2026-12-07 | claude-t20 |
 | T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
 | F1 | Experience section always included (quality fix) | backend | none | DONE | 2026-12-04 | claude-f1 |
 | F2 | Summary only says what the page supports | backend | F1 | DONE (live unverified) | 2026-12-04 | claude-f2 |
@@ -678,3 +678,17 @@ Scenario: before, Export PDF was a greyed-out button and the only way to get a f
 4. Overflow: the button is disabled with a tooltip when the page is over one page (normally the fit loop prevents this, so it is hard to trigger by hand).
 Reset: delete `output/exports/<run id>/` and `output/runs/<run id>/decisions.json`.
 Not verified by hand: a live Gemini run through export, a real overflow state in the browser (tested by a faked 409 only), the exported PDF opened in a viewer, screen readers, other browsers.
+
+### T20 - Error, empty and loading states (frontend)
+Status: DONE (2026-12-07).
+What changed: input screen (`input.js`): the banner shows the backend's `message` as the title and `what_to_do` as the help for every error code (run errors, start refusals incl. the 500 catch-all), takes focus when shown, and a non-OK progress reply is handled; the JD and target are never cleared. Review screen: `review_view.py` adds `warning_items` (`WEAK_COVERAGE`, `UNDER_FILLED`, `OVER_FULL`, `UNCOVERED` get a plain label, unknown text is a "Note"), `no_bullets` and `all_flagged`; `review.html` shows them inside `#run-warnings` (so `refresh()` keeps them current): overflow banner (existing), "No bullets on this resume." (danger, says Undo or a new JD), "Every bullet has a flag" (warning, says flags do not block export), and one labelled warning banner per run warning. Every banner has an icon plus text. Tests: `test_review_page.py` (+5), `test_input_screen.py` (+8: each error code, 500 on start, keyboard pass), `test_review_browser.py` (+1 keyboard pass).
+Also: `config.yaml` was broken in the working tree (an editor/YAML formatter folded the `export.draft_suffix` line into the comment above it, so `load_config()` failed and every test errored). I restored that one line from the committed version; the rest of the formatter's whitespace changes in `config.yaml` are untouched.
+Notes for next agent (T21): "fill below target" is shown as the labelled `UNDER_FILLED` warning plus the meter's "Room for more"; both stay. Keyboard tests check a visible focus ring on every Tab stop; they do not cover screen readers. Reference comparison: NOT done by the agent (no pixel or visual diff against `specs/mockups/`); the new banners reuse the existing `.banner` / `.banner.warn` styles from T13, so they match the mockup's banner by construction. The user should eyeball it (step 3 below) and sign off in T21. Overflow banner: unchanged since T15, now covered by a T20 test.
+
+#### Manual test notes (T20)
+1. Start: `uvicorn app.main:create_app --factory`, open http://127.0.0.1:8000.
+2. Error banner: rename `.env` (no key), restart, paste any JD plus a target, click Tailor resume. Expect a red banner with an icon, "No Gemini API key is set." and the .env instruction; the JD and target stay in their boxes and the banner has the focus. Restore `.env`.
+3. Empty / run warnings: run a JD your profile covers badly. On the review screen expect amber banners headed "Weak coverage." and, if the page is short, "Page is not full." (not raw `UNDER_FILLED:` text).
+4. Edge, all flagged: use Flagged filter on a run where every bullet has a flag; expect the "Every bullet has a flag" note. Edge, no bullets: press R on each bullet until none remain; expect "No bullets on this resume." and Undo brings one back.
+5. Keyboard only: on both screens press Tab repeatedly; every stop shows a clear ring, and Ctrl+Enter starts a run. Reset: delete `output/runs/*`.
+

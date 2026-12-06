@@ -32,6 +32,8 @@
     bannerTitle.textContent = title;
     bannerHelp.textContent = helpText;
     banner.hidden = false;
+    banner.setAttribute("tabindex", "-1");
+    banner.focus();
   }
 
   function clearMessages() {
@@ -88,7 +90,10 @@
 
   function poll() {
     fetch("/runs/" + runId + "/progress")
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error("progress " + r.status);
+        return r.json();
+      })
       .then(function (p) {
         renderSteps(p.steps);
         if (p.status === "done") {
@@ -131,7 +136,8 @@
         if (!res.ok) {
           setRunning(false);
           var detail = typeof res.body.detail === "string" ? res.body.detail : "The request was not accepted.";
-          showBanner(detail, "Your job description is still here. Fix the problem and try again.");
+          var todo = typeof res.body.what_to_do === "string" ? res.body.what_to_do : "Fix the problem and try again.";
+          showBanner(detail, "Your job description is still here. " + todo);
           return;
         }
         runId = res.body.run_id;
