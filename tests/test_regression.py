@@ -26,7 +26,7 @@ from app.runs import RunStore
 from tests.test_orchestrator import CFG, FIXTURE_JDS, PROFILE, cfg_in, go
 from tests.test_rank import reply
 from tests.test_required_sections import assert_required
-from tests.test_summary_pipeline import WITH_SUMMARY, summary_section
+from tests.test_summary_pipeline import summary_section
 
 ROOT = Path(__file__).resolve().parent.parent
 LARGE = load_profile(ROOT / "fixtures" / "profile.large.json", CFG)
@@ -131,16 +131,6 @@ def test_the_skills_section_is_reordered_between_jds(recorded_runs):
 
 
 # ---- scripted runs ----------------------------------------------------------------
-
-
-def test_a_written_summary_is_supported_by_the_final_page(tmp_path, monkeypatch):
-    monkeypatch.setattr(orch, "rank_reply", lambda: WITH_SUMMARY)
-    run, _, backend = go(tmp_path)
-    assert backend.stages.count("summary") >= 1
-    assert run.rewrite.rewrite.summary is not None  # not vacuous: a summary really was written
-    assert_clean(run)
-    assert_summary_supported(run)
-    assert_fill(run)
 
 
 def large_rank_reply():

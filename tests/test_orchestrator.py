@@ -149,10 +149,10 @@ def test_bullet_text_is_never_edited_after_the_model(tmp_path):
     assert shown and all(b.text == written[b.id] for b in shown)
 
 
-def test_education_skills_and_sections_follow_the_ranking_order(tmp_path):
+def test_education_is_fixed_first_and_the_rest_follow_the_ranking_order(tmp_path):
     result, _, _ = go(tmp_path)
     kinds = [s.kind for s in result.content.sections]
-    assert kinds == ["skills", "experience", "projects", "education"]  # rank_reply's order
+    assert kinds == ["education", "skills", "experience", "projects"]  # education fixed at top
     skills = next(s for s in result.content.sections if s.kind == "skills")
     # the profile's own skills, reordered for the JD (names untouched, nothing added)
     mine = {(g.category, i) for g in skills.skills for i in g.items}

@@ -222,12 +222,6 @@ def test_section_order_is_repaired():
     assert any("summary" in n for n in ranking.notes)
 
 
-def test_summary_wanted_but_not_placed_goes_first():
-    ranking, _ = run_rank(reply(include_summary=True, summary_reason="strong backend story"))
-    assert ranking.section_order[0].section == "summary"
-    assert ranking.section_order[0].reason == "strong backend story"
-
-
 # ---- coverage ----------------------------------------------------------------------
 
 
@@ -366,14 +360,6 @@ def by_kind(selection):
     return {s.kind: s for s in selection.sections}
 
 
-def test_select_follows_the_section_order_and_reasons():
-    sel = select(
-        make_ranking(order=["skills", "experience", "projects", "education"]), PROFILE, CFG
-    )
-    assert [s.kind for s in sel.sections] == ["skills", "experience", "projects", "education"]
-    assert by_kind(sel)["experience"].reason == "experience reason"
-
-
 def test_select_picks_facts_by_score_within_limits():
     sel = select(make_ranking(), PROFILE, CFG)
     acme = next(e for e in by_kind(sel)["experience"].entries if e.entry_id == "acme-intern")
@@ -456,17 +442,6 @@ def test_skills_omitted_when_the_profile_has_none():
     profile = PROFILE.model_copy(update={"skills": []})
     sel = select(make_ranking(), profile, CFG)
     assert "skills" not in [s.kind for s in sel.sections]
-
-
-def test_summary_only_when_the_ranking_includes_it():
-    off = select(make_ranking(order=["education", "experience"]), PROFILE, CFG)
-    assert "summary" not in [s.kind for s in off.sections]
-    on = select(
-        make_ranking(order=["summary", "education", "experience"], include_summary=True),
-        PROFILE,
-        CFG,
-    )
-    assert on.sections[0].kind == "summary" and on.include_summary
 
 
 def test_max_entries_per_section_comes_from_config():

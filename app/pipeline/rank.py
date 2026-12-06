@@ -460,7 +460,7 @@ def rank(jd: ParsedJD, profile: Profile, llm: LLMClient, cfg: Config) -> Ranking
     notes: list[str] = []
     entry_ids = [e.id for _, e in _entries(safe)]
     all_facts = [f.id for _, e in _entries(safe) for f in e.facts]
-    include_summary = bool(data["include_summary"])
+    include_summary = False  # resumes have no summary by default; the model's vote is ignored
     summary_reason = str(data["summary_reason"])
 
     by_id = _collect(data["entries"] + data["facts"], set(entry_ids) | set(all_facts), notes)
@@ -615,17 +615,14 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
         "projects": build("projects", kept["projects"]),
     }
 
-    placements = list(ranking.section_order)
-    if profile.education and all(p.section != "education" for p in placements):
-        placements.append(
-            SectionPlacement(section="education", reason="Education is never removed.")
-        )
+    # No summary by default, and education is fixed at the top whatever order the model gave.
+    placements = [p for p in ranking.section_order if p.section not in ("summary", "education")]
+    placements.insert(
+        0, SectionPlacement(section="education", reason="Education is fixed at the top.")
+    )
     sections: list[SelectedSection] = []
     for p in placements:
-        if p.section == "summary":
-            if ranking.include_summary:
-                sections.append(SelectedSection(kind="summary", reason=p.reason))
-        elif p.section == "skills":
+        if p.section == "skills":
             if profile.skills:
                 sections.append(SelectedSection(kind="skills", reason=p.reason))
         elif by_section[p.section]:
@@ -634,7 +631,7 @@ def select(ranking: Ranking, profile: Profile, cfg: Config, reserve: bool = Fals
             )
     return Selection(
         sections=sections,
-        include_summary=ranking.include_summary,
+        include_summary=False,
         flags=list(ranking.flags),
         notes=list(ranking.notes),
     )

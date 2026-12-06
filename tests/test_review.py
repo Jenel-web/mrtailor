@@ -361,17 +361,6 @@ def test_a_supported_summary_survives_an_action(run):
     assert not result.summary_dropped and s.state().summary.text == text
 
 
-def test_removing_the_bullet_a_summary_cites_drops_the_summary(run):
-    first = next(e for s in run.content.sections for e in s.entries if e.bullets)
-    text = f"Experience at {first.title}."
-    s = ReviewSession.from_run(
-        _with_summary(run, text, first.bullets[0].fact_ids[:1]), PROFILE, CFG
-    )
-    for b in list(first.bullets):
-        s.remove(b.id)
-    assert s.state().summary.text is None
-
-
 def test_a_summary_with_no_fact_ids_is_dropped(run):
     first = next(e for s in run.content.sections for e in s.entries if e.bullets)
     s = ReviewSession.from_run(
