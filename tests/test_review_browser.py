@@ -166,3 +166,341 @@ def test_no_serif_and_no_horizontal_overflow_at_1280(page):
 def test_screenshot_for_the_mockup_comparison(page, tmp_path):
     page.screenshot(path=str(tmp_path / "review-1280.png"))
     assert (tmp_path / "review-1280.png").stat().st_size > 5000
+
+
+# ---- T16: actions, undo, keyboard ------------------------------------------------------------
+
+
+def _counts(page):
+    return page.inner_text(".summary-bar")
+
+
+def _row_ids(page):
+    return page.eval_on_selector_all("[data-bullet]", "els => els.map(e => e.dataset.bullet)")
+
+
+def _fresh(page, site):
+    s, run_id = site
+    # the run is shared by the tests: undo everything so each starts from the pipeline's output
+    while page.request.get(f"{s.url}/runs/{run_id}/review").json()["state"]["can_undo"]:
+        page.request.post(f"{s.url}/runs/{run_id}/undo")
+    page.goto(f"{s.url}/review/{run_id}")
+    page.evaluate("localStorage.clear()")
+    page.reload()
+
+
+def test_accept_updates_row_and_counts_without_reload(page, site):
+    _fresh(page, site)
+    page.evaluate("window.__marker = 1")
+    row = page.locator('[data-bullet][data-reviewed="false"]').first
+    bid = row.get_attribute("data-bullet")
+    before = page.locator('[data-bullet][data-reviewed="true"]').count()
+    row.locator('[data-act="accept"]').click()
+    page.wait_for_selector(f'#b-{bid}[data-reviewed="true"]')
+    assert page.locator('[data-bullet][data-reviewed="true"]').count() == before + 1
+    assert f"{before + 1} accepted" in _counts(page)
+    assert page.evaluate("window.__marker") == 1  # same document: no full reload
+    assert page.is_visible(".toast")
+    assert page.is_enabled("#undo-btn")
+
+
+def test_undo_button_reverses_actions_in_sequence(page, site):
+    _fresh(page, site)
+    ids = _row_ids(page)
+    page.locator(f"#b-{ids[0]} [data-act=accept]").click()
+    page.wait_for_selector(f'#b-{ids[0]}[data-reviewed="true"]')
+    page.locator(f"#b-{ids[1]} [data-act=accept]").click()
+    page.wait_for_selector(f'#b-{ids[1]}[data-reviewed="true"]')
+    page.click("#undo-btn")
+    page.wait_for_selector(f'#b-{ids[1]}[data-reviewed="false"]')
+    assert page.get_attribute(f"#b-{ids[0]}", "data-reviewed") == "true"
+    page.keyboard.press("Control+z")
+    page.wait_for_selector(f'#b-{ids[0]}[data-reviewed="false"]')
+    assert page.is_disabled("#undo-btn")
+
+
+def test_remove_then_undo_restores_the_row(page, site):
+    _fresh(page, site)
+    ids = _row_ids(page)
+    page.locator(f"#b-{ids[0]} [data-act=remove]").click()
+    page.wait_for_selector(f"#b-{ids[0]}", state="detached")
+    assert "Removed" in page.inner_text(".toast")
+    page.click(".toast [data-toast-undo]")
+    page.wait_for_selector(f"#b-{ids[0]}")
+    assert _row_ids(page) == ids
+
+
+def test_edit_is_inline_with_cancel_and_save_and_shows_server_flags(page, site):
+    _fresh(page, site)
+    bid = _row_ids(page)[0]
+    row = page.locator(f"#b-{bid}")
+    original = row.locator(".bullet-text").inner_text()
+    row.locator('[data-act="edit"]').click()
+    box = row.locator("textarea")
+    assert box.input_value() == original
+    box.fill("changed")
+    row.locator("[data-editor] >> text=Cancel").click()
+    assert row.locator("textarea").count() == 0
+    assert row.locator(".bullet-text").inner_text() == original
+    row.locator('[data-act="edit"]').click()
+    row.locator("textarea").fill("Invented a Kubernetes platform serving 9,999 users")
+    row.locator("[data-editor] >> text=Save").click()
+    page.wait_for_function(
+        "id => document.querySelector('#b-' + id + ' .bullet-text').textContent.includes('Kubernetes')",
+        arg=bid,
+    )
+    assert page.get_attribute(f"#b-{bid}", "data-flagged") == "true"
+    assert "Not in source" in page.inner_text(f"#b-{bid} .meta")
+    page.click("#undo-btn")
+    page.wait_for_function(
+        "id => document.querySelector('#b-' + id + ' .bullet-text').textContent !== ''"
+        " && !document.querySelector('#b-' + id + ' .bullet-text').textContent.includes('Kubernetes')",
+        arg=bid,
+    )
+
+
+def test_empty_edit_is_refused_inline(page, site):
+    _fresh(page, site)
+    bid = _row_ids(page)[0]
+    row = page.locator(f"#b-{bid}")
+    row.locator('[data-act="edit"]').click()
+    row.locator("textarea").fill("   ")
+    row.locator("[data-editor] >> text=Save").click()
+    assert "cannot be empty" in row.locator("[data-editor]").inner_text()
+
+
+def test_swap_picker_lists_alternatives_and_swaps(page, site):
+    _fresh(page, site)
+    for bid in _row_ids(page):
+        row = page.locator(f"#b-{bid}")
+        row.locator('[data-act="swap"]').click()
+        row.locator("[data-picker] .lbl").first.wait_for()
+        if row.locator("[data-picker] .alt").count():
+            before = row.locator(".bullet-text").inner_text()
+            alt_text = row.locator("[data-picker] .alt span").first.inner_text()
+            row.locator("[data-picker] .alt").first.click()
+            has = "t => [...document.querySelectorAll('.bullet-text')].some(e => e.textContent === t)"
+            page.wait_for_function(has, arg=alt_text)
+            assert page.evaluate(has, before) is False  # the old bullet left the page
+            page.click("#undo-btn")
+            page.wait_for_function(has, arg=before)
+            return
+        row.locator("[data-picker] >> text=Cancel").click()
+    pytest.skip("no bullet has an alternative in this fixture profile")
+
+
+def test_filter_is_kept_after_an_action(page, site):
+    _fresh(page, site)
+    page.click('[data-filter="unreviewed"]')
+    bid = page.locator("[data-bullet]:visible").first.get_attribute("data-bullet")
+    page.locator(f"#b-{bid} [data-act=accept]").click()
+    page.wait_for_selector(f'#b-{bid}[data-reviewed="true"]', state="hidden")
+    assert page.get_attribute('[data-filter="unreviewed"]', "aria-pressed") == "true"
+
+
+def test_shortcuts_work_only_when_the_list_has_focus(page, site):
+    _fresh(page, site)
+    ids = _row_ids(page)
+    # focus is outside the list (on a filter button): A does nothing
+    page.focus('[data-filter="all"]')
+    page.keyboard.press("a")
+    page.wait_for_timeout(300)
+    assert page.locator('[data-bullet][data-reviewed="true"]').count() == 0
+    # J / K move between rows
+    page.focus(f"#b-{ids[0]}")
+    page.keyboard.press("j")
+    assert page.evaluate("document.activeElement.id") == f"b-{ids[1]}"
+    page.keyboard.press("k")
+    assert page.evaluate("document.activeElement.id") == f"b-{ids[0]}"
+    # D toggles the diff of the focused row
+    diff = page.locator(f"#b-{ids[0]} .diff")
+    if diff.count():
+        page.keyboard.press("d")
+        assert diff.is_visible()
+        page.keyboard.press("d")
+        assert not diff.is_visible()
+    # A accepts the focused row, and the focus stays on it
+    page.keyboard.press("a")
+    page.wait_for_selector(f'#b-{ids[0]}[data-reviewed="true"]')
+    assert page.evaluate("document.activeElement.id") == f"b-{ids[0]}"
+    # E opens the editor; typing letters in it does not trigger shortcuts
+    page.keyboard.press("e")
+    page.wait_for_selector(f"#b-{ids[0]} textarea")
+    page.keyboard.type("jkrs")
+    assert page.locator(f"#b-{ids[0]} textarea").count() == 1
+    page.keyboard.press("Escape")
+    assert page.locator(f"#b-{ids[0]} textarea").count() == 0
+
+
+def test_the_setting_turns_single_key_shortcuts_off(page, site):
+    _fresh(page, site)
+    ids = _row_ids(page)
+    page.uncheck("#keys-enabled")
+    page.reload()
+    assert not page.is_checked("#keys-enabled")  # remembered
+    page.focus(f"#b-{ids[0]}")
+    page.keyboard.press("j")
+    page.keyboard.press("a")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.activeElement.id") == f"b-{ids[0]}"
+    assert page.get_attribute(f"#b-{ids[0]}", "data-reviewed") == "false"
+    page.check("#keys-enabled")
+
+
+def test_hints_bar_is_monospace_and_controls_are_labelled(page, site):
+    _fresh(page, site)
+    assert "mono" in page.eval_on_selector("#key-hints", "e => getComputedStyle(e).fontFamily").lower() or (
+        "Consolas" in page.eval_on_selector("#key-hints", "e => getComputedStyle(e).fontFamily")
+    )
+    assert page.get_attribute("#undo-btn", "aria-label")
+    # every button has an accessible name
+    nameless = page.evaluate(
+        "() => [...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length"
+    )
+    assert nameless == 0
+
+
+def test_focused_row_is_not_hidden_behind_the_sticky_bar_and_has_a_focus_ring(page, site):
+    _fresh(page, site)
+    ids = _row_ids(page)
+    page.focus(f"#b-{ids[0]}")
+    for _ in range(len(ids) - 1):
+        page.keyboard.press("j")
+    last = page.locator(f"#b-{ids[-1]}")
+    top = last.bounding_box()["y"]
+    bar = page.locator(".summary-bar").bounding_box()
+    assert top >= bar["y"] + bar["height"] - 1
+    ring = page.eval_on_selector(
+        f"#b-{ids[-1]}", "e => { const s = getComputedStyle(e); return [s.outlineWidth, s.outlineStyle]; }"
+    )
+    assert ring == ["2px", "solid"]
+    page.keyboard.press("k")
+    first_bottom = page.locator(f"#b-{ids[-1]}").bounding_box()["y"]
+    assert first_bottom is not None
+
+
+def test_fit_loop_message_is_shown_after_a_change(page, site):
+    _fresh(page, site)
+
+    def inject(route):
+        resp = route.fetch()
+        body = json.loads(resp.text())
+        body["result"]["messages"] = ["To keep one page, dropped: Example bullet."]
+        route.fulfill(response=resp, body=json.dumps(body))
+
+    page.route("**/bullets/*/accept", inject)
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_selector(".toast")
+    assert "dropped: Example bullet" in page.inner_text(".toast")
+    page.unroute("**/bullets/*/accept")
+    page.click(".toast [aria-label='Dismiss message']")
+    assert page.locator(".toast").count() == 0
+
+
+def test_a_failed_action_shows_the_error_and_keeps_the_page(page, site):
+    _fresh(page, site)
+    page.route(
+        "**/bullets/*/accept",
+        lambda r: r.fulfill(status=400, content_type="application/json", body='{"detail": "No such bullet."}'),
+    )
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_selector(".toast.error")
+    assert "No such bullet" in page.inner_text(".toast")
+    page.unroute("**/bullets/*/accept")
+    # the next action still works (busy flag released)
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_selector('[data-bullet][data-reviewed="true"]')
+
+
+# ---- T17: preview pane -----------------------------------------------------------------------
+
+
+def _frame_src(page):
+    return page.get_attribute("#preview-frame", "src")
+
+
+def test_preview_shows_the_pdf_on_a_subtle_backdrop_with_zoom_and_page_count(page, site):
+    _fresh(page, site)
+    page.wait_for_function("document.getElementById('preview-frame').src.startsWith('blob:')")
+    assert "zoom=page-fit" in _frame_src(page)
+    assert page.inner_text("#page-count").strip() == "1 page"
+    stage = page.eval_on_selector("#preview-stage", "e => getComputedStyle(e).backgroundColor")
+    pane = page.eval_on_selector(".pane.left", "e => getComputedStyle(e).backgroundColor")
+    assert stage == pane  # bg.subtle token
+    assert page.eval_on_selector(".page-frame", "e => getComputedStyle(e).boxShadow") != "none"
+    page.click('#zoom [data-zoom="100"]')
+    assert "zoom=100" in _frame_src(page)
+    assert page.get_attribute('#zoom [data-zoom="100"]', "aria-pressed") == "true"
+    assert page.get_attribute('#zoom [data-zoom="page-fit"]', "aria-pressed") == "false"
+    page.click('#zoom [data-zoom="page-fit"]')
+    assert "zoom=page-fit" in _frame_src(page)
+
+
+def test_preview_is_fetched_again_after_an_action_and_meter_shows_number_and_text(page, site):
+    _fresh(page, site)
+    page.wait_for_function("document.getElementById('preview-frame').src.startsWith('blob:')")
+    first = _frame_src(page)
+    meter = page.inner_text("#fit-slot")
+    assert "%" in meter and any(t in meter for t in ("Room for more", "Fits on one page", "Overflows"))
+    assert page.get_attribute("#fit-slot [role=meter]", "aria-valuenow")
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_function("old => document.getElementById('preview-frame').src !== old", arg=first)
+    assert page.is_hidden("#rendering")
+
+
+def test_last_good_pdf_stays_under_a_rendering_overlay_and_requests_are_serialized(page, site):
+    _fresh(page, site)
+    page.wait_for_function("document.getElementById('preview-frame').src.startsWith('blob:')")
+    before = _frame_src(page)
+    state = {"open": 0, "max": 0, "calls": 0}
+
+    def slow(route):
+        state["open"] += 1
+        state["calls"] += 1
+        state["max"] = max(state["max"], state["open"])
+        page.wait_for_timeout(700)
+        route.continue_()
+        state["open"] -= 1
+
+    page.route("**/preview.pdf", slow)
+    ids = _row_ids(page)
+    page.locator(f"#b-{ids[0]} [data-act=accept]").click()
+    page.wait_for_selector(f'#b-{ids[0]}[data-reviewed="true"]')
+    page.locator(f"#b-{ids[1]} [data-act=accept]").click()
+    page.wait_for_selector("#rendering", state="visible")
+    assert _frame_src(page) == before  # last good one still shown
+    page.wait_for_selector("#rendering", state="hidden")
+    page.unroute("**/preview.pdf")
+    assert state["max"] == 1  # never two renders at once
+    assert state["calls"] <= 2  # two quick actions fold into at most 2 renders
+
+
+def test_preview_failure_keeps_the_last_good_pdf_and_says_so(page, site):
+    _fresh(page, site)
+    page.wait_for_function("document.getElementById('preview-frame').src.startsWith('blob:')")
+    before = _frame_src(page)
+    page.route("**/preview.pdf", lambda r: r.fulfill(status=500, body="boom"))
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_selector("#preview-error", state="visible")
+    assert _frame_src(page) == before
+    assert "last good preview" in page.inner_text("#preview-error")
+    page.unroute("**/preview.pdf")
+
+
+def test_screen_reader_text_version_matches_the_bullets(page, site):
+    _fresh(page, site)
+    text = page.text_content("#resume-text")
+    for t in page.eval_on_selector_all(".bullet-text", "els => els.map(e => e.textContent)"):
+        assert t in text
+    assert page.get_attribute("#preview-frame", "aria-describedby") == "resume-text"
+    box = page.locator("#resume-text").bounding_box()
+    assert box["width"] <= 2 and box["height"] <= 2  # visually hidden
+
+
+def test_preview_text_never_contains_placeholders_and_ui_stays_sans_serif(page, site):
+    _fresh(page, site)
+    assert "[ADD METRIC]" not in page.content()
+    fonts = page.eval_on_selector_all(
+        ".pane.right *", "els => els.map(e => getComputedStyle(e).fontFamily)"
+    )
+    assert fonts and not any("times" in f.lower() or f.lower().endswith("serif") and "sans" not in f.lower() for f in fonts)

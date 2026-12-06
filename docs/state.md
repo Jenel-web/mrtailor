@@ -33,9 +33,10 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T14 | Input screen UI | frontend | T12, T13 | DONE | 2026-12-05 | claude-t14 |
 | T15 | Review screen: layout and bullet list (read-only) | frontend | T12, T13 | DONE | 2026-12-05 | claude-t15 |
 | T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | DONE | 2026-12-06 | claude-t16 |
-| T17 | Review screen: PDF preview pane and page-fit meter | frontend | T15 | TODO | | |
+| T17 | Review screen: PDF preview pane and page-fit meter | frontend | T15 | DONE | 2026-12-06 | claude-t17 |
+| T17b | Preview highlights: hover/select, click-to-select, `[15]` highlight (needs preview HTML endpoint with bullet ids) | both | T17 | TODO | | |
 | T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | TODO | | |
-| T19 | Error handling and timeouts (backend) | backend | T12 | TODO | | |
+| T19 | Error handling and timeouts (backend) | backend | T12 | DONE (live unverified) | 2026-12-06 | claude-t19 |
 | T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | TODO | | |
 | T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
 | F1 | Experience section always included (quality fix) | backend | none | DONE | 2026-12-04 | claude-f1 |
@@ -634,3 +635,32 @@ Scenario: before, you could only read the bullets. Now you accept, edit, swap or
 Edge cases: filter on "Unreviewed", accept a row: it disappears from view and the filter stays. Stop the server and click Accept: a red toast "Failed to fetch"-style error appears and the next click works after restart. Press Ctrl+Z inside the edit box: only the text is undone.
 Reset: delete `output/runs/*` to start from nothing; undo history lives in memory, restart the server to clear it; clear the shortcuts setting by ticking the box again.
 Not verified by hand: other browsers, Safari/Mac Cmd+Z, screen reader announcements of the toast, a live Gemini run, a run where the fit loop really drops a bullet (the toast text is tested by injecting a message), touch devices.
+
+### T17 — Review screen: PDF preview pane and page-fit meter
+Status: DONE (2026-12-06), tag claude-t17. Agents: ticket-gatekeeper (brief; STOP on preview type and meter, answered by user); ticket-reviewer (first pass NOT READY: meter states and debounce wording, both fixed). layout-fit-verifier, privacy-and-config-auditor, truthfulness-auditor not run: no render, prompt, config or resume-content code changed. Decisions (user, 2026-12-06): (1) the backend only serves a PDF, which cannot report clicks or highlight a bullet, so hover/select highlight, click-in-preview to select and `[15]` highlighting in the preview are DEFERRED to a follow-up ticket (needs a preview HTML endpoint with bullet ids, a backend change); (2) the meter stays the themed `role="meter"` div from DESIGN.md, not a native `<meter>`.
+What changed: right pane now shows the PDF in an iframe on the `bg.subtle` backdrop with a soft shadow, a Fit / 100% zoom control (`#zoom=page-fit` / `#zoom=100`), the page count and the fit meter. `app/static/preview.js` fetches `/runs/<id>/preview.pdf` as bytes (so the `X-Preview-Stale` header can be read; a stale answer is retried up to 3 times), shows it from a blob URL, keeps the last good PDF under a "Rendering…" overlay, runs one request at a time and folds requests that arrive meanwhile into one follow-up. On failure the last good PDF stays and an inline message says so. `review.js` `refresh()` now also swaps the page count, fit meter and a visually hidden text version of the resume (`#resume-text`, linked with `aria-describedby`) and asks for a new preview after every action and undo. Debounce is on the server (`web.preview_debounce_seconds`: a request waits, and a newer one for the same run supersedes it); the browser adds no second timer and only folds requests that arrive during a render into one follow-up (coalesced, not timer-debounced). Tests: `tests/test_review_browser.py` (+6, real Chromium), `tests/test_review_page.py` (+2).
+Notes for next agent: headless Chromium has no PDF viewer, so the iframe is blank in automated screenshots; tests check the blob URL, zoom fragment, overlay and requests, not the pixels. A real Chrome window shows the PDF. The comparison with `specs/mockups/review.html` was made on layout only (pane split, backdrop, shadow, zoom and meter placement).
+
+#### Manual test notes (T17)
+Scenario: before, the right side was a placeholder with a link to a PDF in a new tab. Now the resume PDF sits in the right pane and refreshes after every accept, edit, swap, remove or undo, with the fit meter updating.
+1. Start the app, tailor a JD, open `/review/<id>` in Chrome or Edge. Expect the PDF in the right pane, "1 page", Fit selected, and the meter (for example "Page fit 66% Room for more").
+2. Click 100%: the PDF zooms and scrolls inside the pane. Click Fit: whole page again.
+3. Remove a bullet: "Rendering…" flashes over the old PDF, then the new PDF appears without the page reloading, and the meter number changes.
+4. Click several actions quickly: it ends on the correct final PDF without flicker or errors.
+5. Edge: stop the server then click Accept: the old PDF stays and a message says the last good preview is still shown. Edge: with a screen reader, the pane has a text version of the resume. Edge: the PDF link under the pane still opens it in a new tab.
+Reset: nothing is saved to disk by previews; restart the server to clear edits.
+Not verified by hand: how the PDF viewer looks in each browser (toolbar hidden with `#toolbar=0` works in Chrome/Edge, Firefox ignores some options), Safari, a very slow render, the meter at over 100%.
+
+### T19 - Error handling and timeouts (backend)
+Status: DONE, live unverified (2026-12-06). Done before T17/T18 at the user's explicit request (T19 only needs T12).
+What changed: new `app/web/errors.py` (`describe_error(exc, jd_text, run_id) -> ErrorInfo`, `ERROR_FILE`); codes `LLM_NO_KEY`, `LLM_UNAVAILABLE`, `LLM_BAD_RESPONSE`, `LLM_ERROR`, `PROFILE_INVALID`, `PRIVACY_BLOCKED`, `RENDER_FAILED` (any `playwright.*` exception), `INTERNAL`; each has `message`, `what_to_do`, `retryable`, `stage`, `jd_text`. `RunService._work` uses it for every failure, saves `error.json` next to the partial run files, and a failed run is still reported after a server restart (`_run` reads `error.json`). `app/main.py` has a catch-all handler: 500 JSON `{detail, code, what_to_do}`, never exception text or a traceback (the traceback goes to the server log). `input.js` shows `what_to_do` in the banner (T20 does the full UI). Cancel stays status `cancelled` (not an error). Retries were already in `LLMClient` (`llm.timeout_retries: 2`, `backoff_seconds`, from config). Layers: `app.web.errors` 5, `service` 6, routes 7, main 8. Tests: `tests/test_errors.py` (13); two older tests updated (unknown errors no longer echo raw text; banner text).
+Notes for next agent: `progress.error` now has keys `code, stage, message, what_to_do, retryable, jd_text, run_id` (T20 should render these). `PROFILE_INVALID` includes the field and path text (no secrets); `PRIVACY_BLOCKED` deliberately omits which detail. Pre-existing: `tests/test_regression.py` errors (missing rewrite recording `rewrite-8ef33ecfb36eaccd.json`) occur without T19 changes; not touched. `ruff format --check` reports 14 files that were already unformatted; only `ruff check` is the gate.
+Live-run timing: NOT measured (needs live Gemini). A recorded/scripted run finishes in a few seconds (asserted under 30 s).
+
+#### Manual test notes (T19)
+1. Start the app: `uvicorn app.main:create_app --factory`, open http://127.0.0.1:8000, paste any JD, click Generate.
+2. No key: rename `.env` and unset `GEMINI_API_KEY`, restart, generate. Expect banner "No Gemini API key is set." with the .env instruction, JD still in the box; `output/runs/<time>/` has `jd.txt` and `error.json`.
+3. Edge, network down (disconnect Wi-Fi) and generate: after about 3 tries (backoff 2 s, 4 s) expect "Gemini did not answer in time..." and the JD kept.
+4. Edge, bad profile: delete `basics.name` in `data/profile.json` while the app runs, generate: expect "Your profile could not be used: ...basics.name". Restore it.
+5. Edge, restart the server after a failure and open http://127.0.0.1:8000/runs/<run id>/progress: still shows the error. Reset: delete `output/runs/*`.
+

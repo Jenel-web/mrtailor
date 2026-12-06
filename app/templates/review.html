@@ -5,14 +5,14 @@
 {% block topbar %}
   <span class="muted" id="role-line">{{ target or "No target given" }}</span>
   <span class="grow"></span>
-  {# Placeholders: wired in T16 (Undo), T18 (Export) and later (Re-run). #}
+  {# Placeholders: T18 (Export) and later (Re-run). Undo is live (T16). #}
   <button type="button" class="btn" aria-disabled="true" disabled title="Not available yet">Re-run</button>
-  <button type="button" class="btn" aria-disabled="true" disabled title="Not available yet">↶ Undo</button>
+  <button type="button" class="btn" id="undo-btn" aria-label="Undo last change (Ctrl+Z)" title="Undo last change"{% if not v.can_undo %} disabled aria-disabled="true"{% endif %}><span aria-hidden="true">↶</span> Undo</button>
   <button type="button" class="btn primary lg" aria-disabled="true" disabled title="Not available yet">Export PDF</button>
 {% endblock %}
 
 {% block body %}
-<div class="panes" data-run="{{ run_id }}">
+<div class="panes" data-run="{{ run_id }}" id="panes">
   <section class="pane left" aria-label="Bullets" tabindex="0" id="bullet-pane">
     <div class="summary-bar">
       <strong id="count-bullets">{{ v.counts.bullets }} bullet{{ "" if v.counts.bullets == 1 else "s" }}</strong>
@@ -81,9 +81,17 @@
         <div class="src" id="src-{{ b.id }}" hidden>
           {% for s in b.sources %}<div><span class="caption muted">Source {{ s.id }}</span><br>{{ s.text }}</div>{% endfor %}
         </div>
+        {% endif %}
         <div class="actions">
-          <button type="button" class="btn sm push" aria-pressed="false" data-toggle="diff-{{ b.id }}" aria-controls="diff-{{ b.id }}">Show changes</button>
+          <button type="button" class="btn sm" data-act="accept">Accept</button>
+          <button type="button" class="btn sm" data-act="edit">Edit</button>
+          <button type="button" class="btn sm" data-act="swap">Swap</button>
+          <button type="button" class="btn sm danger-ghost" data-act="remove">Remove</button>
+          {% if b.has_source %}<button type="button" class="btn sm push" aria-pressed="false" data-toggle="diff-{{ b.id }}" aria-controls="diff-{{ b.id }}">Show changes</button>{% endif %}
         </div>
+        <div class="editor" data-editor hidden></div>
+        <div class="picker" data-picker hidden></div>
+        {% if b.has_source %}
         <div class="diff" id="diff-{{ b.id }}" hidden>
           <span class="lbl">Source fact → resume bullet</span>
           <span class="diff-text">{% for p in b.diff %}{% if p.kind == "add" %}<ins>{{ p.text }}</ins>{% elif p.kind == "del" %}<del>{{ p.text }}</del>{% else %}{{ p.text }}{% endif %} {% endfor %}</span>
@@ -103,15 +111,38 @@
 
   <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize panes" aria-valuemin="30" aria-valuemax="70" aria-valuenow="55" tabindex="0"></div>
 
-  <section class="pane right" aria-label="Preview">
-    <div class="row wrap">
-      <span class="muted">{{ v.pages }} page{{ "" if v.pages == 1 else "s" }}</span>
+  <section class="pane right" aria-label="Preview" id="preview-pane">
+    <div class="row wrap preview-head">
+      <span class="muted" id="page-count">{{ v.pages }} page{{ "" if v.pages == 1 else "s" }}</span>
+      <div class="seg" role="group" aria-label="Zoom" id="zoom">
+        <button type="button" data-zoom="page-fit" aria-pressed="true">Fit</button>
+        <button type="button" data-zoom="100" aria-pressed="false">100%</button>
+      </div>
       <span class="grow"></span>
-      {% if v.fill_pct is not none %}{{ meter(v.fill_pct) }}{% endif %}
+      <div id="fit-slot">{% if v.fill_pct is not none %}{{ meter(v.fill_pct) }}{% endif %}</div>
     </div>
-    <div class="empty">The PDF preview appears here in a later step.<br>
-      <a href="/runs/{{ run_id }}/preview.pdf" target="_blank" rel="noopener">Open the current PDF in a new tab</a></div>
+    <div class="preview-stage" id="preview-stage" data-src="/runs/{{ run_id }}/preview.pdf">
+      <div class="page-frame">
+        <iframe id="preview-frame" title="Resume preview (PDF)" aria-describedby="resume-text"></iframe>
+        <div class="rendering" id="rendering" hidden role="status"><span>Rendering…</span></div>
+        <div class="preview-error" id="preview-error" hidden role="alert"></div>
+      </div>
+    </div>
+    <p class="caption muted"><a href="/runs/{{ run_id }}/preview.pdf" target="_blank" rel="noopener">Open the current PDF in a new tab</a></p>
+    <div class="sr-only" id="resume-text" tabindex="-1" aria-label="Text version of the resume">
+      {% if v.summary.text %}<h2>Summary</h2><p>{{ v.summary.text }}</p>{% endif %}
+      {% for sec in v.sections %}
+        <h2>{{ sec.title|title }}</h2>
+        {% for e in sec.entries %}<h3>{{ e.title }}</h3><ul>{% for b in e.bullets %}<li>{{ b.text }}</li>{% endfor %}</ul>{% endfor %}
+      {% endfor %}
+    </div>
   </section>
 </div>
-<footer class="hints"><span>Actions and keyboard shortcuts arrive in the next step.</span></footer>
+<div id="toast-region" aria-live="polite" role="status"></div>
+<footer class="hints">
+  <span class="keys" id="key-hints"><kbd>J</kbd>/<kbd>K</kbd> move <kbd>A</kbd> accept <kbd>E</kbd> edit <kbd>S</kbd> swap <kbd>R</kbd> remove <kbd>D</kbd> changes <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span>
+  <span class="grow"></span>
+  <label class="keys-toggle"><input type="checkbox" id="keys-enabled" checked> Single-key shortcuts</label>
+</footer>
 {% endblock %}
+{% block scripts %}<script src="/static/preview.js" defer></script><script src="/static/review.js" defer></script>{% endblock %}

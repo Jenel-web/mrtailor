@@ -283,11 +283,17 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Slice:** the live preview with zoom, page count and fit meter, updating after every action.
 - **Acceptance criteria:**
   - Preview on the `bg.subtle` backdrop with soft shadow; zoom Fit and 100%; page count shown.
-  - PageFitMeter uses `<meter>` with number and text always shown: below 85% neutral "Room for more", 85 to 100% success "Fits on one page", over 100% danger "Overflows".
+  - PageFitMeter is a themed `role="meter"` bar (DESIGN.md; a native `<meter>` ignores the palette) with number and text always shown: below 85% neutral "Room for more", 85 to 100% success "Fits on one page", over 100% danger "Overflows".
   - Re-render after each action is debounced and serialized; the last good image stays visible under a "Rendering…" overlay.
   - Hidden text version of the resume for screen readers.
-  - Hovering or selecting a bullet highlights it in the preview, and clicking in the preview selects the bullet. Unconfirmed bracketed numbers (like `[15]`) are highlighted in the preview.
+  - Moved to T17b (decision 2026-12-06): hovering or selecting a bullet highlights it in the preview, clicking in the preview selects the bullet, unconfirmed bracketed numbers (like `[15]`) are highlighted.
   - Matches the reference image.
+
+### T17b — Preview highlights (follow-up to T17)
+- **Blocked by:** T17.
+- **Why:** the backend serves only a PDF, which cannot report clicks or highlight one bullet.
+- **Slice:** a preview HTML endpoint with per-bullet ids (backend), then hover/select highlight, click-to-select and `[15]` highlight in the preview (frontend).
+- **Acceptance criteria:** hovering or selecting a bullet highlights it in the preview; clicking in the preview selects the bullet; unconfirmed bracketed numbers are highlighted in the preview only, never in the exported PDF; layout-fit-verifier passes if render code changes.
 
 ### T18 — Review screen: export flow, confirmation, toast
 - **Blocked by:** T16, T17.

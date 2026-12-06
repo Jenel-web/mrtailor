@@ -288,3 +288,48 @@ details.panel p { margin-top: var(--space-8); }
 .summary-bar .grow { flex: 1; }
 .bullet[hidden], .group[hidden], .empty[hidden], .src[hidden], .diff[hidden] { display: none; }
 .bullet .actions { margin-top: var(--space-4); }
+
+/* Review screen actions (T16) */
+.bullet:focus-visible { outline-offset: -2px; }
+.bullet[aria-busy="true"] { opacity: 0.6; }
+.editor, .picker { margin-top: var(--space-8); }
+.editor[hidden], .picker[hidden] { display: none; }
+.editor textarea { min-height: 72px; }
+.picker { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.picker .alt {
+  display: flex; flex-direction: column; gap: var(--space-2); text-align: left; width: 100%;
+  background: var(--bg-canvas); color: var(--text-default); font: inherit;
+  border: 1px solid var(--border-control); border-radius: var(--radius);
+  padding: var(--space-8) var(--space-12); cursor: pointer; min-height: var(--target-min);
+}
+.picker .alt:hover { background: var(--bg-subtle); border-color: var(--accent); }
+.toast.error { border-color: var(--danger-accent); }
+.toast { max-width: 480px; z-index: 5; }
+.hints .keys { font-family: var(--font-mono); }
+.hints kbd {
+  font-family: var(--font-mono); border: 1px solid var(--border-control);
+  border-radius: var(--radius); padding: 0 var(--space-4); margin-left: var(--space-8);
+  background: var(--bg-subtle); color: var(--text-default);
+}
+.hints kbd:first-child { margin-left: 0; }
+.keys-toggle { display: flex; align-items: center; gap: var(--space-4); cursor: pointer; }
+
+/* Review screen preview (T17) */
+.pane.right { display: flex; flex-direction: column; gap: var(--space-8); }
+.preview-head { flex: none; }
+.preview-stage { flex: 1; min-height: 0; background: var(--bg-subtle); padding: var(--space-8) 0; display: flex; justify-content: center; }
+.page-frame {
+  position: relative; width: 100%; height: 100%;
+  background: var(--bg-canvas); border-radius: var(--radius); box-shadow: var(--shadow-soft); overflow: hidden;
+}
+.page-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.rendering {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--scrim); color: var(--bg-canvas); font-weight: 600;
+}
+.rendering[hidden], .preview-error[hidden] { display: none; }
+.preview-error {
+  position: absolute; left: var(--space-8); right: var(--space-8); bottom: var(--space-8);
+  background: var(--danger-bg); color: var(--text-default); border: 1px solid var(--border-default);
+  border-left: 3px solid var(--danger-accent); border-radius: var(--radius); padding: var(--space-8) var(--space-12);
+}

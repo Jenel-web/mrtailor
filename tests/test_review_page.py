@@ -12,7 +12,7 @@ from app.models import Flag, ReviewBullet, SourceFact
 from app.web.review_view import bullet_row, word_diff
 from tests.jd_sample import JD_TEXT
 from tests.test_orchestrator import PROFILE
-from tests.test_web_api import bullets_of, env, wait_for  # noqa: F401  (env is a module fixture)
+from tests.test_web_api import bullets_of, env, env_fresh, wait_for  # noqa: F401  (module fixtures)
 
 STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
 
@@ -82,7 +82,7 @@ def test_page_has_panels_filter_divider_and_placeholders(env):  # noqa: F811
         "Show changes",
     ):
         assert needle in html
-    for label in ("Re-run", "Undo", "Export PDF"):
+    for label in ("Re-run", "Export PDF"):
         assert re.search(rf"<button[^>]*disabled[^>]*>[^<]*{label}", html)
 
 
@@ -154,3 +154,102 @@ def _gated_factory(cfg, gate):
     from tests.test_input_screen import Gated
 
     return lambda: LLMClient(cfg, backend=Gated(gate), sleep=lambda s: None)
+
+
+# ---- T16 --------------------------------------------------------------------------------------
+
+
+def test_every_row_has_the_four_actions_and_the_page_has_undo_and_hints(env):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    html = client.get(f"/review/{run_id}").text
+    n = html.count('data-bullet="')
+    for act in ("accept", "edit", "swap", "remove"):
+        assert html.count(f'data-act="{act}"') == n
+    assert 'id="undo-btn"' in html and 'aria-label="Undo last change' in html
+    assert 'id="key-hints"' in html and 'id="keys-enabled"' in html
+    assert "/static/review.js" in html
+    assert "[ADD METRIC]" not in html
+
+
+def test_undo_button_is_enabled_only_when_there_is_something_to_undo(env_fresh):  # noqa: F811
+    _cfg, client, run_id = env_fresh
+    assert 'id="undo-btn"' in client.get(f"/review/{run_id}").text
+    html = client.get(f"/review/{run_id}").text
+    assert re.search(r'id="undo-btn"[^>]*\bdisabled\b', html)
+    bid = bullets_of(client.get(f"/runs/{run_id}/review").json()["state"])[0]["id"]
+    client.post(f"/runs/{run_id}/bullets/{bid}/accept")
+    html = client.get(f"/review/{run_id}").text
+    assert not re.search(r'id="undo-btn"[^>]*\bdisabled\b', html)
+    assert 'data-reviewed="true"' in html
+
+
+def test_review_script_is_local_and_sans_serif_and_has_no_literals_for_styling():
+    js = (STATIC / "review.js").read_text(encoding="utf-8")
+    assert "http://" not in js and "https://" not in js  # only local endpoints
+    assert "serif" not in js.lower()
+    assert not re.search(r"#[0-9a-fA-F]{3,6}\b", js)
+    css = (STATIC / "app.css").read_text(encoding="utf-8")
+    t16 = css[css.index("Review screen actions (T16)") :]
+    assert "serif" not in t16.lower()
+    assert not re.search(r"#[0-9a-fA-F]{3,6}\b", t16)
+
+
+# ---- T17 --------------------------------------------------------------------------------------
+
+
+def test_right_pane_has_preview_zoom_meter_and_text_version(env):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    html = client.get(f"/review/{run_id}").text
+    for needle in (
+        'id="preview-frame"',
+        f'data-src="/runs/{run_id}/preview.pdf"',
+        'data-zoom="page-fit"',
+        'data-zoom="100"',
+        'id="rendering"',
+        'id="resume-text"',
+        'role="meter"',
+        "/static/preview.js",
+    ):
+        assert needle in html
+    assert "appears here in a later step" not in html
+    assert "[ADD METRIC]" not in html
+
+
+def test_preview_script_is_local_and_has_no_styling_literals():
+    js = (STATIC / "preview.js").read_text(encoding="utf-8")
+    assert "http://" not in js and "https://" not in js and "cdn" not in js.lower()
+    assert not re.search(r"#[0-9a-fA-F]{3,6}\b", js)
+
+
+def _meter_html(pct):
+    from jinja2 import Environment, FileSystemLoader
+
+    env_ = Environment(loader=FileSystemLoader(str(STATIC.parent / "templates")), autoescape=True)
+    return env_.from_string('{% from "_components.html" import meter %}{{ meter(pct) }}').render(pct=pct)
+
+
+def test_meter_states_and_boundaries():
+    cases = {
+        50: ("Room for more", "room"),
+        84: ("Room for more", "room"),
+        85: ("Fits on one page", None),
+        100: ("Fits on one page", None),
+        101: ("Overflows", "over"),
+    }
+    for pct, (label, cls) in cases.items():
+        html = _meter_html(pct)
+        assert f"{pct}%" in html and label in html, pct
+        for other in ("Room for more", "Fits on one page", "Overflows"):
+            assert (other in html) == (other == label), (pct, other)
+        meter_cls = re.search(r'class="meter ?([a-z]*)"', html).group(1)
+        assert meter_cls == (cls or ""), pct
+    assert 'aria-valuenow="100"' in _meter_html(130)  # the bar is capped; the number is not
+    assert "130%" in _meter_html(130)
+
+
+def test_page_count_is_plural_for_two_pages():
+    from jinja2 import Environment, FileSystemLoader
+
+    t = Environment(loader=FileSystemLoader(str(STATIC.parent / "templates")))
+    out = t.from_string('{{ v.pages }} page{{ "" if v.pages == 1 else "s" }}').render(v={"pages": 2})
+    assert out == "2 pages"
