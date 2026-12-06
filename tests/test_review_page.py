@@ -82,7 +82,7 @@ def test_page_has_panels_filter_divider_and_placeholders(env):  # noqa: F811
         "Show changes",
     ):
         assert needle in html
-    for label in ("Re-run", "Export PDF"):
+    for label in ("Re-run",):
         assert re.search(rf"<button[^>]*disabled[^>]*>[^<]*{label}", html)
 
 
@@ -253,3 +253,29 @@ def test_page_count_is_plural_for_two_pages():
     t = Environment(loader=FileSystemLoader(str(STATIC.parent / "templates")))
     out = t.from_string('{{ v.pages }} page{{ "" if v.pages == 1 else "s" }}').render(v={"pages": 2})
     assert out == "2 pages"
+
+
+# ---- T18 --------------------------------------------------------------------------------------
+
+
+def test_export_button_and_dialog_are_on_the_page(env):  # noqa: F811
+    _cfg, client, run_id, _ = env
+    html = client.get(f"/review/{run_id}").text
+    assert 'id="export-btn"' in html and "primary lg" in html
+    assert not re.search(r'id="export-btn"[^>]*\bdisabled\b', html) or '"overflows"' in html
+    for needle in ('role="dialog"', 'aria-modal="true"', 'aria-labelledby="export-title"', "Go back", "Export anyway"):
+        assert needle in html
+    assert "Jane_Doe" not in html
+    assert "[ADD METRIC]" not in html
+
+
+def test_export_button_is_disabled_when_the_page_overflows(env, monkeypatch):  # noqa: F811
+    from app.web import routes_review
+
+    _cfg, client, run_id, _ = env
+    real = routes_review.review_view
+    monkeypatch.setattr(routes_review, "review_view", lambda state: {**real(state), "overflows": True})
+    html = client.get(f"/review/{run_id}").text
+    tag = re.search(r'<button[^>]*id="export-btn"[^>]*>', html).group(0)
+    assert "disabled" in tag and 'aria-disabled="true"' in tag and "overflows" in tag
+    assert "Page overflows" in html  # the banner agrees with the button

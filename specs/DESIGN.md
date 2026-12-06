@@ -90,7 +90,7 @@ Top bar 48 px. The divider between panes is draggable. The left pane scrolls ind
 7. **PdfPreview:** zoom controls, page count, debounced re-render with a "Rendering…" overlay that keeps the last image visible, and a hidden text version for screen readers.
 8. **SectionOrderNote:** collapsible panel with 1 to 3 sentences.
 9. **States:** empty (one sentence and an example), loading (stepped checklist with Cancel), error (inline banner in `danger.bg` that says what failed and what to do; never erase the user's input).
-10. **Toast:** success only, for example "Exported Jane_Doe_Acme.pdf". Every bullet action has Undo.
+10. **Toast:** success only, for example "Exported Jane Doe - Resume.pdf" (the real file name comes from the export result). Every bullet action has Undo.
 
 ## Accessibility
 - Visible focus on every control. Sticky bars must not cover the focused bullet (use scroll margin).

@@ -5,10 +5,10 @@
 {% block topbar %}
   <span class="muted" id="role-line">{{ target or "No target given" }}</span>
   <span class="grow"></span>
-  {# Placeholders: T18 (Export) and later (Re-run). Undo is live (T16). #}
+  {# Re-run is a placeholder for a later ticket. Undo is live (T16), Export is live (T18). #}
   <button type="button" class="btn" aria-disabled="true" disabled title="Not available yet">Re-run</button>
   <button type="button" class="btn" id="undo-btn" aria-label="Undo last change (Ctrl+Z)" title="Undo last change"{% if not v.can_undo %} disabled aria-disabled="true"{% endif %}><span aria-hidden="true">↶</span> Undo</button>
-  <button type="button" class="btn primary lg" aria-disabled="true" disabled title="Not available yet">Export PDF</button>
+  <button type="button" class="btn primary lg" id="export-btn"{% if v.overflows %} disabled aria-disabled="true" title="The page overflows: remove or edit a bullet to fit one page."{% endif %}>Export PDF</button>
 {% endblock %}
 
 {% block body %}
@@ -137,6 +137,18 @@
       {% endfor %}
     </div>
   </section>
+</div>
+<div class="modal-bg" id="export-dialog" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title" aria-describedby="export-sub">
+    <h2 id="export-title">Export with open issues?</h2>
+    <p class="muted" id="export-sub"></p>
+    <ul class="issues" id="export-items"></ul>
+    <div class="field-error" id="export-error" role="alert" hidden></div>
+    <div class="foot">
+      <button type="button" class="btn" id="export-back">Go back</button>
+      <button type="button" class="btn primary" id="export-anyway">Export anyway</button>
+    </div>
+  </div>
 </div>
 <div id="toast-region" aria-live="polite" role="status"></div>
 <footer class="hints">

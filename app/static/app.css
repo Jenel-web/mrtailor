@@ -333,3 +333,11 @@ details.panel p { margin-top: var(--space-8); }
   background: var(--danger-bg); color: var(--text-default); border: 1px solid var(--border-default);
   border-left: 3px solid var(--danger-accent); border-radius: var(--radius); padding: var(--space-8) var(--space-12);
 }
+
+/* Export dialog (T18) */
+.modal-bg[hidden] { display: none; }
+.modal-bg { z-index: 10; }
+.modal h2 { font: 600 20px/28px var(--font-ui); }
+.modal .issues { list-style: none; margin: var(--space-12) 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); max-height: 40vh; overflow: auto; }
+.modal .issues li { padding: var(--space-8) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius); }
+.modal .foot { display: flex; justify-content: flex-end; gap: var(--space-8); margin-top: var(--space-16); }

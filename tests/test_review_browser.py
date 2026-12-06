@@ -504,3 +504,162 @@ def test_preview_text_never_contains_placeholders_and_ui_stays_sans_serif(page, 
         ".pane.right *", "els => els.map(e => getComputedStyle(e).fontFamily)"
     )
     assert fonts and not any("times" in f.lower() or f.lower().endswith("serif") and "sans" not in f.lower() for f in fonts)
+
+
+# ---- T18: export -----------------------------------------------------------------------------
+
+
+def test_export_button_is_primary_40px_and_enabled_when_the_page_fits(page, site):
+    _fresh(page, site)
+    box = page.locator("#export-btn").bounding_box()
+    assert round(box["height"]) == 40
+    assert "primary" in page.get_attribute("#export-btn", "class")
+    assert page.is_enabled("#export-btn")  # flags never disable it
+
+
+def test_export_runs_directly_when_nothing_needs_confirming(page, site):
+    _fresh(page, site)
+    # _fresh() restored the pipeline output, which has only warnings (no danger flag)
+    calls = []
+    page.on("request", lambda r: calls.append((r.method, r.url)) if r.url.endswith("/export") else None)
+    page.click("#export-btn")
+    page.wait_for_selector(".toast")
+    text = page.inner_text(".toast")
+    assert "Exported" in text and ".pdf" in text
+    assert page.is_hidden("#export-dialog")
+    assert len([c for c in calls if c[0] == "POST"]) == 1
+    assert "Undo" not in text  # exporting is not an undoable action
+
+
+def test_export_with_a_danger_flag_asks_then_exports_anyway(page, site):
+    _fresh(page, site)
+    bid = _row_ids(page)[0]
+    row = page.locator(f"#b-{bid}")
+    row.locator('[data-act="edit"]').click()
+    row.locator("textarea").fill("Invented a Kubernetes platform serving 9,999 users")
+    row.locator("[data-editor] >> text=Save").click()
+    page.wait_for_function(
+        "id => document.querySelector('#b-' + id + ' .bullet-text').textContent.includes('Kubernetes')",
+        arg=bid,
+    )
+    page.click("#export-btn")
+    page.wait_for_selector("#export-dialog", state="visible")
+    dlg = page.locator("#export-dialog")
+    assert page.get_attribute("#export-dialog [role=dialog]", "aria-modal") == "true"
+    assert "Kubernetes" in dlg.inner_text()
+    assert "Not in source" in dlg.inner_text() or "NOT_IN_SOURCE" in dlg.inner_text()
+    assert page.evaluate("document.activeElement.id") == "export-back"
+    assert "Exported" not in page.inner_text("#toast-region")  # nothing exported yet
+    page.click("#export-anyway")
+    page.wait_for_function("document.getElementById('toast-region').textContent.includes('Exported')")
+    assert page.is_hidden("#export-dialog")
+    assert page.evaluate("document.activeElement.id") == "export-btn"
+
+
+def test_dialog_traps_focus_and_escape_goes_back(page, site):
+    _fresh(page, site)
+    bid = _row_ids(page)[0]
+    row = page.locator(f"#b-{bid}")
+    row.locator('[data-act="edit"]').click()
+    row.locator("textarea").fill("Invented a Kubernetes platform serving 9,999 users")
+    row.locator("[data-editor] >> text=Save").click()
+    page.wait_for_function(
+        "id => document.querySelector('#b-' + id + ' .bullet-text').textContent.includes('Kubernetes')",
+        arg=bid,
+    )
+    page.click("#export-btn")
+    page.wait_for_selector("#export-dialog", state="visible")
+    seen = set()
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        seen.add(page.evaluate("document.activeElement.id"))
+    assert seen <= {"export-back", "export-anyway"}
+    page.keyboard.press("Control+z")  # no undo behind the dialog
+    page.wait_for_timeout(300)
+    assert page.locator(f"#b-{bid} .bullet-text").inner_text().count("Kubernetes") == 1
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#export-dialog")
+    assert page.evaluate("document.activeElement.id") == "export-btn"
+
+
+def test_refused_export_shows_the_message_and_keeps_the_page(page, site):
+    _fresh(page, site)
+    page.route(
+        "**/export",
+        lambda r: r.fulfill(
+            status=409,
+            content_type="application/json",
+            body=json.dumps(
+                {
+                    "status": "refused",
+                    "message": "The page overflows, so it cannot be exported.",
+                    "check": {"items": [], "draft": False, "overflows": True, "needs_confirmation": False, "file_name": "x.pdf"},
+                }
+            ),
+        ),
+    )
+    page.click("#export-btn")
+    page.wait_for_selector(".toast.error")
+    assert "overflows" in page.inner_text(".toast")
+    assert page.locator("[data-bullet]").count() > 0
+    page.unroute("**/export")
+
+
+def test_draft_name_is_shown_in_the_dialog_and_toast(page, site):
+    _fresh(page, site)
+
+    def fake(route):
+        body = json.loads(route.request.post_data or "{}")
+        check = {
+            "items": [{"kind": "unconfirmed_number", "bullet_id": "x", "code": "UNCONFIRMED_NUMBER",
+                       "message": "A number in the source is in [brackets].", "text": "Cut lookups from [15] minutes."}],
+            "draft": True, "overflows": False, "needs_confirmation": True, "file_name": "A Name - Resume_DRAFT.pdf",
+        }
+        if body.get("confirm"):
+            out = {"status": "exported", "check": check, "file_name": check["file_name"], "path": "out/A Name - Resume_DRAFT.pdf", "message": ""}
+        else:
+            out = {"status": "needs_confirmation", "check": check, "message": ""}
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(out))
+
+    page.route("**/export", fake)
+    page.click("#export-btn")
+    page.wait_for_selector("#export-dialog", state="visible")
+    assert "_DRAFT.pdf" in page.inner_text("#export-sub")
+    assert "Unconfirmed number" in page.inner_text("#export-items") and "[15]" in page.inner_text("#export-items")
+    page.click("#export-anyway")
+    page.wait_for_selector(".toast")
+    assert "A Name - Resume_DRAFT.pdf" in page.inner_text(".toast")
+    page.unroute("**/export")
+
+
+def test_export_button_follows_the_servers_overflow_state_after_an_action(page, site):
+    _fresh(page, site)
+    assert page.is_enabled("#export-btn")
+
+    def overflow(route):
+        resp = route.fetch()
+        html = resp.text().replace(
+            'id="export-btn">', 'id="export-btn" disabled aria-disabled="true" title="The page overflows">'
+        )
+        route.fulfill(response=resp, body=html)
+
+    page.route(re.compile(r".*/review/[^/]+$"), overflow)
+    page.locator("[data-bullet] [data-act=accept]").first.click()
+    page.wait_for_selector("#export-btn:disabled")
+    assert page.get_attribute("#export-btn", "aria-disabled") == "true"
+    assert "overflows" in page.get_attribute("#export-btn", "title")
+    page.unroute(re.compile(r".*/review/[^/]+$"))
+    page.click("#undo-btn")  # the next refresh gives the real state back
+    page.wait_for_selector("#export-btn:enabled")
+    assert page.get_attribute("#export-btn", "title") is None
+
+
+def test_export_network_failure_shows_an_error_and_keeps_the_page(page, site):
+    _fresh(page, site)
+    page.route("**/export", lambda r: r.abort())
+    page.click("#export-btn")
+    page.wait_for_selector(".toast.error")
+    assert page.locator("[data-bullet]").count() > 0
+    page.unroute("**/export")
+    page.click("#export-btn")  # the busy flag was released
+    page.wait_for_function("document.getElementById('toast-region').textContent.includes('Exported')")

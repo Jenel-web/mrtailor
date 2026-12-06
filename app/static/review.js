@@ -91,6 +91,10 @@
           if (o && n) o.innerHTML = n.innerHTML;
         });
         if (window.mtPreview) window.mtPreview.request();
+        var exp = document.getElementById("export-btn"), nexp = doc.getElementById("export-btn");
+        exp.disabled = nexp.disabled;
+        exp.setAttribute("aria-disabled", String(nexp.disabled));
+        if (nexp.title) exp.title = nexp.title; else exp.removeAttribute("title");
         undoBtn.disabled = doc.getElementById("undo-btn").disabled;
         undoBtn.setAttribute("aria-disabled", String(undoBtn.disabled));
         // keep open source/diff panels open
@@ -287,8 +291,98 @@
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") {
       if (typing(e.target)) return; // the text box keeps its own undo
+      var dlg = document.getElementById("export-dialog");
+      if (dlg && !dlg.hidden) return; // nothing changes behind an open dialog
       e.preventDefault();
       undo();
     }
+  });
+
+  // ---- export (T18) --------------------------------------------------------------------------
+  // The server decides everything: what needs confirming, the file name, and whether it is refused.
+  var exportBtn = document.getElementById("export-btn");
+  var dialog = document.getElementById("export-dialog");
+  var dItems = document.getElementById("export-items");
+  var dSub = document.getElementById("export-sub");
+  var dError = document.getElementById("export-error");
+  var dBack = document.getElementById("export-back");
+  var dGo = document.getElementById("export-anyway");
+  var inertEls = [document.querySelector(".topbar"), panes, document.querySelector(".hints")];
+
+  function postExport(confirm) {
+    return fetch("/runs/" + encodeURIComponent(run) + "/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: confirm }),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok || (j && j.status)) return j; // 409 "refused" is a normal result object
+        throw new Error(typeof j.detail === "string" ? j.detail : "Export failed (" + r.status + ").");
+      });
+    });
+  }
+
+  function openDialog(check) {
+    dItems.textContent = "";
+    check.items.forEach(function (it) {
+      var li = el("li");
+      var danger = it.kind === "danger_flag";
+      var label = it.kind === "unconfirmed_number" ? "Unconfirmed number" : it.kind === "placeholder" ? "Placeholder" : (it.code || "Needs review");
+      var c = el("span", "chip " + (danger ? "danger" : "warning"));
+      c.appendChild(el("span", "", danger ? "⊘" : "⚠")).setAttribute("aria-hidden", "true");
+      c.appendChild(document.createTextNode(" " + label));
+      li.appendChild(c);
+      li.appendChild(document.createTextNode(" " + it.text));
+      li.appendChild(el("div", "caption muted", it.message));
+      dItems.appendChild(li);
+    });
+    dSub.textContent = "These items are still unresolved. The file will be saved as " + check.file_name + (check.draft ? " (a draft: it has an unconfirmed number or placeholder)." : ".");
+    dError.hidden = true;
+    dialog.hidden = false;
+    inertEls.forEach(function (n) { if (n) n.setAttribute("inert", ""); });
+    dBack.focus();
+  }
+
+  function closeDialog() {
+    dialog.hidden = true;
+    inertEls.forEach(function (n) { if (n) n.removeAttribute("inert"); });
+    exportBtn.focus();
+  }
+
+  function exported(res) {
+    toast("Exported " + res.file_name, { lines: res.path ? ["Saved to " + res.path] : [] });
+  }
+
+  function doExport(confirm) {
+    if (busy) return;
+    busy = true;
+    exportBtn.setAttribute("aria-busy", "true");
+    postExport(confirm)
+      .then(function (res) {
+        if (res.status === "exported") { if (!dialog.hidden) closeDialog(); exported(res); }
+        else if (res.status === "needs_confirmation") { openDialog(res.check); }
+        else { // refused: the page overflows
+          var msg = res.message || "The page overflows, so it cannot be exported.";
+          if (!dialog.hidden) { dError.textContent = msg; dError.hidden = false; }
+          else toast(msg, { error: true });
+        }
+      })
+      .catch(function (e) {
+        if (!dialog.hidden) { dError.textContent = e.message; dError.hidden = false; }
+        else toast(e.message, { error: true });
+      })
+      .then(function () { busy = false; exportBtn.removeAttribute("aria-busy"); });
+  }
+
+  exportBtn.addEventListener("click", function () { doExport(false); });
+  dBack.addEventListener("click", closeDialog);
+  dGo.addEventListener("click", function () { doExport(true); });
+  dialog.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== "Tab") return;
+    var f = [dBack, dGo]; // the only controls in the dialog: keep Tab inside it
+    var i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
   });
 })();

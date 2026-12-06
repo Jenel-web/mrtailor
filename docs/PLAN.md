@@ -302,7 +302,7 @@ Format: **Blocked by** (tickets and facts that must be true first) · **Read** (
 - **Acceptance criteria:**
   - Export button (40 px) is primary and disabled only while the page overflows.
   - With danger flags or placeholders remaining, a confirmation lists them with "Go back" and "Export anyway". With none, export runs directly.
-  - Success toast shows the file name, for example "Exported Jane_Doe_Acme.pdf"; a `_DRAFT` name appears when a placeholder remains.
+  - Success toast shows the file name, for example "Exported Jane Doe - Resume.pdf"; a `_DRAFT` name appears when a placeholder remains.
   - Keyboard accessible dialog with focus trap and Escape to cancel.
 
 ### T19 — Error handling and timeouts (backend)

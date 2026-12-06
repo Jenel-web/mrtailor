@@ -35,7 +35,7 @@ Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 | T16 | Review screen: bullet actions, undo, keyboard | frontend | T15 | DONE | 2026-12-06 | claude-t16 |
 | T17 | Review screen: PDF preview pane and page-fit meter | frontend | T15 | DONE | 2026-12-06 | claude-t17 |
 | T17b | Preview highlights: hover/select, click-to-select, `[15]` highlight (needs preview HTML endpoint with bullet ids) | both | T17 | TODO | | |
-| T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | TODO | | |
+| T18 | Review screen: export flow, confirmation, toast | frontend | T16, T17 | DONE | 2026-12-06 | claude-t18 |
 | T19 | Error handling and timeouts (backend) | backend | T12 | DONE (live unverified) | 2026-12-06 | claude-t19 |
 | T20 | Error, empty and loading states (frontend) | frontend | T14, T18, T19 | TODO | | |
 | T21 | Full test pass, manual check on 5 JDs, doc update | both | all | TODO | | |
@@ -664,3 +664,17 @@ Live-run timing: NOT measured (needs live Gemini). A recorded/scripted run finis
 4. Edge, bad profile: delete `basics.name` in `data/profile.json` while the app runs, generate: expect "Your profile could not be used: ...basics.name". Restore it.
 5. Edge, restart the server after a failure and open http://127.0.0.1:8000/runs/<run id>/progress: still shows the error. Reset: delete `output/runs/*`.
 
+### T18 — Review screen: export flow, confirmation, toast
+Status: DONE (2026-12-06), tag claude-t18. Agents: ticket-gatekeeper (brief, no conflicts); ticket-reviewer (first pass NOT READY: disabled-on-overflow untested, network error untested, a precedence bug in one assertion; all fixed). Reference comparison: `specs/mockups/review.html` dialog and toast (same title, item list with chips, Go back / Export anyway, toast with Dismiss); differences: toast has no Dismiss word (an × with a label) and shows the saved path. layout-fit-verifier, privacy-and-config-auditor, truthfulness-auditor not run: no render, prompt, config or resume-content code changed (frontend only).
+Decisions (defaults, no hard conflict): the export toast has no Undo (exporting is not an undoable action); refused or failed exports show inline in the dialog when it is open, otherwise as a red toast; the toast text is "Exported <file name>" with the real name from the API (the old `Jane_Doe_Acme.pdf` examples in `specs/DESIGN.md`, `styleguide.html` and PLAN T18 were changed to `Jane Doe - Resume.pdf`; the mockup still has the old name and is left as a picture of the layout).
+What changed: top-bar "Export PDF" is live (40 px, primary), disabled only while the server says the page overflows (re-read after every action). Click calls `POST /runs/<id>/export` with `confirm:false`. `exported` shows the toast with the file name and where it was saved; `needs_confirmation` opens the dialog listing each item (chip, bullet text, the server's message) and the planned file name (with `_DRAFT` when the server says draft) with "Go back" and "Export anyway" (re-posts `confirm:true`); `refused` (409) shows the server's message. The dialog has `role="dialog"`, `aria-modal`, label and description, starts with focus on "Go back", traps Tab, closes on Escape, returns focus to Export, and the page behind is `inert` (Ctrl+Z does nothing behind it). All names and messages come from the API. Tests: `tests/test_review_browser.py` (+4 export tests in real Chromium: direct export, danger flag then confirm then export, focus trap and Escape, refused, draft name), `tests/test_review_page.py` (+1).
+Notes for next agent: the export result is not remembered on the page; exporting again rewrites the same file. Dialog code and toast live in `review.js`. T20 can restyle errors and empty states.
+
+#### Manual test notes (T18)
+Scenario: before, Export PDF was a greyed-out button and the only way to get a file was the API. Now you click Export PDF and get a file in `output/exports/<run id>/`, after a confirmation if something unresolved remains.
+1. Start the app, tailor a JD, open `/review/<id>`. Click **Export PDF**. If no danger flag is left you see a toast "Exported <Name> - Resume.pdf" and the file appears under `output/exports/<run id>/`. Open it: one page.
+2. Click Edit on a bullet, type "Invented a Kubernetes platform serving 9,999 users", Save (red "Not in source" chip). Click **Export PDF**: a dialog lists that bullet and the reason. Press **Go back** (or Escape): nothing is saved, focus returns to the button. Click Export PDF again, then **Export anyway**: toast with the file name.
+3. Edge: with an unconfirmed number (a fact written like `[15]` in your profile and used on the page), the dialog says the file will be saved as `..._DRAFT.pdf`, and the exported file has that name. Edge: press Tab repeatedly in the dialog, focus stays inside it. Edge: stop the server and click Export: a red toast with the error.
+4. Overflow: the button is disabled with a tooltip when the page is over one page (normally the fit loop prevents this, so it is hard to trigger by hand).
+Reset: delete `output/exports/<run id>/` and `output/runs/<run id>/decisions.json`.
+Not verified by hand: a live Gemini run through export, a real overflow state in the browser (tested by a faked 409 only), the exported PDF opened in a viewer, screen readers, other browsers.
