@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 60" role="img" aria-label="Mr. Tailor">
+<rect x="2" y="6" width="60" height="36" rx="5" fill="#E3EDE6" stroke="#4A7560" stroke-width="3"/>
+<path d="M12 6v10M20 6v6M28 6v10M36 6v6M44 6v10M52 6v6" stroke="#4A7560" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M16 28h32M16 36h20" stroke="#7C8C83" stroke-width="3" stroke-linecap="round"/>
+</svg>

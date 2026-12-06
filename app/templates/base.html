@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Mr. Tailor{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
   <header class="topbar">
-    <span class="brand">Mr. Tailor</span>
+    <span class="brand"><img class="brand-mark" src="/static/logo-mark.svg" alt="" width="28" height="26">Mr. Tailor</span>
     {% block topbar %}{% endblock %}
   </header>
   {% block body %}{% endblock %}
