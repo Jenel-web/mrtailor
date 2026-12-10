@@ -2,22 +2,22 @@
 # Relative paths resolve against the folder that holds this file.
 
 llm:
-  api_key_env: GEMINI_API_KEY   # name of the env var; the key itself never goes in the repo
-  model_fast: gemini-3.5-flash-lite   # stages 1-2 (parse_jd, rank): cheap and fast
-  model_strong: gemini-3.5-flash      # stage 3 (rewrite): stronger
+  api_key_env: GEMINI_API_KEY # name of the env var; the key itself never goes in the repo
+  model_fast: gemini-3.5-flash-lite # stages 1-2 (parse_jd, rank): cheap and fast
+  model_strong: gemini-3.5-flash # stage 3 (rewrite): stronger
   temperature: 0.2
   timeout_seconds: 60
-  max_retries: 1                # retries for bad JSON or schema failures
-  timeout_retries: 2            # retries (with backoff) on timeout, rate limit or server error
-  backoff_seconds: 2.0          # wait before retry n is backoff_seconds * n
-  stage_models:                 # which model each stage uses: fast or strong
+  max_retries: 1 # retries for bad JSON or schema failures
+  timeout_retries: 2 # retries (with backoff) on timeout, rate limit or server error
+  backoff_seconds: 2.0 # wait before retry n is backoff_seconds * n
+  stage_models: # which model each stage uses: fast or strong
     parse_jd: fast
     rank: fast
     rewrite: strong
-    summary: strong               # stage 3b: the summary, written last from the final page
+    summary: strong # stage 3b: the summary, written last from the final page
 
 page:
-  width_in: 8.5                 # US Letter
+  width_in: 8.5 # US Letter
   height_in: 11.0
   margin_in: 0.75
   font_family: Times New Roman
@@ -25,70 +25,94 @@ page:
   name_pt: 20
   body_pt: 10.5
   line_height: 1.15
-  section_gap_pt: 8             # space above each section heading
-  rule_pt: 0.5                  # thickness of the line under headings
-  bullet_indent_in: 0.2         # hanging indent for bullets
+  section_gap_pt: 8 # space above each section heading
+  rule_pt: 0.5 # thickness of the line under headings
+  bullet_indent_in: 0.2 # hanging indent for bullets
   name_line_height: 1.2
-  tight_gap_pt: 1               # small gaps: under headings' text, above bullet lists and skill lines
-  small_gap_pt: 2               # gap under heading rule, above first entry and summary
-  date_gap_pt: 12               # minimum space between title and right-aligned dates
+  tight_gap_pt: 1 # small gaps: under headings' text, above bullet lists and skill lines
+  small_gap_pt: 2 # gap under heading rule, above first entry and summary
+  date_gap_pt: 12 # minimum space between title and right-aligned dates
 
 fit:
-  fill_min: 0.95                # content must use at least this share of usable height
-  fill_max: 1.0                 # and never more than this
-  spacing_min_pt: 2             # only entry spacing may change, within this range
+  fill_min: 0.95 # content must use at least this share of usable height
+  fill_max: 1.0 # and never more than this
+  spacing_min_pt: 2 # only entry spacing may change, within this range
   spacing_max_pt: 6
-  spacing_default_pt: 4         # starting space between entries
-  max_iterations: 8             # cap on the fit loop
+  spacing_default_pt: 4 # starting space between entries
+  max_iterations: 8 # cap on the fit loop
 
 content:
   bullets_per_entry_min: 2
   bullets_per_entry_max: 4
   max_bullet_chars: 200
   max_bold_phrases_per_bullet: 2
-  max_summary_chars: 200        # asked of the model (200 chars is about 2 lines); the real limit is max_summary_lines, measured
-  max_summary_lines: 2          # rendered lines; a longer summary is rejected and regenerated once
-  max_readme_tokens: 600        # per project README sent to the model
-  chars_per_token: 4            # rough estimate used to count tokens
-  placeholder: "[ADD METRIC]"    # never written by the pipeline; still detected (BAD_FORMAT) and highlighted in the preview
+  max_summary_chars: 200 # asked of the model (200 chars is about 2 lines); the real limit is max_summary_lines, measured
+  max_summary_lines: 2 # rendered lines; a longer summary is rejected and regenerated once
+  max_readme_tokens: 600 # per project README sent to the model
+  chars_per_token: 4 # rough estimate used to count tokens
+  placeholder: "[ADD METRIC]" # never written by the pipeline; still detected (BAD_FORMAT) and highlighted in the preview
 
 coverage:
-  required_weight: 2            # a covered or missing required skill counts this much
-  preferred_weight: 1           # a preferred skill counts this much
-  weak_ratio: 0.5               # WEAK_COVERAGE when weighted coverage is below this
-  weak_required_ratio: 0.5      # ... or when the share of required skills covered is below this
+  required_weight: 2 # a covered or missing required skill counts this much
+  preferred_weight: 1 # a preferred skill counts this much
+  weak_ratio: 0.5 # WEAK_COVERAGE when weighted coverage is below this
+  weak_required_ratio: 0.5 # ... or when the share of required skills covered is below this
 
 selection:
-  min_entry_score: 0.25         # entries scoring below this are never selected (education is exempt)
-  min_fact_score: 0.25          # facts scoring below this are never selected
-  max_entries:                  # most entries kept per section
+  min_entry_score: 0.25 # entries scoring below this are never selected (education is exempt)
+  min_fact_score: 0.25 # facts scoring below this are never selected
+  max_entries: # most entries kept per section
     experience: 3
     projects: 3
-  top_entries: 2                # the best entries (all sections together) get the most bullets
-  lower_entry_bullets: 3        # bullets for the other entries
-  education_max_bullets: 1      # education facts kept (education is never removed)
-  min_entries:                  # required sections: relevance never removes them (GUARDRAILS 3)
+  top_entries: 2 # the best entries (all sections together) get the most bullets
+  lower_entry_bullets: 3 # bullets for the other entries
+  education_max_bullets: 1 # education facts kept (education is never removed)
+  min_entries: # required sections: relevance never removes them (GUARDRAILS 3)
     education: 1
-    experience: 1                # when the profile has experience; each also keeps bullets_per_entry_min bullets
+    experience: 1 # when the profile has experience; each also keeps bullets_per_entry_min bullets
     projects: 2
   # F5/G4: the greedy pick order. Coverage uses the coverage: weights above.
-  repeat_skill_penalty: 0.5     # per tech item a fact repeats from facts already picked
+  repeat_skill_penalty: 0.5 # per tech item a fact repeats from facts already picked
   # G4: relevance first. A real number only breaks ties. A fact with no direct match is ordered by the
   # kind of result it shows, in this order.
   impact_order: [scale, outcome, reliability, other]
-  token_match_weight: 0.5       # share of a requirement's weight when only the fact text matches it
-  partial_match_weight: 0.7     # share of a requirement's weight when the model scores a fact 2 of 3 (3 gets all of it)
-  reserve_entries: 2            # extra entries per section that are also rewritten, so the fit loop can ADD content
+  token_match_weight: 0.5 # share of a requirement's weight when only the fact text matches it
+  partial_match_weight: 0.7 # share of a requirement's weight when the model scores a fact 2 of 3 (3 gets all of it)
+  reserve_entries: 2 # extra entries per section that are also rewritten, so the fit loop can ADD content
 
 skills:
-  generic_tech: [HTML, CSS]     # F6: left out of a project's tech line unless the JD names them
+  generic_tech: [HTML, CSS] # F6: left out of a project's tech line unless the JD names them
   # G5: programming languages. One the JD names goes first in the Languages line and in each
   # project's tech line, ahead of every other item; several named ones follow the JD's own order.
   # Language names that are also ordinary words or letters ("go to market", "R&D", "C-level"). The JD
   # names one only by its exact capitalised spelling in its skill lists or requirements, not followed
   # by a hyphen or an ampersand.
-  ambiguous_languages: [Go, Swift, R, C, Rust, Ruby, Dart, Lua, Perl, Scala, Bash]
-  languages: [Python, Java, JavaScript, TypeScript, C, "C++", "C#", Go, Rust, Kotlin, Swift, PHP, Ruby, Scala, R, SQL, Bash, PowerShell, Dart, Lua, Perl]
+  ambiguous_languages:
+    [Go, Swift, R, C, Rust, Ruby, Dart, Lua, Perl, Scala, Bash]
+  languages:
+    [
+      Python,
+      Java,
+      JavaScript,
+      TypeScript,
+      C,
+      "C++",
+      "C#",
+      Go,
+      Rust,
+      Kotlin,
+      Swift,
+      PHP,
+      Ruby,
+      Scala,
+      R,
+      SQL,
+      Bash,
+      PowerShell,
+      Dart,
+      Lua,
+      Perl,
+    ]
   # Relevance of a profile skill to the JD = the weights of the JD fields that name it. Required and
   # preferred weights come from coverage:. Used to order the Skills section and to pick what to drop.
   keyword_weight: 0.5
@@ -100,33 +124,54 @@ paths:
   projects_dir: data/projects
   output_dir: output
   runs_dir: output/runs
-  exports_dir: output/exports   # exported PDFs: <exports_dir>/<run id>/<file name>
+  exports_dir: output/exports # exported PDFs: <exports_dir>/<run id>/<file name>
   recorded_dir: tests/recorded
 
 validation:
   # Capitalised or technical-looking words that never count as an unsourced tool.
-  ignore_terms: [API, APIs, REST, UI, UX, CI, CD, CI/CD, SQL, HTML, CSS, JSON, XML, US, QA, IT, JD, ID, README]
+  ignore_terms:
+    [
+      API,
+      APIs,
+      REST,
+      UI,
+      UX,
+      CI,
+      CD,
+      CI/CD,
+      SQL,
+      HTML,
+      CSS,
+      JSON,
+      XML,
+      US,
+      QA,
+      IT,
+      JD,
+      ID,
+      README,
+    ]
   # G4 audit: lowercase technique words (regexes, matched from a word start, case-insensitive) that a
   # bullet or summary may use only if the cited facts, entry tech or skills use the same word. The
   # AI role focus pushes the model toward exactly these words, so they must be sourced.
   technique_patterns:
     - 'guard[\s-]*rail\w*'
     - 'safe[\s-]*guard\w*'
-    - 'moderation'
+    - "moderation"
     - 'retriev\w*'
     - 'embedding\w*'
     - 'machine[\s-]*learning'
     - 'deep[\s-]*learning'
-    - 'neural'
+    - "neural"
     - 'prompt(s|ing|ed)?\b'
     - 'evaluat\w*'
     - 'benchmark\w*'
     - 'ground(ing|ed)\b'
     - 'fine[\s-]*tun\w*'
     - 'hallucinat\w*'
-    - 'vector'
+    - "vector"
     - 'language[\s-]*model\w*'
-    - 'generative'
+    - "generative"
     - 'pii\b'
     - 'scrub\w*'
     - 'classif\w*'
@@ -136,23 +181,96 @@ validation:
     - 'rag\b'
     - 'ai\b'
     - 'evals?\b'
-    - 'semantic'
-    - 'inference'
+    - "semantic"
+    - "inference"
     - 'agent\w*'
     - 'transformer\w*'
     - 'natural[\s-]*language'
     - 'rerank\w*'
     - 'models?\b'
   # Past-tense action verbs that do not end in "ed".
-  irregular_past_verbs: [built, led, ran, wrote, made, drove, grew, won, sent, taught, spoke, began, chose, found, held, kept, met, set, shipped, put, cut, took, gave, got, brought, thought, sold, spent]
+  irregular_past_verbs:
+    [
+      built,
+      led,
+      ran,
+      wrote,
+      made,
+      drove,
+      grew,
+      won,
+      sent,
+      taught,
+      spoke,
+      began,
+      chose,
+      found,
+      held,
+      kept,
+      met,
+      set,
+      shipped,
+      put,
+      cut,
+      took,
+      gave,
+      got,
+      brought,
+      thought,
+      sold,
+      spent,
+    ]
   # First words that are never an action verb.
-  non_verb_starts: [i, my, me, we, our, the, a, an, this, that, responsible, duties, tasked, helping, worked, working]
+  non_verb_starts:
+    [
+      i,
+      my,
+      me,
+      we,
+      our,
+      the,
+      a,
+      an,
+      this,
+      that,
+      responsible,
+      duties,
+      tasked,
+      helping,
+      worked,
+      working,
+    ]
   first_person_words: [i, me, my, mine, we, our, ours, us]
   # A bullet needs one of these to show how the result was reached (the Z in XYZ).
   method_words: [by, using, with, through, via, after, from, across]
-  filler_words: [passionate, results-driven, motivated, hardworking, dynamic, driven, detail-oriented, team player, self-starter]
+  filler_words:
+    [
+      passionate,
+      results-driven,
+      motivated,
+      hardworking,
+      dynamic,
+      driven,
+      detail-oriented,
+      team player,
+      self-starter,
+    ]
   # Words that claim a quantity without a digit; they need the same word in the cited facts.
-  quantity_words: [doubled, double, tripled, triple, halved, halving, twice, dozen, dozens, hundreds, thousands, millions]
+  quantity_words:
+    [
+      doubled,
+      double,
+      tripled,
+      triple,
+      halved,
+      halving,
+      twice,
+      dozen,
+      dozens,
+      hundreds,
+      thousands,
+      millions,
+    ]
   # A word after one of these that is not in the allowed vocabulary is treated as a tool name.
   tool_intro_words: [using, via, utilizing, leveraging]
   # Summary (GUARDRAILS 7): words that make a summary rejected and regenerated once.
@@ -160,44 +278,153 @@ validation:
   # Words a summary may use without them appearing on the page: function words and the two
   # words the rules ask for (experience, capability). Every other word, including "student",
   # "team", "strong" and "built", must be on the final page (page-only rule).
-  summary_generic_words: [the, and, for, with, from, that, this, these, those, who, whom, into, onto, over, under, across, through, using, use, used, while, both, also, its, his, her, their, our, your, you, are, was, were, has, have, had, can, within, about, around, between, such, "on", "in", of, to, as, at, by, an, a, or, is, it, be, up, do, so, if, experience, capability, capabilities]
+  summary_generic_words:
+    [
+      the,
+      and,
+      for,
+      with,
+      from,
+      that,
+      this,
+      these,
+      those,
+      who,
+      whom,
+      into,
+      onto,
+      over,
+      under,
+      across,
+      through,
+      using,
+      use,
+      used,
+      while,
+      both,
+      also,
+      its,
+      his,
+      her,
+      their,
+      our,
+      your,
+      you,
+      are,
+      was,
+      were,
+      has,
+      have,
+      had,
+      can,
+      within,
+      about,
+      around,
+      between,
+      such,
+      "on",
+      "in",
+      of,
+      to,
+      as,
+      at,
+      by,
+      an,
+      a,
+      or,
+      is,
+      it,
+      be,
+      up,
+      do,
+      so,
+      if,
+      experience,
+      capability,
+      capabilities,
+    ]
   # F3 wording rules (GUARDRAILS 5): phrases and opening verbs that make a bullet BAD_FORMAT.
   banned_phrases: ["as measured by", "by doing"]
-  banned_verbs: [executed, utilized, leveraged, utilised, leveraging, utilizing, "responsible for"]
+  banned_verbs:
+    [
+      executed,
+      utilized,
+      leveraged,
+      utilised,
+      leveraging,
+      utilizing,
+      "responsible for",
+    ]
   # G6: one clear sentence. More than this many commas, "and"s or "by"s is a run-on.
   max_commas: 2
   max_ands: 2
   max_by: 1
   # Phrases that read as garbled in a bullet.
-  garbled_phrases: ["consisting of", "featuring", "incorporating", "attaining", "populating", "built from", "away from the", "in order to", "as well as"]
+  garbled_phrases:
+    [
+      "consisting of",
+      "featuring",
+      "incorporating",
+      "attaining",
+      "populating",
+      "built from",
+      "away from the",
+      "in order to",
+      "as well as",
+    ]
   # G6: an opening verb must be honest. Each verb lists regexes (case-insensitive, from a word start);
   # at least one must appear in the cited facts' text, else the verb claims an action the facts do
   # not show (for example "Audited" for QA test execution; "Tested" is the fix).
   verb_evidence:
-    audited: ['audit', 'review', 'inspect']
-    validated: ['validat', 'verif', 'check', 'test', 'assert']
-    verified: ['verif', 'test', 'assert', 'check', 'pgTAP']
-    tested: ['test', 'assert', 'suite', 'qa', 'runbook', 'regression']
-    benchmarked: ['benchmark', 'compar', 'held-out', 'evaluat', 'measur']
-    evaluated: ['evaluat', 'benchmark', 'compar', 'held-out', 'sample']
-    optimized: ['optimi', 'faster', 'cut', 'reduc', 'speed', 'improv', 'raise', 'lower']
-    improved: ['improv', 'increas', 'rais', 'cut', 'reduc', 'faster', 'boost', 'grew']
-    reduced: ['reduc', 'cut', 'lower', 'decreas', 'fewer', 'faster', 'shorten']
-    secured: ['secur', 'protect', 'block', 'lock', 'privacy', 'guard', 'prevent', 'tamper', 'row-level', 'auth']
-    protected: ['protect', 'secur', 'privacy', 'block', 'guard', 'prevent', 'scrub']
-    monitored: ['monitor', 'track', 'watch', 'telemetry', 'proctor', 'log', 'alert', 'flag']
-    deployed: ['deploy', 'shipp', 'releas', 'launch', 'live']
-    indexed: ['index']
-    automated: ['automat', 'script']
-    designed: ['design', 'architect', 'model', 'plann', 'schema']
-    led: ['led', 'lead', 'manag', 'coordinat', 'organi', 'host', 'run']
-    hosted: ['host', 'run', 'organi', 'led', 'ceremony', 'hackathon', 'event']
-    coordinated: ['coordinat', 'schedul', 'organi', 'align', 'plann']
-    uncovered: ['bug', 'found', 'defect', 'issue', 'flaw', 'vulnerab']
-    logged: ['log', 'record', 'report', 'issue', 'track', 'checklist']
-    resolved: ['resolv', 'fix', 'solv', 'ticket', 'handled', 'answer']
-    fixed: ['fix', 'bug', 'resolv', 'patch', 'repair']
-  verb_max_uses: 2              # the same opening verb may start this many bullets on the whole page
+    audited: ["audit", "review", "inspect"]
+    validated: ["validat", "verif", "check", "test", "assert"]
+    verified: ["verif", "test", "assert", "check", "pgTAP"]
+    tested: ["test", "assert", "suite", "qa", "runbook", "regression"]
+    benchmarked: ["benchmark", "compar", "held-out", "evaluat", "measur"]
+    evaluated: ["evaluat", "benchmark", "compar", "held-out", "sample"]
+    optimized:
+      ["optimi", "faster", "cut", "reduc", "speed", "improv", "raise", "lower"]
+    improved:
+      ["improv", "increas", "rais", "cut", "reduc", "faster", "boost", "grew"]
+    reduced: ["reduc", "cut", "lower", "decreas", "fewer", "faster", "shorten"]
+    secured:
+      [
+        "secur",
+        "protect",
+        "block",
+        "lock",
+        "privacy",
+        "guard",
+        "prevent",
+        "tamper",
+        "row-level",
+        "auth",
+      ]
+    protected:
+      ["protect", "secur", "privacy", "block", "guard", "prevent", "scrub"]
+    monitored:
+      [
+        "monitor",
+        "track",
+        "watch",
+        "telemetry",
+        "proctor",
+        "log",
+        "alert",
+        "flag",
+      ]
+    deployed: ["deploy", "shipp", "releas", "launch", "live"]
+    indexed: ["index"]
+    automated: ["automat", "script"]
+    designed: ["design", "architect", "model", "plann", "schema"]
+    led: ["led", "lead", "manag", "coordinat", "organi", "host", "run"]
+    hosted: ["host", "run", "organi", "led", "ceremony", "hackathon", "event"]
+    coordinated: ["coordinat", "schedul", "organi", "align", "plann"]
+    uncovered: ["bug", "found", "defect", "issue", "flaw", "vulnerab"]
+    logged: ["log", "record", "report", "issue", "track", "checklist"]
+    resolved: ["resolv", "fix", "solv", "ticket", "handled", "answer"]
+    fixed: ["fix", "bug", "resolv", "patch", "repair"]
+  verb_max_uses: 2 # the same opening verb may start this many bullets on the whole page
 
 # G4: what each kind of job values most. Given to the rank and rewrite prompts to decide what to
 # emphasise. Keys are the role types parse_jd can return.
@@ -209,12 +436,12 @@ role_focus:
   other: "the strongest real outcomes: scale (users or volume), impact on users, time saved or errors prevented, and reliability."
 
 web:
-  preview_debounce_seconds: 0.15   # a preview request waits this long; a newer one for the same run replaces it
-  max_jd_chars: 30000               # longer pasted text is refused with a clear message
-  progress_poll_ms: 700             # how often the input screen asks for run progress
+  preview_debounce_seconds: 0.15 # a preview request waits this long; a newer one for the same run replaces it
+  max_jd_chars: 30000 # longer pasted text is refused with a clear message
+  progress_poll_ms: 700 # how often the input screen asks for run progress
 
 export:
-  file_pattern: "{name} - Resume"   # {name} is your name from the profile; the company never appears
-  draft_suffix: "_DRAFT"            # added before .pdf while an unconfirmed number or placeholder remains
-  fallback_name: Resume             # used when the profile name has no usable characters
+  file_pattern: "{name} - Resume" # {name} is your name from the profile; the company never appears
+  draft_suffix: "_DRAFT" # added before .pdf while an unconfirmed number or placeholder remains
+  fallback_name: Resume # used when the profile name has no usable characters
   max_name_chars: 80
